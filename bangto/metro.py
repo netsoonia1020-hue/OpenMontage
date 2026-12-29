@@ -66,7 +66,7 @@ class Metro:
         box("bk_low", (9, 0.1, 1.22), (0, 0.05, 0.61), self.wall, 1.5, b)
         box("bk_top", (9, 0.1, 1.40), (0, 0.05, 2.86), self.wall, 1.5, b)
         for i, x in enumerate((-4.0, -1.66, 1.66 - 1.66, 1.66, 4.0)):
-            if i != 2: box(f"bk_p{i}", (0.30 if abs(x) < 3 else 1.6, 0.1, 1.0), (x, 0.05, 1.70), self.wall, 1.5, b)
+            if i != 2: box(f"bk_p{i}", (0.30 if abs(x) < 3 else 1.6, 0.1, 0.94), (x, 0.05, 1.69), self.wall, 1.5, b)
         box("bk_mid", (0.16, 0.12, 1.0), (0, 0.04, 1.70), self.steel, 1, b)
         # the city outside, sliding past
         h, w = 192, 1024

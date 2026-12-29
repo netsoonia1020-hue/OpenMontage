@@ -1,8 +1,9 @@
 """Things to wear. Everything hangs on the body empty, so it squashes and leans with the dance.
-props(c): one silly item each (his tie round the head, her hair roller).  suit(c): the full office look, for comparison."""
+dress(c, look): his office suit; her hair roller plus a dress (polka | gingham | black) or tweed | trench | pyjama.  head_tie(c): the tie once it has been round a few bars."""
 import math
 import numpy as np
-from retro import lathe, ball, uv_mesh, to_image, material, empty
+import bpy
+from retro import lathe, ball, uv_mesh, to_image, material, empty, tube, set_tube, KINDS
 sin, cos, pi = math.sin, math.cos, math.pi
 
 
@@ -45,20 +46,122 @@ def roller(c):
     return q
 
 
-def tummy(c, m, top, name, grow=.018):
-    P = [(r + grow, z - .006) for r, z in c.prof if z < top]
-    return lathe(f"{c.name}_{name}", P + [(radius(c, top) + grow, top), (radius(c, top) - .02, top + .004)], m, c.body, 28, rep=3)
+def garment(c, m, top, name, grow=.02, seg=56, rows=10, rep=6):
+    """A shell that follows the body. top = [(angle from the front, height)]: low under the mouth, high at the sides and the back."""
+    A = [2 * pi * s / seg for s in range(seg + 1)]; H = lambda a: float(np.interp(min(a, 2 * pi - a), [q[0] for q in top], [q[1] for q in top]))
+    v, f, uv, edge = [], [], [], []
+    for r in range(rows + 2):
+        for a in A:
+            h = H(a); z = .004 + (h - .004) * min(r, rows) / rows; q = radius(c, z) + (grow if r <= rows else -.03)
+            v.append((q * sin(a), -q * cos(a), z))
+            if r == rows: edge.append(v[-1])
+    n = seg + 1
+    for r in range(rows + 1):
+        for s in range(seg):
+            f.append((r * n + s, r * n + s + 1, (r + 1) * n + s + 1, (r + 1) * n + s)); u = lambda k, j: (k / seg * rep, min(j, rows) / rows)
+            uv.append((u(s, r), u(s + 1, r), u(s + 1, r + 1), u(s, r + 1)))
+    uv_mesh(f"{c.name}_{name}", v, f, uv, m, c.body); return edge
+
+
+def trim(c, edge, m, name, r=.011):
+    o = tube(f"{c.name}_{name}", r, m, len(edge), c.body); o.data.bevel_resolution = 1; set_tube(o, edge)
+
+
+def sleeves(c, m, shoe=None):
+    for o in c.arms: o.data.materials[0] = m; o.data.bevel_depth *= 1.22
+    if shoe:
+        for q in c.feet:
+            for o in q.children: o.data.materials[0] = shoe
+
+
+def button(c, z, a, m, r=.017, out=.028):
+    q = radius(c, z) + out; ball(f"{c.name}_bt{z}{a}", (r, r * .8, r), m, c.body, (q * sin(a), -q * cos(a), z), 8, 6)
+
+
+OPEN = [(0, .030), (.15, .100), (.32, .195), (.62, .235), (1.15, .40), (pi, .47)]             # jacket: a V down the front
+CLOSED = [(0, .180), (.45, .200), (.70, .240), (1.15, .40), (pi, .47)]                          # buttoned up to the chin
 
 
 def suit(c):
-    n = c.name; her = c.kind == "rella"; top = .15
-    if her:
-        tummy(c, cloth(n + "_kn", (255, 236, 196), (246, 214, 160), 8, 3), top, "knit"); gold = cloth(n + "_bt", (190, 120, 60)); y = -radius(c, .08) - .03
-        for z in (.055, .11): ball(f"{n}_b{z}", (.018, .012, .018), gold, c.body, (0, -radius(c, z) - .022, z))
-    else:
-        tummy(c, cloth(n + "_jk", (38, 52, 96)), top, "jacket"); w = cloth(n + "_sh", (250, 250, 250)); y = lambda z: -radius(c, z) - .030
-        ribbon(n + "_shirt", [(0, y(z), z) for z in (.155, .11, .06)], (.085, .05, .004), w, c.body, thick=.01)
-        ribbon(n + "_ntie", [(0, y(z) - .014, z) for z in (.150, .12, .06, .03)], (.022, .022, .034, .004), cloth(n + "_tie2", (240, 190, 40), (200, 60, 40), 12, 4), c.body, thick=.01)
+    n = c.name; her = c.kind == "rella"; w = cloth(n + "_sh", (252, 252, 250)); jk = cloth(n + "_jk", (34, 50, 104)); dk = cloth(n + "_jkd", (20, 30, 68))
+    garment(c, w, [(0, .200), (.5, .220), (1.1, .33), (pi, .36)], "shirt", .014)
+    trim(c, garment(c, jk, OPEN, "jacket", .028), dk, "lapel", .013); sleeves(c, jk, cloth(n + "_shoe", (30, 24, 26)))
+    y = lambda z: -radius(c, z) - .030
+    ribbon(n + "_ntie", [(0, y(z), z) for z in (.200, .172, .162, .105, .045, .020)], (.036, .030, .020, .038, .046, .004), cloth(n + "_tie2", (236, 52, 60), (255, 214, 80), 16, 4), c.body, thick=.012)
 
 
-def props(c): return roller(c) if c.kind == "rella" else head_tie(c)
+def tweed(c):
+    """Office lady: pink tweed with white piping, pearls, gold buttons."""
+    n = c.name; a = np.zeros((64, 64, 3)); r = np.random.default_rng(3); yy, xx = np.mgrid[0:64, 0:64]
+    a[:] = (255, 206, 218); a[(yy % 6 < 2)] = (244, 160, 186); a[(xx % 6 < 2)] = (255, 236, 240); a[r.random((64, 64)) < .07] = (206, 110, 150)
+    m = material("m_" + n + "_tw", to_image(n + "_tw", a.astype("uint8")), .9, .1); white = cloth(n + "_pp", (255, 252, 248)); gold = cloth(n + "_gd", (240, 180, 60))
+    trim(c, garment(c, m, CLOSED, "tweed", .026), white, "piping", .014); sleeves(c, m, cloth(n + "_pump", (252, 244, 238)))
+    for z in (.05, .105): button(c, z, 0, gold, .021)
+    for i in range(-5, 6): button(c, .172 + .011 * abs(i) ** 1.25, i * .115, cloth(n + "_pearl", (255, 250, 240)), .021, .036)
+
+
+def trench(c):
+    """The coat everyone on the train is wearing in October."""
+    n = c.name; m = cloth(n + "_tr", (226, 182, 122)); d = cloth(n + "_trd", (150, 104, 60)); garment(c, cloth(n + "_kn", (250, 246, 236)), [(0, .200), (.5, .220), (1.1, .33), (pi, .36)], "knit", .014)
+    trim(c, garment(c, m, OPEN, "coat", .030), m, "collar", .024); sleeves(c, m, cloth(n + "_loaf", (112, 62, 44)))
+    belt = [((radius(c, .070) + .044) * sin(a), -(radius(c, .070) + .044) * cos(a), .070) for a in np.linspace(0, 2 * pi, 57)]; trim(c, belt, d, "belt", .015)
+    ball(n + "_buckle", (.040, .016, .030), cloth(n + "_gd", (240, 190, 80)), c.body, (0, -radius(c, .07) - .062, .070), 8, 6)
+    for z in (.125, .165):
+        for a in (-.40, .40): button(c, z, a * (1 + (z - .115) * 3), d, .014, .036)
+
+
+def pyjama(c):
+    """She left the house like this. The roller finally makes sense."""
+    n = c.name; m = cloth(n + "_pj", (150, 206, 255), dots=(255, 255, 255)); y = cloth(n + "_pjt", (255, 252, 246))
+    trim(c, garment(c, m, CLOSED, "pj", .026), y, "pjtrim", .013); fluff = cloth(n + "_fl", (255, 170, 200)); sleeves(c, m, fluff)
+    for q in c.feet: ball(q.name + "_pom", (.040, .040, .036), y, q, (0, -.080, .100), 8, 6)
+    for z in (.045, .095): button(c, z, 0, y)
+
+
+def onepiece(c, m, collar, accent, shoe, hem=None):
+    """Fitted top, puff sleeves, round collar with a bow, and a skirt on its own pivot (c.skirt) so it can swing and flare."""
+    n = c.name; edge = garment(c, m, CLOSED, "bodice", .024); trim(c, edge, collar, "neck", .016)
+    q = c.skirt = empty(n + "_skirt", c.body); q.location = (0, 0, .150); seg, rows = 96, 7; R0 = radius(c, .150) + .024; v, f, uv, E = [], [], [], []
+    for r in range(rows + 1):
+        u = r / rows; rr = R0 + .115 * u ** .9; z = -.085 * u ** 1.1
+        for s in range(seg + 1):
+            a = 2 * pi * s / seg; w = u * (.020 * cos(12 * a)); v.append(((rr + w) * sin(a), -(rr + w) * cos(a), z + .010 * u * cos(12 * a + 1)))
+            if r == rows: E.append(v[-1])
+    k = seg + 1
+    for r in range(rows):
+        for s in range(seg): f.append((r * k + s, (r + 1) * k + s, (r + 1) * k + s + 1, r * k + s + 1)); uv.append(tuple((p / seg * 7, j / rows * .9) for p, j in ((s, r), (s, r + 1), (s + 1, r + 1), (s + 1, r))))
+    uv_mesh(n + "_skm", v, f, uv, m, q).modifiers.new("t", "SOLIDIFY").thickness = .014
+    h = tube(n + "_hem", .013, hem or collar, len(E), q); h.data.bevel_resolution = 1; set_tube(h, E)
+    for s in (-1, 1):
+        a = s * 1.40; r = radius(c, .36) - .015; ball(f"{n}_puff{s}", (.120, .135, .118), m, c.body, (r * sin(a), -r * cos(a), .350), 16, 12)
+        for i, b in enumerate((.17, .40)): r = radius(c, .19) + .040; ball(f"{n}_col{s}{i}", (.082, .022, .044), collar, c.body, (r * sin(s * b), -r * cos(b), .172 + .022 * i), 12, 8).rotation_euler = (0, -s * .22, s * b)
+        r = radius(c, .155) + .070; ball(f"{n}_bow{s}", (.058, .026, .040), accent, c.body, (s * .056, -r, .160), 10, 8).rotation_euler = (0, s * -.35, 0)
+    ball(n + "_bowk", (.024, .026, .026), accent, c.body, (0, -radius(c, .155) - .085, .160), 8, 6)
+    for o in c.feet:
+        for p in o.children: p.data.materials[0] = shoe
+
+
+def check(name, a_, b_):
+    a = np.zeros((64, 64, 3)); yy, xx = np.mgrid[0:64, 0:64]; k = ((yy % 16 < 8) * 1.0 + (xx % 16 < 8))[..., None] / 2; a[:] = np.array(a_) * (1 - k) + np.array(b_) * k
+    return material("m_" + name, to_image(name, a.astype("uint8")), .8, .1)
+
+
+def dots(name, base, dot):
+    a = np.zeros((64, 64, 3)); a[:] = base; yy, xx = np.mgrid[0:64, 0:64]; a[((yy % 32 - 16) ** 2 + ((xx + 16 * (yy // 32)) % 32 - 16) ** 2) < 46] = dot
+    return material("m_" + name, to_image(name, a.astype("uint8")), .7, .2)
+
+
+def polka(c): n = c.name; w = cloth(n + "_w", (255, 253, 248)); onepiece(c, dots(n + "_pk", (255, 206, 60), (255, 255, 250)), w, cloth(n + "_ac", (96, 60, 200)), w)
+def gingham(c): n = c.name; w = cloth(n + "_w", (255, 253, 248)); onepiece(c, check(n + "_gg", (255, 255, 252), (84, 200, 176)), w, cloth(n + "_ac", (255, 104, 150)), cloth(n + "_sh", (255, 253, 248)))
+def black(c): n = c.name; w = cloth(n + "_w", (255, 253, 248)); onepiece(c, cloth(n + "_bk", (46, 42, 60)), w, cloth(n + "_ac", (150, 96, 250)), cloth(n + "_sh", (30, 26, 34)))
+
+
+LOOKS = dict(polka=polka, gingham=gingham, black=black, tweed=tweed, trench=trench, pyjama=pyjama)
+
+
+def dress(c, look="polka"):
+    KINDS[c.kind]["up"] = .050                                          # chin up: room for a collar
+    for i in [q for q in bpy.data.images if q.name.startswith(f"face_{c.kind}_")]: i.name = "old_" + i.name
+    c.expr("smug")
+    if c.kind == "rella": roller(c); LOOKS[look](c)
+    else: suit(c)

@@ -237,7 +237,7 @@ def draw_face(who, expr):
     slim = min(1.0, R / 0.42)
     im = Image.new("RGBA", (int(2 * R * P), int(Hh * P))); d = ImageDraw.Draw(im)
     F, z0 = 1.24 * slim, 0.345                              # whole-face zoom, about this height
-    X, Y = lambda x: (x * F + R) * P, lambda z: (Hh - z0 - (z - z0) * F) * P
+    X, Y = lambda x: (x * F + R) * P, lambda z: (Hh - z0 - KINDS[who].get("up", 0) - (z - z0) * F) * P
 
     def line(pts, w=0.023, col=INK):
         w = w * 1.08
