@@ -1,5 +1,5 @@
 """EP02: the gym. One more. (There is always one more.)
-15 poses a second, 6 poses = 1 beat (150 BPM), 516 poses = 34.4 s in running order, 60 real pictures a second.
+15 poses a second, 6 poses = 1 beat (150 BPM), 564 poses = 37.6 s in running order, 60 real pictures a second.
 
 reel02.py RENDER_DIR FRAMES FONT [TWEEN]          reel02.py finish RENDER_DIR OUT_DIR FONT CAPFONT k/n TRACK.json
 reel02.py track TRACK.json FONT        (where every speech bubble points, no rendering)"""
@@ -8,13 +8,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import show
 W, H = 360, 640
 Y, WH = (255, 226, 60), (255, 255, 255)
-SAD, WORD, BUILD, COLD, SHK, BEEP, CLNK, ALL_, DROP, MILL, SIDE, FLOOR, HALT, FAKE, PEC, AGAIN, ORB, PLATE, BIG, DEAD, RISE, THI, THI2, WIN, END = 30, 51, 60, 72, 108, 120, 132, 144, 156, 252, 276, 288, 307, 323, 330, 348, 372, 396, 420, 444, 456, 468, 480, 492, 516
-SHOTS = {0, 18, SAD, 45, BUILD, COLD, 96, SHK, BEEP, CLNK, ALL_, DROP, 180, 204, 210, 216, 222, 228, MILL, SIDE, FLOOR, HALT, FAKE, PEC, AGAIN, ORB, PLATE, BIG, DEAD, RISE, THI, THI2, WIN, END}
+SAD, WORD, BUILD, COLD, SHK, BEEP, CLNK, ALL_, DROP, MILL, SIDE, FLOOR, HALT, FAKE, PEC, AGAIN, ORB, PLATE, BIG, DEAD, RISE, THI, OUT, LIFT, TOWN, WIN, END = 30, 51, 60, 72, 108, 120, 132, 144, 156, 252, 276, 288, 307, 323, 330, 348, 372, 396, 420, 444, 456, 468, 480, 492, 516, 540, 564      # OUT: the third verse does not fit in the room any more
+SHOTS = {0, 18, SAD, 45, BUILD, COLD, 96, SHK, BEEP, CLNK, ALL_, DROP, 180, 204, 210, 216, 222, 228, MILL, SIDE, FLOOR, HALT, FAKE, PEC, AGAIN, ORB, PLATE, BIG, DEAD, RISE, THI, OUT, LIFT, TOWN, WIN, END}
 SUBS = [(0, 15, "퇴근 후 7시 헬스장", 104)]
 CAPTIONS = [(0, 16, "그만할게요~!!", 58, WH), (18, 30, "(하나 더)", 58, Y), (31, 51, "난 슬플 때...", 58, WH), (51, 72, "춤을 춰!!!", 58, Y),
             (75, 84, "(정적)", 470, WH), (84, 96, "(트레이너 화장실 감)", 470, WH), (97, 108, "(눈치 개봄)", 470, WH), (108, 120, "통통통통", 58, WH), (120, 132, "삑삑삑삑", 58, WH), (132, 144, "깡~ 깡~", 58, WH), (144, 156, "(...어?)", 470, Y),
             (254, 270, "(오운완)", 58, WH), (HALT + 2, FAKE, "(트레이너 복귀)", 58, WH), (FAKE, PEC, "(운동하는 척)", 58, WH), (PEC, 339, "(까딱)", 58, WH), (339, AGAIN, "(까딱까딱)", 58, WH), (AGAIN, 370, "트레이너 해방!!!", 58, Y), (PLATE + 2, PLATE + 18, "(양쪽 5kg)", 58, WH),
-            (DEAD, RISE, "(찐막)", 58, WH), (RISE + 2, THI, "(하나 더)", 58, WH), (THI, THI2, "(찐찐막)", 58, Y), (THI2, WIN + 1, "(하나 더)", 58, Y), (WIN + 1, END, "오늘의 1등", 56, WH), (WIN + 10, END, "정수기", 102, Y)]
+            (DEAD, RISE, "(찐막)", 58, WH), (RISE + 2, THI, "(하나 더)", 58, WH), (THI, OUT, "(찐찐막)", 58, Y), (OUT, LIFT, "(다 나옴)", 58, Y), (LIFT + 1, TOWN, "(건물도 하나 더)", 58, Y), (TOWN, WIN + 1, "(동네 하나 더)", 58, Y), (WIN + 1, END, "오늘의 1등", 56, WH), (WIN + 10, END, "정수기", 102, Y)]
 # from, to, words, who says it (object name), how far above its origin
 SAYS = [(4, 17, "아 ㅋㅋ 나 5kg임", "bar", .12), (20, 30, "우리 스티로폼임 ㅋㅋ", "bar", .12), (33, 45, "얘 왜 울어 ㅋㅋ", "bar", .12), (61, 71, "어 뭐야 ㄱㄱ?", "g_wat", 1.5),
         (77, 88, "아 급똥;;", "pep", 1.35), (98, 107, "눈 마주치면 지는거임", "g_bx0", .55), (109, 120, "아 토할거같아;;", "shk", .45), (121, 132, "아 그만 눌러 ㅡㅡ", "tm0_h", .25), (133, 144, "우리 썸타는 중 ㅎ", "broc", 1.15), (146, 155, "벽인데 못참겠네", "g_ad4", -.40),
@@ -22,7 +22,8 @@ SAYS = [(4, 17, "아 ㅋㅋ 나 5kg임", "bar", .12), (20, 30, "우리 스티로
         (230, 240, "공인데 개신남", "g_yb0", .8), (241, 251, "나 왜 신남?", "g_kb0", .5), (253, 264, "님 어디감", "tm1_h", .25), (265, 276, "거기 내 앞인데;;", "tm0_h", .25), (278, 288, "ㅂㅂ ㅋㅋㅋ", "tm1_h", .25), (290, 300, "벽 3년차 개꿀", "g_ad4", -.40), (301, 307, "야야 쌤 옴 ㅌㅌ", "g_wat", 1.5),
         (311, 322, "난 말렸음 ㅇㅇ", "g_wat", 1.5), (324, 330, "나 들린거 처음임", "hold1", .25), (331, 336, "ㅎㅇ", "pep_pq-1", -.12), (336, 339, "ㅎㅇㅎㅇ", "pep_pq1", -.12), (340, 347, "아 못참겠다 ㅋㅋ", "pep_pq1", -.12),
         (350, 360, "아 내려줘 ㅋㅋ", "bar2", .15), (361, 371, "쌤 나 솜사탕임", "bar2", .15), (373, 383, "가슴이 시킴 ㄹㅇ", "pep_pq-1", -.12), (384, 395, "환불 되나여", "g_bx1", .6), (398, 408, "과일은 또 첨이네", "bar2", .15), (409, 419, "나 7kg인데 ㅋㅋ", "rella", 1.0), (422, 432, "층간소음 신고옴 ㅋㅋ", "g_ad4", -.40), (433, 443, "ㅇㅇ 내가 함", "g_bx0", .6),
-        (446, 455, "119 ㄱ?", "g_wat", 1.5), (458, 467, "야 튀어 ㅌㅌㅌ", "g_wat", 1.5), (470, 479, "또??? 에반데", "bar2", .15), (482, 491, "하나가 몇개임 대체", "bar2", .15), (504, 516, "서있기만 함 ㅋㅋ", "g_wat", 1.55)]
+        (446, 455, "119 ㄱ?", "g_wat", 1.5), (458, 467, "야 튀어 ㅌㅌㅌ", "g_wat", 1.5), (470, 479, "또??? 에반데", "bar2", .15), (481, 491, "아 왜 다 나가 ㅋㅋ", "hgym", 4.9),
+        (494, 504, "하체 첨 해봄 ㅋㅋ", "hgym", 4.9), (505, 516, "나 주차중이었는데", "car0", 1.2), (518, 527, "치킨 ㄱ? ㄱㄱ", "hchk", 3.6), (528, 540, "아 집값 떨어져;;", "hap1", 9.0), (552, 564, "서있기만 함 ㅋㅋ", "g_wat", 2.75)]
 TONG, KEYS, BELL, RUN = [108, 111, 114, 117], [120, 123, 126, 129], [132, 138], [144, 147, 150, 153]
 party = lambda f: DROP <= f < HALT or AGAIN <= f < DEAD or f >= THI
 sad = lambda f: SAD <= f < WORD or DEAD <= f < RISE
@@ -31,9 +32,9 @@ if sys.argv[1] == "finish":
     src, out, font, capfont = sys.argv[2:6]; T_ = json.load(open(sys.argv[7])); bub = [(a, b, t, {int(k): v for k, v in T_[str(i)].items()}) for i, (a, b, t, *_) in enumerate(SAYS)]
     notes = [(f, 236 + 10 * (i % 2), 330) for i, f in enumerate(TONG)] + [(f, 226 + 12 * i, 330) for i, f in enumerate(KEYS)] + [(f, 180 + 40 * i, 250) for i, f in enumerate(BELL)] + [(f, x + 6 * i, 330) for i, f in enumerate(RUN) for x in (70, 180, 290)]
     notes += [(q, x, 300) for q in range(DROP, END, 6) if party(q) and party(q + 5) for x in ((40, 300) if q // 6 % 2 else (90, 260))]
-    flash = {51: .30, 52: .10, DROP: .60, DROP + 1: .25, AGAIN: .60, AGAIN + 1: .25, THI: .60, THI + 1: .25, THI2: .35, THI2 + 1: .1, WIN: .35, WIN + 1: .1, 180: .1, 204: .1, 228: .1, MILL: .1, ORB: .1, PLATE: .1, BIG: .1}
+    flash = {51: .30, 52: .10, DROP: .60, DROP + 1: .25, AGAIN: .60, AGAIN + 1: .25, THI: .60, THI + 1: .25, OUT: .5, OUT + 1: .2, LIFT: .35, LIFT + 1: .1, TOWN: .4, TOWN + 1: .15, WIN: .35, WIN + 1: .1, 180: .1, 204: .1, 228: .1, MILL: .1, ORB: .1, PLATE: .1, BIG: .1}
     show.finish(src, out, font, capfont, sys.argv[6] if len(sys.argv) > 6 else "0/1", dict(haze=lambda f: .85 if sad(f) else .16, mood=lambda f: "sad" if sad(f) else "build" if BUILD <= f < COLD else "big" if f >= THI or AGAIN <= f < AGAIN + 24 else "party" if party(f) else "cold" if HALT <= f < 339 or RISE <= f < THI else "day",
-        shake={DROP: 5, DROP + 1: 3, DROP + 2: 2, 18: 5, 19: 3, 20: 1, AGAIN: 4, AGAIN + 1: 2, DEAD: 5, DEAD + 1: 3, THI: 4, THI + 1: 2}, flash=flash, cuts={51, DROP, AGAIN, THI, THI2, WIN, 180, 204, 228, MILL, ORB, PLATE, BIG}, notes=notes, captions=CAPTIONS, subs=SUBS, bubbles=bub)); sys.exit()
+        shake={DROP: 5, DROP + 1: 3, DROP + 2: 2, 18: 5, 19: 3, 20: 1, AGAIN: 4, AGAIN + 1: 2, DEAD: 5, DEAD + 1: 3, THI: 4, THI + 1: 2, OUT: 6, OUT + 1: 3, LIFT: 3, TOWN: 5, TOWN + 1: 3}, flash=flash, cuts={51, DROP, AGAIN, THI, OUT, LIFT, TOWN, WIN, 180, 204, 228, MILL, ORB, PLATE, BIG}, notes=notes, captions=CAPTIONS, subs=SUBS, bubbles=bub)); sys.exit()
 
 import bpy, retro, stage, outfit, smile, foods
 from gym import Gym, FARX
@@ -41,7 +42,7 @@ from ep01 import move_point, move_jump, move_twist, parse
 from moves import wiggle
 from outfit import cloth
 pi, sin, cos = math.pi, math.sin, math.cos
-TRACK = sys.argv[1] == "track"; out, spec, font = sys.argv[1:4] if not TRACK else ("", "0-515", sys.argv[3])
+TRACK = sys.argv[1] == "track"; out, spec, font = sys.argv[1:4] if not TRACK else ("", "0-563", sys.argv[3])
 if not TRACK: os.makedirs(out, exist_ok=True)
 s, cam = retro.setup(W, H, samples=5); c_ = s.cycles
 c_.use_denoising, c_.denoiser, c_.denoising_input_passes, c_.denoising_prefilter = True, "OPENIMAGEDENOISE", "RGB_ALBEDO_NORMAL", "FAST"
@@ -56,6 +57,10 @@ extras = [foods.Food(k, n) for k, n in (("chick", "chick"), ("nut", "nutA"), ("n
 for m in bpy.data.materials:                                            # long lenses: push the distance fog back
     for n in m.node_tree.nodes if m.use_nodes else []:
         if n.type == "MAP_RANGE" and n.inputs[1].default_value == 9.0: n.inputs[1].default_value, n.inputs[2].default_value = 13.0, 48.0
+ST = None
+if TRACK or max(parse(spec)) >= OUT - 2:                                 # only build the street when somebody goes out
+    from street import Street, EX, HOP as HOPS, SQ
+    ST = Street(font); rig.beam(3, (0, 0, 0), 0, (1, 1, 1), 0, 4.2); rig.beam(7, (0, 0, 0), 0, (1, 1, 1), 0, 9.0, 1.1)
 sweat = stage.Sweat(18, retro.material("m_wet", retro.to_image("wet", __import__("numpy").full((4, 4, 3), (178, 226, 255), "uint8")), rough=.15, spec=.9))
 # things to hold
 shaker = retro.empty("shk"); retro.lathe("sh_b", [(.10, 0), (.105, .02), (.125, .28)], cloth("shb", (255, 236, 246)), shaker, 18); retro.lathe("sh_l", [(.132, .28), (.132, .34), (.06, .37), (.05, .42), (.02, .43)], cloth("shl", (255, 96, 150)), shaker, 18); smile.put("shk", 0, -.130, .15, .20, shaker)
@@ -163,6 +168,45 @@ def leads(f, r, fn, e, xs=(-.60, .60), y=-.6, turn=False, trade=False, scale=1.0
         c.expr(e[(j + r // 6) % len(e)]); c.pose(x=x, y=yy, yaw=yaw, scale=scale, crown=a * FL[j], crown_lift=.08, **p)
 
 
+CAST = [*two, pep, *crew, *extras, *squad]
+SPOT = [(-1.15, -5.6, 1.5), (1.15, -5.6, 1.5), (0, -3.9, 1.7), (-2.5, -4.4, 1.35), (2.5, -4.4, 1.35), (-1.5, -3.2, 1.4), (1.5, -3.2, 1.4), (-3.2, -3.3, 1.35), (3.2, -3.3, 1.35), (0, -2.6, 1.3)] + [((i - 3.5) * .72, -7.0 - .3 * (i % 2), .72) for i in range(8)]
+
+NEAR = [(-2.05, -2.3, 1.15), (2.05, -2.3, 1.15), (0, -.7, 1.0), (-3.0, -1.7, 1.0), (3.0, -1.7, 1.0), (-3.9, -2.4, 1.0), (3.9, -2.4, 1.0), (-4.7, -1.7, 1.0), (4.7, -1.7, 1.0), (0, 1.9, .9)] + [((i - 3.5) * .62, -3.5 - .3 * (i % 2), .52) for i in range(8)]     # round its feet, so the feet show
+
+
+def outside(f, k, a):
+    """Nobody can be kept in. Then nothing can."""
+    r = (f - LIFT) % 24; b = f // 6; s_ = 1 if b % 2 else -1; pu = [.45, .20, .07, 0, 0, 0][k]; pulse = [1.35, 1.1, .85, .75, .7, .8][k]; c1, c2 = DISCO[b % 4], DISCO[(b + 1) % 4]; win = f >= WIN
+    stand = 0.0 if f < LIFT else snap(f - LIFT + 1, 5); top = ST.dance(f, 0.0 if f < OUT + 4 else .45 if f < TOWN else 1.0, stand, LIFT <= f < TOWN); gz = ST.gym.o.location.z + ST.gym.h * ST.gym.o.scale.z
+    if f < LIFT: ST.gym.pose(0, .4, 0, 0, {0: .82, 1: 1.14, 2: 1.08}.get(f - OUT, 1 + (SQ[k] - 1) * .5), .05 * s_)
+    rig.ambient((.88, .82, 1.0), .86); sun.energy, sun.color = 1.35, (1, .86, .74)
+    for q in ("rimL", "rimR"): rig.spot(q, (EX, 0, 40), (EX, 0, 0), 0)
+    for i in (0, 1): rig.spot(f"wash{i}", (EX - 6.5 * FL[i], -9, 6.5), (EX - 1.0 * FL[i], 0, 3.6), 6200 * pulse, (c1, c2)[i], 48, .2, .6)
+    rig.spot("pin", (EX, -14, 8), (EX, -4.5, .8), 5200, (1, .95, .88), 46, .4, .5)
+    for i in range(4): rig.beam(i, (0, 0, -20), 0, c1, 0)
+    for i in range(4): rig.beam(4 + i, (EX + (-3.6, -1.2, 1.2, 3.6)[i], 3.2, (3.5, 6.0, 6.0, 3.2)[i]), pi + .5 * sin(f * 2 * pi / 24 + i * 1.3), DISCO[(b + i) % 4], .20 * pulse)
+    for i, c in enumerate(CAST):
+        x, y, sc = (SPOT if f < LIFT else NEAR)[i]; j = (f + 3 * (i % 2)) % 6; z = HOP6[j] * (1.6 if f < TOWN else 4.2); q = [.76, .92, 1.08, 1.12, 1.03, .92][j]; lean = .20 * (1 if (b + i) % 2 else -1); c.expr(("laugh", "tongue", "proud")[(b + i) % 3]); yaw = 0; kw = {}
+        if f < LIFT:                                                         # out of the windows, over the pavement, past your ear
+            t = f - OUT - (i * 5 % 18) * .22; x0, z0 = (-1.45, -.5, .5, 1.45)[i % 4], (2.0, 3.2, 4.7)[i % 3]; T = 7.5
+            if t < 0: x, y, z = x0, .2, z0
+            elif t < T: u = t / T; x, y, z = lerp(x0, x, u), lerp(-.9, y, u), z0 * (1 - u) + 3.4 * u * (1 - u) * 1.6; lean = .6 * (-1) ** i * u; q = 1.12; c.expr("laugh" if i % 3 else "wince")
+            sc *= .8 + .2 * min(1, max(0, t) / T)
+        elif i < 2 and win: x, y, z, sc = (-1.35, 1.35)[i], -.35, gz + .12 + HOP6[k] * 1.6, 1.25
+        elif f >= TOWN and i < 10 and (f - TOWN) % 24 >= 18: yaw = 2 * pi * snap((f - TOWN) % 24 - 17, 6) * (-1) ** i
+        if c is pep: kw = dict(flex=(1.1, 1.1), pecs=(1.4 * (k < 3), 1.4 * (k >= 3)), arm=.62)
+        c.pose(x=EX + x, y=y, z=z, yaw=yaw, scale=sc, squash=q, lean=lean, crown=a * (-1) ** i if i < 3 else 0, crown_lift=.06 * (i < 2), hands=((-1.45, -.3, 1.15 if s_ > 0 or i % 2 else .3), (1.45, -.3, 1.15 if s_ < 0 or i % 2 else .3)), **kw)
+    if f < LIFT: g = f - OUT; aim(f, (EX + .5 * sin(g), lerp(-10.5, -13.2, g / 11) + pu, 1.8), (EX, 0, lerp(3.2, 3.0, g / 11)), 36, .05 * s_)
+    elif f < TOWN: u = snap(r - 1, 6); aim(f, (EX + lerp(0, 1.6 * sin(r / 24 * 2 * pi), u), lerp(-7.6, -14.4, u) + pu * 1.5, lerp(3.6, .9, u)), (EX, 0, lerp(4.4, 4.75, u)), lerp(40, 32, u), .05 * s_ * u)      # it stands up. it has cars
+    elif not win: u = snap(r, 6); w = .30 * sin(r / 24 * 2 * pi); aim(f, (EX + 19 * sin(w), 1 - lerp(14, 19.5, u) * cos(w) + pu * 2.5, 2.6 + 6 * HOP6[k]), (EX, 0, 5.3), lerp(31, 25.5, u), .08 * s_)
+    else:                                                                    # and the winner is standing on top of everything
+        r = f - WIN; hp = HOP6[k] * 1.3
+        for i, o in enumerate(stackm): o.location = (EX, -.35, gz + .10 + .14 * i)
+        G.water.location = (EX, -.35, gz + .52 + hp); G.water.rotation_euler = (0, .24 * s_, 2 * pi * snap(r - 1, 7) if 1 <= r < 9 else 0); q = [.78, .93, 1.08, 1.12, 1.04, .90][k]; G.water.scale = (1.7 / q ** .5, 1.7 / q ** .5, 1.7 * q)
+        u, v = snap(r, 5), max(0, r - 18) / 5; aim(f, (EX, lerp(lerp(-6.5, -14.0, u) + pu * 1.5, -6.5, v * v), lerp(8.4, 7.6, u)), (EX, -.3, lerp(lerp(8.6, 8.75, u), 9.3, v * v)), lerp(42, 42, u), .07 * s_ * (1 - v))
+    sweat.place([], f)
+
+
 def reset(f, st):
     for i, c in enumerate([*crew, *two, pep, *extras, *squad]): c.pose(x=60 + 3 * i)
     for q in (shaker, *DB): q.location = (70, 0, -9); q.rotation_euler = (0, 0, 0); q.scale = (1, 1, 1)
@@ -184,6 +228,7 @@ def pose(f):
     st = G.dance(f, amt); reset(f, st); G.dance(f, amt) if p or amt else None; light(f, k, st); smile.set_all(mood(f), f // 6); sq = st["s"]; pu = [.45, .20, .07, 0, 0, 0][k] if p else 0; a = spin(f)
     if p:
         kk = [0, -.05, -.03, .04, .11, .08][k]; two[1].skirt.scale = (1 + kk, 1 + kk, 1 - 2.6 * kk); two[1].skirt.rotation_euler = (0, .10 * sq, -.25 * sq)
+    if f >= OUT: return outside(f, k, a)
     WALLET = [(-1.9, -.2), (-1.62, -.9), (1.62, -.9), (1.9, -.2), (-1.5, .3), (1.5, .3), (-1.9, .5), (1.9, .5)]
     if f < SAD: crowd(f, 0, "row" if f >= 3 else None, "side" if f < 18 else "blank")
     elif f < COLD: crowd(f, 0, WALLET, "side")
@@ -195,8 +240,7 @@ def pose(f):
     elif f < AGAIN: crowd(3, 0, "row" if f < PEC else WALLET, "blank" if f < FAKE else "side")
     elif f < DEAD: crowd(f, 1, ("row", "ring", "conga", "row")[(f - AGAIN) // 24])
     elif f < THI: crowd(f, 0, "row", "sorry" if f < RISE else "side"); [c.pose(x=(i - 3.5) * .40, y=-3.25, scale=.44, squash=.62, lean=.25 * (-1) ** i, **DOWN) for i, c in enumerate(squad)] if f < RISE + 3 else None
-    elif f < WIN: crowd(f, 1, "ring" if f < THI2 else "conga")
-    else: crowd(f, 1, [((i - 3.5) * .42, -3.3 - .25 * (1 - abs(i - 3.5) / 3.5)) for i in range(8)])
+    else: crowd(f, 1, "ring")
     # ------------------------------------------------ one more
     if f < WORD + 9:
         pinned = f < WORD; tr = .02 * sin(f * 2.9); hit = f - 18
@@ -315,18 +359,11 @@ def pose(f):
         G.mills[0].at(FARX, 0); G.bar.at((-.60, -.92, .13 + tori.H * .54 + .10 + br * .8 + {0: .10}.get(g, 0)), .06 * math.exp(-g * .3) * cos(g * 1.7))
         if f < RISE: aim(f, (.2, -9.2 + g * .04, 1.5), (0, -.3, .72), 62, .10 * math.exp(-g * .4), .3)
         else: u = snap(f - RISE, 9); pep.expr("side" if f < RISE + 7 else "smug"); pep.pose(x=.05, y=.35, z=lerp(-1.25, .62, u), scale=1.30, arm=.6, flex=(.4, .4), **DOWN); aim(f, (0, -9.0 + .05 * g, 1.2), (0, -.2, 1.0), 60, 0, 0)
-    elif f < WIN:                                                            # one more. and one more
-        t2 = f >= THI2; r = (f - THI) % 12; crew_dance(f, 1, [(-1.45, .55), (0, 1.35), (1.45, .55)], scale=1.08); G.mills[0].at(FARX, 0); m = dict(move_jump(r, 1)); m.pop("hands"); m["twist"] = 0; m["hop"] *= 1.1; sc = 1.34 if t2 else 1.18
-        pep.expr("laugh" if (f // 3) % 2 else "tongue"); pep.pose(x=0, y=-.8, scale=sc, flex=(1.2, 1.2), pecs=(1.4 * (f % 3 == 0), 1.4 * (f % 3 == 1)), yaw=2 * pi * snap(r - 5, 6) if t2 and r > 5 else 0, crown=a, **m, **ARM)
-        z = (2.10 if t2 else 1.86) + 1.1 * m["hop"] + .5 * (m["squash"] - 1); G.bar2.at((0, -.85, z), .10 * sq); leads(f, r, move_twist if t2 else move_jump, ("laugh", "tongue"), xs=(-.95, .95), y=-2.0, scale=.92, big=1.3)
-        u = snap(r, 4); aim(f, (lerp(-.8, .8, r / 11) * FL[t2], lerp(-4.6, -10.6, u) + pu, 1.0), (0, -.8, lerp(.9, 1.22, u)), lerp(40, 58, u), (.12 * sq + 2 * pi * snap(r - 3, 8) * (r > 3)) if t2 else .10 * sq)
-    else:                                                                    # and the winner is
-        r = f - WIN; G.mills[0].at(FARX, 0); G.cab.location = (90, 3, .2); hp = HOP6[k] * 1.3
-        for i, o in enumerate(stackm): o.location = (0, -1.9, .14 * i)
-        G.water.location = (0, -1.9, .42 + hp); G.water.rotation_euler = (0, .24 * sq, 2 * pi * snap(r - 1, 7) if 1 <= r < 9 else 0); q = [.78, .93, 1.08, 1.12, 1.04, .90][k]; G.water.scale = (1.0 / q ** .5, 1.0 / q ** .5, q)
-        crew_dance(f, 1, [(-1.5, .5), (0, 1.3), (1.5, .5)], scale=1.05); leads(f, r, move_jump, ("laugh", "proud"), xs=(-1.02, 1.02), y=-1.3, scale=.95); m = dict(move_jump(r, 1)); m.pop("hands"); m["twist"] = 0
-        pep.expr("laugh"); pep.pose(x=0, y=.1, scale=1.38, flex=(1, 1), pecs=(1.3 * (k < 3), 1.3 * (k >= 3)), crown=a, **m, **ARM)
-        u, z_ = snap(r, 4), max(0, r - 17) / 6; aim(f, (0, lerp(lerp(-5.2, -10.8, u) + pu, -5.0, z_ * z_), lerp(1.3, 1.35, z_)), (0, -1.6, lerp(1.24, 1.18, z_)), lerp(60, 46, z_), .08 * sq * (1 - z_))
+    else:                                                                    # one more. the last one that fits indoors
+        r = f - THI; crew_dance(f, 1, [(-1.45, .55), (0, 1.35), (1.45, .55)], scale=1.08); G.mills[0].at(FARX, 0); m = dict(move_jump(r, 1)); m.pop("hands"); m["twist"] = 0; m["hop"] *= 1.1
+        pep.expr("laugh" if (f // 3) % 2 else "tongue"); pep.pose(x=0, y=-.8, scale=1.18, flex=(1.2, 1.2), pecs=(1.4 * (f % 3 == 0), 1.4 * (f % 3 == 1)), crown=a, **m, **ARM)
+        z = 1.86 + 1.1 * m["hop"] + .5 * (m["squash"] - 1); G.bar2.at((0, -.85, z), .10 * sq); leads(f, r, move_jump, ("laugh", "tongue"), xs=(-.95, .95), y=-2.0, scale=.92, big=1.3)
+        u = snap(r, 4); aim(f, (lerp(-.8, .8, r / 11), lerp(-4.6, -10.6, u) + pu, 1.0), (0, -.8, lerp(.9, 1.22, u)), lerp(40, 58, u), .10 * sq)
     sweat.place(splash(f) if f < COLD or f >= DROP else [], f)
 
 

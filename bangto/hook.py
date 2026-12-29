@@ -12,6 +12,7 @@ B = 6 / FPS
 F = lambda f: f / FPS                                                       # position in the edit, in frames
 COLD, DROP, HALT, AGAIN, SAD, DUR = F(72), F(156), F(307), F(348), F(444), F(516)     # silence, everybody, the boss, everybody and the boss, emergency brake (third verse at beat 52), loop
 out, V_OFF, V_SAD, V_DANCE, FX, SF = sys.argv[1:7]; GYM = sys.argv[7:] == ["gym"]      # EP02: same tune; shaker, treadmill buttons and dumbbells play it
+if GYM: DUR = F(564)                                                        # EP02 goes outside: the third verse twice, and the second time the whole street is in it
 N = int(round(DUR * SR)); rng = np.random.default_rng(8); tl = np.arange(N) / SR
 T = lambda beat: DROP + beat * B
 
@@ -70,7 +71,8 @@ CH = [("C", 0), ("C", 1), ("A", 2), ("A", 3), ("G", 4), ("G", 5), ("C", 6), ("G"
 TRI, ROOT = {"C": (60, 64, 67), "A": (60, 64, 69), "G": (59, 62, 67)}, {"C": 36, "A": 45, "G": 43}
 one = [(b + t, m, d) for b in (0, 8, 16) for t, m, d in HOOK] + [(24, G5, .5), (24.5, G5, .5), (25, A5, .5)]                      # three times round, cut off mid-word
 two = [(32 + b + t, m + 2, d) for b in (0, 8) for t, m, d in HOOK]; enc = [(52 + t, m + 4, d) for t, m, d in HOOK]; full = one + two + enc                                      # and up a tone
-BEATS = [*range(26), *range(32, 48), *range(52, 60)]; up_ = lambda t: 4 if t >= 52 else 2 if t >= 32 else 0; hot = lambda b: b >= 16
+if GYM: full = full + [(60 + t, m + 6, d) for t, m, d in HOOK]
+BEATS = [*range(26), *range(32, 48), *range(52, 68 if GYM else 60)]; up_ = lambda t: 6 if t >= 60 else 4 if t >= 52 else 2 if t >= 32 else 0; hot = lambda b: b >= 16
 song, low, drum = np.zeros(N), np.zeros(N), np.zeros(N)
 play = lambda prog, notes, up=0, v=100, len_=.92: norm(gm(prog, [(T(t), m + up, d * B * len_, v) for t, m, d in notes]))
 # alone: the hook at a crawl on a music box, giving up half way
@@ -145,10 +147,10 @@ for b in BEATS:
     if b >= 32: heyo(T(b + .5), .45)                                                                                                  # by now everybody claps
     put(drum, T(b + .5), opn, .10 if b < 8 else .14)
     for q in range(4): put(drum, T(b + q / 4), hat, (.03, .02, .07, .03)[q]); put(drum, T(b + q / 4), tam, (.05, .02, .06, .03)[q] * hot(b))
-for z in (0, 32, 52):
+for z in (0, 32, 52, 60)[:4 if GYM else 3]:
     for q in range(4 if z == 52 else 0, 8): put(drum, T(z - 1 + q / 8), sn, .05 + .03 * q)
-for b in (7, 15, 23, 39, 47, 59): [put(drum, T(b + q / 4), sn, .10 + .05 * q) for q in range(4)]
-for b, g in ((0, .22), (8, .14), (16, .18), (32, .26), (40, .18), (52, .30)): put(drum, T(b), crash, g)
+for b in (7, 15, 23, 39, 47, 59, 67)[:7 if GYM else 6]: [put(drum, T(b + q / 4), sn, .10 + .05 * q) for q in range(4)]
+for b, g in ((0, .22), (8, .14), (16, .18), (32, .26), (40, .18), (52, .30), (54, .20), (56, .26), (60, .30), (64, .24))[:10 if GYM else 6]: put(drum, T(b), crash, g)
 # ---- before and after ----
 e = np.zeros(N); rum = norm(filt(rng.standard_normal(N), None, 170)); e += rum * np.where(tl < F(51), .03 if GYM else .13, np.where((tl >= COLD) & (tl < T(-8)), .05, 0))
 e += norm(gm(9, [(.02, 76, .3, 100), (.30, 72, .4, 100)])) * .16 * (not GYM)                                                        # doors closing
@@ -165,6 +167,9 @@ e += norm(play(58, [((310 - 156) / 6, 43, .8), ((316 - 156) / 6, 38, 1.2)], 0, 1
 put(e, F(324), key(96, .06), .05)
 if GYM: put(e, F(18), clank(55, 1.0), .5); put(e, F(HALT * FPS - 1), whistle(.42), .42); put(e, F(323), clank(79, .4), .20); put(e, F(325), clank(76, .4), .16); put(e, SAD, clank(48, 1.2), .6); put(e, SAD, kick, .9)      # a plate; the whistle; everybody grabs something; the bar comes back down
 foot = np.zeros(N)
+if GYM:                                                                      # five storeys, dancing
+    for b in range(56, 68): put(foot, T(b), boing(26, .38), .34); put(foot, T(b), kick, .45)
+    for t, m in ((63, 94), (63.5, 97), (67, 97), (67.25, 99), (67.5, 102), (67.75, 106)): put(song, T(t), key(m, .1), .12)
 for q, g in ((330, .34), (336, .42), (339, .48), (342, .54), (345, .60)): put(foot, F(q), wood(.9), .5 * g); put(foot, F(q), kick, 1.1 * g); put(foot, F(q), tong(262 if q < 339 else 294 if q < 345 else 330), .5 * g)       # his shoe
 e += foot
 # ---- the two lines, untouched apart from trimming ----
