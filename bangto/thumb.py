@@ -1,0 +1,36 @@
+"""thumb.py RAW.png PIXELFONT LOOK(a|b|c)            render the cover picture
+thumb.py text RAW.png OUT.png CAPFONT NUMBER TITLE   put the title on it
+
+The series cover, same every episode: the two of them far too close to the lens with nothing on their minds, everything behind them losing it.
+The profile grid crops to the middle 3:4 (y 240-1680), so title and eyes stay inside that."""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+if sys.argv[1] == "text":
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    import retro
+    raw, out, font, no, title = sys.argv[2:7]
+    im = retro.finish(Image.open(raw), .10, 1, 64).convert("RGB"); im = im.resize((1080, 1920), Image.NEAREST)
+    z = 250
+    while ImageFont.truetype(font, z).getlength(title) > 900: z -= 4
+    lay = Image.new("RGBA", (1300, 520)); d = ImageDraw.Draw(lay); ft = ImageFont.truetype(font, z); a = dict(anchor="mm", font=ft)
+    d.text((650, 290), title, fill=(26, 14, 16), stroke_width=30, stroke_fill=(26, 14, 16), **a); d.text((650, 290), title, fill=(255, 226, 60), stroke_width=13, stroke_fill=(255, 255, 255), **a); d.text((650, 290), title, fill=(236, 48, 44), **a)
+    fs = ImageFont.truetype(font, 62); t = f"{no}화"; w = fs.getlength(t) + 60; x = 650 - ft.getlength(title) / 2 - 6; y = 290 - z * .5 - 92
+    d.rounded_rectangle((x - 9, y - 9, x + w + 9, y + 93), 50, fill=(26, 14, 16)); d.rounded_rectangle((x, y, x + w, y + 84), 42, fill=(84, 200, 90)); d.text((x + w / 2, y + 44), t, font=fs, fill=(255, 255, 255), anchor="mm")
+    lay = lay.rotate(4, Image.BICUBIC); im.paste(lay, (540 - 650, 440 - 290), lay); im.save(out); sys.exit()
+
+raw, font, look = sys.argv[1:4]
+src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "reel01.py")).read().split("\nfor f in frames():")[0]
+sys.argv = ["reel01.py", os.path.dirname(raw) or ".", "0", font]; exec(compile(src, "reel01.py", "exec"))          # borrow the whole set, dressed and lit
+c_.samples = 40; c_.denoising_prefilter = "ACCURATE"
+f = f0 = DROP + 26; st = M.dance(f, 1.0, 1, 0, 0, 40.0); smile.set_all("party", 2); light(f, 0, 2, 0, True, st)
+for q_ in (phone, cup): q_.location = (0, 0, -9)
+for o in LOOT: o.hide_render = True
+sweat.place([], 0); riders(9, 1.0, None, "seat")
+chief.expr("laugh"); chief.pose(x=0, y=.10, z=.42, scale=1.15, hands=((-1.5, -.3, 1.3), (1.5, -.3, 1.3)), lean=.08, crown=0)
+E_ = dict(a=("blank", "blank"), b=("smug", "tongue"), c=("laugh", "laugh"))[look]
+for j, c in enumerate(two):
+    c.expr(E_[j]); c.pose(x=(-.47, .47)[j], y=-2.55, z=.02, scale=1.12, yaw=(.16, -.16)[j], lean=(.10, -.10)[j], pitch=-.16, hands=((-1.35, -.6, .5), (1.35, -.6, .5)), crown=.4)
+NECK.hide_render = True
+retro.aim(cam, (0, -4.55, 1.42), (0, -2.0, .93), 24, .05); cam.data.clip_start = .02
+rig.spot("pin", (-.3, -4.9, 2.9), (0, -2.5, .6), 900, (1, .95, .88), 60, .3, .4)
+s.render.filepath = raw; bpy.ops.render.render(write_still=True)
