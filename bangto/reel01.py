@@ -8,14 +8,14 @@ W, H, SHUT, DROP, SAD, TOTAL = 360, 640, 15, 72, 240, 264
 Y, WH = (255, 226, 60), (255, 255, 255)
 COLD = 300                                                             # nobody joins in ... then one does ... then another
 SUBS = [(0, 15, "출근길 8시 지옥철", 146)]
-CAPTIONS = [(0, 15, "내릴게요~!!", 96, WH), (19, 30, "...", 490, WH), (31, 51, "난 슬플 때...", 96, WH), (51, 72, "춤을 춰!!!", 96, Y),
-            (170, 190, "(열차도 신남)", 96, WH), (241, 252, "(내릴 역 지나침)", 96, WH), (252, 264, "(부장님도 지각)", 96, WH),
+CAPTIONS = [(0, 15, "내릴게요~!!", 96, WH), (19, 30, "...", 300, WH), (31, 51, "난 슬플 때...", 96, WH), (51, 72, "춤을 춰!!!", 96, Y),
+            (170, 190, "(열차도 신남)", 440, WH), (241, 252, "(내릴 역 지나침)", 96, WH), (252, 264, "(부장님도 지각)", 96, WH),
             (COLD + 8, COLD + 24, "(정적)", 470, WH), (COLD + 26, COLD + 36, "(눈치)", 470, WH), (COLD + 36, COLD + 48, "통통통통", 96, WH), (COLD + 48, COLD + 60, "띠띠띠띠", 96, WH), (COLD + 60, COLD + 72, "땡~ 땡~", 96, WH), (COLD + 72, COLD + 84, "(...어?)", 470, Y)]
 TONG, KEYS, BELL, ALL = [COLD + q for q in (36, 39, 42, 45)], [COLD + q for q in (48, 51, 54, 57)], [COLD + q for q in (60, 66)], [COLD + q for q in (72, 75, 78, 81)]
 NOTES = [(f, 236 + 10 * (i % 2), 330) for i, f in enumerate(TONG)] + [(f, 226 + 12 * i, 330) for i, f in enumerate(KEYS)] + [(f, 180 + 40 * i, 210) for i, f in enumerate(BELL)] + [(f, x + 6 * i, 330) for i, f in enumerate(ALL) for x in (70, 180, 290)]
 PAL = [(255, 84, 120), (40, 190, 164), (255, 206, 60), (120, 96, 250), (70, 170, 255)]
 BRK, FIN, THI = 400, 450, 546                                                     # the head of department gets on (48 frames) / and cannot help himself (72 frames)
-CAPTIONS += [(BRK + 2, BRK + 16, "(부장님 탑승)", 96, WH), (BRK + 16, BRK + 28, "(전원 얼음)", 96, WH), (BRK + 28, BRK + 39, "(까딱)", 96, WH), (BRK + 39, BRK + 48, "(까딱까딱)", 96, WH), (FIN, FIN + 22, "부장님 해방!!!", 96, Y), (THI, THI + 22, "(뇌절)", 96, Y), (THI + 24, THI + 46, "(그만해)", 96, WH)]
+CAPTIONS += [(BRK + 2, BRK + 16, "(부장님 탑승)", 450, WH), (BRK + 16, BRK + 28, "(전원 얼음)", 96, WH), (BRK + 28, BRK + 39, "(까딱)", 96, WH), (BRK + 39, BRK + 48, "(까딱까딱)", 96, WH), (FIN, FIN + 22, "부장님 해방!!!", 96, Y), (THI, THI + 22, "(뇌절)", 96, Y), (THI + 24, THI + 46, "(그만해)", 96, WH)]
 EDIT = [*range(0, 72), *range(COLD, COLD + 84), *range(72, 168), *range(192, 240), *range(BRK, BRK + 48), *range(FIN, FIN + 24), *range(168, 192), *range(FIN + 24, FIN + 72), *range(240, 264), *range(THI, THI + 48)]      # 516 frames, 34.4 s. just when you think it is over, it is not
 
 
@@ -36,13 +36,15 @@ if sys.argv[1] == "finish":
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
     import retro
     src, out, font = sys.argv[2:5]; os.makedirs(out, exist_ok=True); ft = ImageFont.truetype(font, 36)
-    for p in sorted(glob.glob(src + "/*.png")):
-        f = int(os.path.basename(p)[:4]); im = retro.finish(Image.open(p), haze_at(f), 1, 64)
+    capfont = sys.argv[5]; k_, n_ = map(int, (sys.argv[6] if len(sys.argv) > 6 else "0/1").split("/"))
+    for p in sorted(glob.glob(src + "/*.png"))[k_::n_]:
+        nm = os.path.basename(p); f = int(nm[:4]) + {"a": .25, "b": .5, "c": .75}.get(nm[4], 0); im = retro.finish(Image.open(p), haze_at(f), 1, 64)
         a = np.asarray(im, np.float32); h, w = a.shape[:2]; yy, xx = np.mgrid[-1:1:h * 1j, -1:1:w * 1j]
-        sh = {DROP: 5, DROP + 1: 3, DROP + 2: 2, 18: 4, 19: 3, 20: 1, SAD: 3, SAD + 1: 2}.get(f, 0)               # lens knocked out of line
+        sh = {DROP: 5, DROP + 1: 3, DROP + 2: 2, 18: 4, 19: 3, 20: 1, SAD: 3, SAD + 1: 2}.get(int(f), 0)               # lens knocked out of line
         if sh: a = np.stack([np.roll(a[..., 0], sh, 1), a[..., 1], np.roll(a[..., 2], -sh, 1)], 2)
         a = a * (1 - (0.30 if 30 <= f < 51 or DROP - 12 <= f < DROP else 0.10) * np.clip((xx ** 2 * .8 + yy ** 2 * .9 - .55), 0, 1))[..., None]      # vignette
-        fl_ = {THI: .60, THI + 1: .25, FIN: .60, FIN + 1: .25, DROP: .60, DROP + 1: .25, 51: .30, 52: .10}.get(f, .10 if DROP < f < SAD and (f - DROP) % 24 == 0 else 0); a = a + (255 - a) * fl_
+        glow = lambda f: {THI: .60, THI + 1: .25, FIN: .60, FIN + 1: .25, DROP: .60, DROP + 1: .25, 51: .30, 52: .10}.get(f, .10 if DROP < f < SAD and (f - DROP) % 24 == 0 else 0)
+        fl_ = glow(f) if f % 1 == 0 else glow(int(f)) * (1 - f % 1) + glow(int(f) + 1) * (f % 1) * (int(f) + 1 not in (DROP, 51, FIN, THI)); a = a + (255 - a) * fl_
         # grade: shadows lean violet, lights lean warm; blue and drained when sad, cold for the boss, full colour for the party
         l_ = a.mean(2, keepdims=True) / 255; sad_ = 30 <= f < 51 or SAD <= f < 252; cold_ = BRK + 7 <= f < BRK + 39; sat = .80 if sad_ else .90 if cold_ else 1.16 if DROP <= f < SAD or f >= FIN else 1.08
         tint_ = np.array((-16, -2, 20) if sad_ else (-8, -4, 14) if cold_ else (0, 0, 0), np.float32); a = l_ * 255 + (a - l_ * 255) * sat + tint_ * (1 - abs(2 * l_ - 1)) + np.array((3, -3, 9), np.float32) * np.clip(.5 - l_, 0, .5) * 2 + np.array((5, 2, -5), np.float32) * np.clip(l_ - .5, 0, .5) * 2
@@ -57,19 +59,16 @@ if sys.argv[1] == "finish":
         for i, (f0_, x0, y0) in enumerate(NOTES + [(q, x, 300) for q in [*range(DROP, SAD, 6), *range(FIN, FIN + 72, 6), *range(THI, THI + 48, 6)] for x in ((40, 300) if q // 6 % 2 else (90, 260))]):
             q = f - f0_
             if 0 <= q < 8 and not 168 <= f < 192 and not BRK <= f < FIN and not (SAD <= f < 270):
-                m = Image.new("L", im.size); ImageDraw.Draw(m).fontmode = "1"; d2 = ImageDraw.Draw(m); d2.fontmode = "1"; d2.text((x0 + 8 * (1 if (q // 2) % 2 else -1), y0 - 14 * q + q * q), "♪", font=fn, fill=255)
+                m = Image.new("L", im.size); ImageDraw.Draw(m).fontmode = "1"; d2 = ImageDraw.Draw(m); d2.fontmode = "1"; d2.text((x0 + 8 * (1 if (q // 2) % 2 else -1), int(y0 - 14 * q + q * q)), "♪", font=fn, fill=255)
                 im.paste((255, 255, 255), (0, 0), m.filter(ImageFilter.MaxFilter(5))); im.paste(PAL[i % 5], (0, 0), m)
+        im = im.resize((im.width * 3, im.height * 3), Image.NEAREST); d = ImageDraw.Draw(im)
+        def line(t, y, size, col, q=9.0, dx=0, dy=0):                               # round, plain, readable: full resolution, never pixels. pops in
+            z = size * (1 - .45 * math.exp(-1.1 * q) * math.cos(1.5 * q)); d.text((im.width / 2 + dx, y * 3 + 54 + dy), t, font=ImageFont.truetype(capfont, max(8, round(z))), fill=col, anchor="mm", stroke_width=round(z * .11), stroke_fill=(26, 14, 16))
         for a, b, t, y, col in CAPTIONS:
-            if a <= f < b:
-                m = Image.new("L", im.size); d = ImageDraw.Draw(m); d.fontmode = "1"; loud = t.endswith("!!!")
-                dy = {0: 5, 1: -4, 2: 2}.get(f - a, (f % 2) * 2 if loud else 0); dx = ((f // 2) % 2 * 4 - 2) if loud else 0
-                d.text(((im.width - d.textlength(t, font=ft)) // 2 + dx, y + dy), t, font=ft, fill=255)
-                im.paste((26, 14, 16), (0, 0), m.filter(ImageFilter.MaxFilter(7))); im.paste(col, (0, 0), m)
+            if a <= f < b: loud = t.endswith("!!!"); line(t, y, 132 if loud else 112, col, f - a, 7 * sin_(f * 3.1) * loud, 7 * sin_(f * 4.3 + 1) * loud)
         for a, b, t, y in SUBS:
-            if a <= f < b:
-                f2 = ImageFont.truetype(font, 24); m = Image.new("L", im.size); d = ImageDraw.Draw(m); d.fontmode = "1"
-                d.text(((im.width - d.textlength(t, font=f2)) // 2, y), t, font=f2, fill=255); im.paste((26, 14, 16), (0, 0), m.filter(ImageFilter.MaxFilter(5))); im.paste((255, 170, 160), (0, 0), m)
-        im.resize((im.width * 3, im.height * 3), Image.NEAREST).save(f"{out}/{f:04d}.png")
+            if a <= f < b: line(t, y - 2, 68, (255, 190, 180))
+        im.save(f"{out}/{nm}", compress_level=1)
     sys.exit()
 
 import bpy, retro
@@ -80,8 +79,10 @@ import stage, outfit, smile
 pi, sin, cos = math.pi, math.sin, math.cos
 out, spec, font = sys.argv[1:4]
 os.makedirs(out, exist_ok=True)
-s, cam = retro.setup(W, H, samples=14)
-c_ = s.cycles; c_.use_denoising, c_.denoiser, c_.denoising_input_passes, c_.denoising_prefilter = True, "OPENIMAGEDENOISE", "RGB_ALBEDO_NORMAL", "ACCURATE"      # many lamps = grain; the pixels themselves stay hard
+s, cam = retro.setup(W, H, samples=5)
+c_ = s.cycles; c_.use_denoising, c_.denoiser, c_.denoising_input_passes, c_.denoising_prefilter = True, "OPENIMAGEDENOISE", "RGB_ALBEDO_NORMAL", "FAST"      # many lamps = grain; the pixels themselves stay hard
+s.render.use_persistent_data = True; s.render.threads_mode, s.render.threads = "AUTO", 0        # scene kept in memory between frames
+c_.max_bounces, c_.diffuse_bounces, c_.glossy_bounces = 2, 1, 1
 M = Metro(font, morning=True); sun = bpy.data.lights["sun"]
 for m_ in bpy.data.materials:                                            # push the distance fog back: these cameras stand further away
     for n_ in m_.node_tree.nodes if m_.use_nodes else []:
@@ -240,13 +241,88 @@ def boarding(g):
     else: u = (g - 39) / 8; aim((0, lerp(-5.6, -3.6, u * u), lerp(.9, .66, u)), (0, -1.5, .58), lerp(60, 44, u), .05 * (1 if g % 2 else -1) * u, 0.0)
 
 
-for f in parse(spec):
+# ---- in-betweens: 15 poses a second are the choreography; "tween" draws the three real frames between two of them (60 fps) ----
+# every joint, lamp and lens follows a curve through four neighbouring poses, so nothing moves in straight lines
+TWEEN = sys.argv[4] if len(sys.argv) > 4 else ""                              # which ones: "b" = the middle (30 fps), "ac" = the rest (60 fps)
+SHOTS = {0, 18, 30, 60, 72, 96, 120, 126, 132, 138, 144, 168, 180, 192, 216, 240, 252, 264, COLD, COLD + 24, COLD + 36, COLD + 48, COLD + 60, COLD + 72, COLD + 84,
+         BRK, BRK + 16, BRK + 28, BRK + 39, BRK + 48, FIN, FIN + 24, FIN + 48, FIN + 72, THI, THI + 24, THI + 48}
+keep, phase = {}, "plain"
+
+
+def state():
+    D = {}
+    for o in bpy.data.objects:
+        D[o.name] = [o.location.copy(), o.rotation_euler.to_quaternion(), o.scale.copy(), [tuple(p.co) for q in o.data.splines for p in q.bezier_points] if o.type == "CURVE" else None,
+                     (o.data.energy, tuple(o.data.color)) if o.type == "LIGHT" else (o.data.lens,) if o.type == "CAMERA" else None]
+    return D
+
+
+def curve(p, a, b, n, t):                                                # Catmull-Rom, a little tighter so squashes do not overshoot
+    m0, m1 = (b - p) * .42, (n - a) * .42; t2, t3 = t * t, t * t * t
+    return a * (2 * t3 - 3 * t2 + 1) + m0 * (t3 - 2 * t2 + t) + b * (3 * t2 - 2 * t3) + m1 * (t3 - t2)
+
+
+def between(t):
+    P, A, B_, N_ = (keep[k] for k in "PABN")
+    for o in bpy.data.objects:
+        p, a, b, n = P[o.name], A[o.name], B_[o.name], N_[o.name]; far = 1e9 if o.type == "CAMERA" else 1.5
+        L = [q[0].copy() for q in (p, a, b, n)]
+        if o.name.startswith("city"):
+            for q in L: q.x += 32 * round((L[1].x - q.x) / 32) if abs(L[1].x - q.x) > 8 else 0
+        if (L[2] - L[1]).length > far: continue                                            # parked or respawned, not moving
+        if (L[0] - L[1]).length > far: L[0], p = L[1], a
+        if (L[3] - L[2]).length > far: L[3], n = L[2], b
+        Q = [q[1].copy() for q in (p, a, b, n)]
+        for i in (1, 2, 3):
+            if Q[i - 1].dot(Q[i]) < 0: Q[i].negate()
+        o.location = curve(*L, t); o.scale = curve(p[2], a[2], b[2], n[2], t)
+        if max((Q[1] - q).magnitude for q in Q) > 1e-6: r_ = type(Q[0])([curve(*c, t) for c in zip(*Q)]); r_.normalize(); o.rotation_euler = r_.to_euler(o.rotation_euler.order)
+        if a[3]:
+            for h, *c in zip([h for z in o.data.splines for h in z.bezier_points], p[3], a[3], b[3], n[3]): h.co = [curve(*q, t) for q in zip(*c)]
+        if o.type == "LIGHT": o.data.energy = max(0, a[4][0] + (b[4][0] - a[4][0]) * t); o.data.color = [i + (j - i) * t for i, j in zip(a[4][1], b[4][1])]
+        if o.type == "CAMERA": o.data.lens = curve(p[4][0], a[4][0], b[4][0], n[4][0], t)
+
+
+def extend(A, B_):                                                       # one pose past the end of a shot, on the way it was going
+    D = {}
+    for k, a in A.items():
+        b = B_[k]; q = b[1].copy(); q = -q if a[1].dot(q) < 0 else q
+        D[k] = [b[0] * 2 - a[0], q * 2 - a[1], b[2] * 2 - a[2], [tuple(2 * j - i for i, j in zip(x, y)) for x, y in zip(a[3], b[3])] if a[3] else None, (b[4][0], b[4][1]) if len(b[4] or ()) == 2 else (2 * b[4][0] - a[4][0],) if b[4] else None]
+        if (b[0] - a[0]).length > 1.5 and k != "cam": D[k] = b
+    return D
+
+
+def shoot(f1):
+    if phase in keep_: keep[phase] = state(); return
+    if phase == "plain": s.render.filepath = f"{out}/{f1:04d}.png"; bpy.ops.render.render(write_still=True); return
+    if f1 in SHOTS: keep["P"] = extend(keep["B"], keep["A"]) if f1 + 1 not in SHOTS else keep["A"]
+    if f1 + 1 in SHOTS: keep["B"] = extend(keep["P"], keep["A"]); keep["N"] = extend(keep["A"], keep["B"])
+    elif f1 + 2 in SHOTS: keep["N"] = extend(keep["A"], keep["B"])
+    for i in ["_abc".index(q) for q in TWEEN]:
+        if os.path.exists(p_ := f"{out}/{f1:04d}{'abc'[i - 1]}.png"): continue
+        between(i / 4); s.render.filepath = p_; bpy.ops.render.render(write_still=True)
+
+
+keep_ = "PABN"
+
+
+def frames():
+    global phase
+    for q in parse(spec):
+        if TWEEN:
+            for phase, g in (("P", q - 1), ("B", q + 1), ("N", q + 2), ("A", q)):
+                if g == q or (phase == "P" and q not in SHOTS) or (phase == "B" and q + 1 not in SHOTS) or (phase == "N" and q + 1 not in SHOTS and q + 2 not in SHOTS): yield g
+            phase = "mid"
+        yield q
+
+
+for f in frames():
     f1 = f; fin = f - FIN if f >= FIN else -1; fb = fin // 24
     for q_ in (phone, cup): q_.location = (0, 0, -9)
     chief.pose(x=40, y=0); smile.set_all(moods(f), f // 6); tre = f >= THI                  # third verse: he has her roller now, and a tie round the head
     for o in LOOT: o.hide_render = not tre
     for o in LOST: o.hide_render = tre
-    if BRK <= f < FIN: boarding(f - BRK); s.render.filepath = f"{out}/{f1:04d}.png"; bpy.ops.render.render(write_still=True); continue
+    if BRK <= f < FIN: boarding(f - BRK); shoot(f1); continue
     if fin >= 0: f = 192 + fin % 24
     t = f / 15; d = max(f - DROP, 0); beat = d // 6; bar, r = divmod(d, 24); k = f % 6
     dancing = DROP <= f < SAD
@@ -367,5 +443,4 @@ for f in parse(spec):
         crowd[1].pose(x=46); tp = f in (258, 261); chief.expr("side"); chief.pose(x=-.02, y=1.16, z=.44, scale=.98, squash=.90 if tp else 1.06 if f in (259, 262) else 1.0, hands=((-1.45, -.3, .1), (1.3, -1.0, .0 if tp else .3))); cup.location = (.60, .82, .44)
     lx = (-.60, .60) if fin < 0 else (-.88, .88); ly = -1.05 if dancing and bar >= 5 else -.3
     sweat.place([] if f < DROP or cold >= 0 or (dancing and bar == 4) else splash(lx, ly), f)
-    s.render.filepath = f"{out}/{f1:04d}.png"
-    bpy.ops.render.render(write_still=True)
+    shoot(f1)
