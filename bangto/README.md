@@ -27,3 +27,10 @@ Renders go to `projects/bangto-ep01/` (not committed).
 
     python retrodance.py OUTDIR 0-95
     python music.py song.wav 2 dream
+
+## EP01 v2 — "난 슬플 때 모르겠고 춤이나 추자"
+
+- `reel01.py RENDER_DIR FRAMES FONT` renders the 17.6 s cut (264 frames, 360×640 shown at 3×); `reel01.py finish RENDER_DIR OUT_DIR FONT` adds haze, lens knocks and karaoke captions.
+- `stage.py` – spotlight rig (sunset back light, pin spot, coloured rims, beams), train inertia, ballistic sweat.
+- `sing.py` – makes a spoken line sing on given notes (WORLD vocoder). `reelsong.py OUT.wav VOICE_DIR SFX_DIR SOUNDFONT` builds the song.
+- Voices and sound effects belong to the owner and are not in this repo. Tools: Qwen3-TTS (Apache 2.0), pyworld (MIT), FluidSynth with FluidR3 GM (MIT).

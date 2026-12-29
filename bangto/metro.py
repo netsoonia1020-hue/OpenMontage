@@ -47,7 +47,8 @@ def glass():
 
 
 class Metro:
-    def __init__(self, font):
+    def __init__(self, font, dusk=False):
+        self.dusk = dusk
         self.wall = tint("wallp", (196, 200, 196), (228, 230, 224), 41, specks=30, rough=0.6)
         self.steel = tint("steel", (150, 156, 164), (214, 220, 226), 42, (2, 20), rough=0.25, spec=0.8)
         self.floor = tint("lino", (118, 122, 126), (160, 162, 162), 43, specks=900, size=(256, 256), rough=0.45, spec=0.5)
@@ -59,7 +60,7 @@ class Metro:
 
     # ---- inside ----
     def _inside(self, font):
-        box("in_floor", (9, 9, 0.2), (0, -2.4, -0.1), self.floor, 1.6)
+        box("in_floor", (12, 16, 0.2), (0, -5.9, -0.1), self.floor, 1.6)
         self.back = empty("in_back"); self.back.location = (0, 1.75, 0)
         b = self.back
         box("bk_low", (9, 0.1, 1.22), (0, 0.05, 0.61), self.wall, 1.5, b)
@@ -71,20 +72,24 @@ class Metro:
         h, w = 192, 1024
         rng = np.random.default_rng(5)
         a = np.repeat(ramp(np.linspace(0, 1, h), (0, (120, 176, 238)), (1, (222, 234, 242)))[:, None], w, 1)
+        if self.dusk: a = np.repeat(ramp(np.linspace(0, 1, h), (0, (98, 92, 168)), (.45, (232, 128, 132)), (.8, (255, 178, 104)), (1, (255, 214, 140)))[:, None], w, 1)
         x = 0
         while x < w:
             bw, bh = int(rng.integers(34, 90)), int(rng.integers(50, 140)); c = np.array([(196, 128, 104), (204, 200, 188), (150, 166, 186), (222, 190, 140)][rng.integers(4)], float)
+            if self.dusk: c = np.array([(92, 62, 112), (116, 72, 110), (74, 66, 122), (134, 84, 108)][rng.integers(4)], float)
             a[h - bh:, x:x + bw] = c * (0.92 + 0.12 * rng.random())
             for yy in range(h - bh + 8, h - 8, 18):
-                for xx in range(x + 7, min(w, x + bw) - 10, 16): a[yy:yy + 9, xx:xx + 8] = c * 0.62 + np.array((40, 56, 80))
+                for xx in range(x + 7, min(w, x + bw) - 10, 16): a[yy:yy + 9, xx:xx + 8] = ((255, 222, 140) if rng.random() < .45 else c * 0.8) if self.dusk else c * 0.62 + np.array((40, 56, 80))
             x += bw + int(rng.integers(0, 14))
-        city = mk("city", a, emit=True, haze=0.8)
+        city = mk("city", a, emit=True, haze=0.25 if self.dusk else 0.8)
         self.city = [uv_mesh(f"city{i}", [(0, 4.6, -0.6), (32, 4.6, -0.6), (32, 4.6, 4.4), (0, 4.6, 4.4)], [(0, 1, 2, 3)], [((0, 0), (1, 0), (1, 1), (0, 1))], city) for i in (0, 1)]
+        for q in self.city: q.visible_shadow = not self.dusk
         # ceiling with light panels
-        c = box("in_ceil", (9, 2.6, 0.1), (0, 0.55, 3.62), self.wall, 1.5); c.visible_shadow = False
+        c = self.ceil = box("in_ceil", (9, 9.0, 0.1), (0, -2.65, 3.62), self.wall, 1.5); c.visible_shadow = c.visible_diffuse = c.visible_glossy = False      # seen by the camera only
+        self.lamps_o = []
         self.lamp = mk("lamp", np.full((8, 8, 3), 250.0), emit=True, haze=0)
         for i, x in enumerate((-1.2, 1.2)):
-            o = box(f"lamp{i}", (1.7, 0.35, 0.05), (x, 0.2, 3.55), self.lamp); o.visible_shadow = False
+            o = box(f"lamp{i}", (1.7, 0.35, 0.05), (x, 0.2, 3.55), self.lamp); o.visible_shadow = False; self.lamps_o.append(o)
         # seven separate seats
         self.seats = []
         for i, x in enumerate(SEATS):
@@ -121,7 +126,7 @@ class Metro:
 
     # ---- outside ----
     def _outside(self, font):
-        box("pf", (12, 7, 0.2), (EX, -3.95, -0.1), self.floor, 1.6)
+        box("pf", (24, 18, 0.2), (EX, -9.45, -0.1), self.floor, 1.6)
         yel = np.zeros((64, 64, 3)); yel[:] = (238, 190, 50); yy, xx = np.mgrid[0:64, 0:64]
         yel[((yy % 16 - 8) ** 2 + (xx % 16 - 8) ** 2) < 16] = (255, 222, 110); yel[:, :2] = yel[:2] = (190, 146, 34)
         box("tact", (12, 0.55, 0.03), (EX, -1.25, 0.005), mk("tactile", yel, rough=0.8), 0.55)
@@ -151,12 +156,12 @@ class Metro:
         for q, s in zip(self.doors, (-1, 1)): q.location.x = s * (0.49 + 0.96 * op)
 
     # ---- everybody up ----
-    def dance(self, f, amt=1.0, t=0.0, air=0.0):
+    def dance(self, f, amt=1.0, t=0.0, air=0.0, swing=0.0, far=None):
         """f: frames since the drop. amt 0 = a normal, miserable subway. air: how high things jump with the leads."""
         k, beat = f % 6, f // 6
         s = 1 if beat % 2 == 0 else -1
         sq = [0.80, 0.92, 1.08, 1.12, 1.05, 0.92][k]; hop = [0, .05, .13, .16, .10, .02][k]
-        idle = 0.05 * sin(t * 2.2)
+        idle = 0.05 * sin(t * 2.2) + swing
         for i, q in enumerate(self.seats):                     # piano keys
             j = (f + 3 * (i % 2)) % 6; a = amt
             q.scale = (1 + a * 0.10 * (1 - sq), 1, 1 + a * ([0.70, 0.88, 1.16, 1.28, 1.12, 0.86][j] - 1))
@@ -172,7 +177,7 @@ class Metro:
         for i, q in enumerate(self.ads):
             q.rotation_euler = (amt * -0.25 * (k in (2, 3)), amt * 0.13 * s * (-1) ** i, 0); q.scale = (1 + amt * 0.12 * (1.1 - sq), 1, 1 + amt * 0.35 * (sq - 0.95))
         self.back.scale = (1, 1, 1 + amt * 0.030 * (sq - 0.95) * 4); self.back.rotation_euler = (0, amt * 0.018 * s, 0)
-        x = -((t * 5.0) % 32)
+        x = -((t * 5.0 if far is None else far) % 32)
         for i, q in enumerate(self.city): q.location.x = x + 32 * i - 8
         # the whole train, from outside
         self.train.scale = (1 + amt * 0.22 * (1 - sq), 1, 1 + amt * 0.55 * (sq - 0.95))
