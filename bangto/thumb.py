@@ -1,4 +1,4 @@
-"""thumb.py RAW.png PIXELFONT LOOK(a|b|c)            render the cover picture
+"""thumb.py RAW.png PIXELFONT LOOK(a|b|c) [EPISODE]  render the cover picture
 thumb.py text RAW.png OUT.png CAPFONT NUMBER TITLE   put the title on it
 
 The series cover, same every episode: the two of them far too close to the lens with nothing on their minds, everything behind them losing it.
@@ -19,6 +19,15 @@ if sys.argv[1] == "text":
     lay = lay.rotate(4, Image.BICUBIC); im.paste(lay, (540 - 650, 440 - 290), lay); im.save(out); sys.exit()
 
 raw, font, look = sys.argv[1:4]
+if sys.argv[4:] == ["2"]:                                                    # the gym
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "reel02.py")).read().split("\nshow.Tween(")[0].split("\nif TRACK:")[0]
+    sys.argv = ["reel02.py", os.path.dirname(raw) or ".", "0", font]; exec(compile(src, "reel02.py", "exec")); c_.samples = 40; c_.denoising_prefilter = "ACCURATE"
+    f = AGAIN + 2; pose(f); sweat.place([], 0); crowd(f, 1, [(-1.25, -1.9), (1.25, -1.9), (-1.5, -1.2), (1.5, -1.2), (-.28, -1.1), (.28, -1.1), (-1.0, -.6), (1.0, -.6)], "laugh")
+    pep.expr("laugh"); pep.pose(x=0, y=.10, z=.40, scale=1.15, flex=(1, 1), pecs=(1, 0), lean=.08, **ARM); G.bar2.at((0, .05, 2.02), .12)
+    for i, o in enumerate(DB): w = 2 * pi * i / 6; o.location = (1.25 * sin(w), .3, 2.0 + .5 * cos(w)); o.rotation_euler = (0, w, .5)
+    for j, c in enumerate(two): c.expr(dict(a=("blank", "blank"), b=("smug", "tongue"), c=("laugh", "laugh"))[look][j]); c.pose(x=(-.47, .47)[j], y=-2.55, z=.02, scale=1.12, yaw=(.16, -.16)[j], lean=(.10, -.10)[j], pitch=-.16, hands=((-1.35, -.6, .5), (1.35, -.6, .5)), crown=.4)
+    retro.aim(cam, (0, -4.55, 1.42), (0, -2.0, .93), 24, .05); cam.data.clip_start = .02; rig.spot("pin", (-.3, -4.9, 2.9), (0, -2.5, .6), 900, (1, .95, .88), 60, .3, .4)
+    s.render.filepath = raw; bpy.ops.render.render(write_still=True); sys.exit()
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "reel01.py")).read().split("\nfor f in frames():")[0]
 sys.argv = ["reel01.py", os.path.dirname(raw) or ".", "0", font]; exec(compile(src, "reel01.py", "exec"))          # borrow the whole set, dressed and lit
 c_.samples = 40; c_.denoising_prefilter = "ACCURATE"

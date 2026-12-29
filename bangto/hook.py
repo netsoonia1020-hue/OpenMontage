@@ -1,5 +1,5 @@
 """EP01 music: our own two-bar hook (sol sol la-sol mi do / re re mi-re do), 150 BPM, played over and over and never developed. That is the point.
-Two spoken lines, nothing sung.   hook.py OUT.wav VOICE_OFF VOICE_SAD VOICE_DANCE SFX_DIR SOUNDFONT
+Two spoken lines, nothing sung.   hook.py OUT.wav VOICE_OFF VOICE_SAD VOICE_DANCE SFX_DIR SOUNDFONT [gym]
 Picture: reel01.py's EDIT, 516 frames at 15 fps, 6 frames = 1 beat, 34.4 s.
 A lonely music box; then the passengers play the hook between them (tumbler, phone keys, grab handles); then the whole car.
 The boss gets on, the record stops, his shoe starts it again, and it all comes back a whole tone higher.
@@ -11,7 +11,7 @@ SR, FPS = 44100, 15
 B = 6 / FPS
 F = lambda f: f / FPS                                                       # position in the edit, in frames
 COLD, DROP, HALT, AGAIN, SAD, DUR = F(72), F(156), F(307), F(348), F(444), F(516)     # silence, everybody, the boss, everybody and the boss, emergency brake (third verse at beat 52), loop
-out, V_OFF, V_SAD, V_DANCE, FX, SF = sys.argv[1:7]
+out, V_OFF, V_SAD, V_DANCE, FX, SF = sys.argv[1:7]; GYM = sys.argv[7:] == ["gym"]      # EP02: same tune; shaker, treadmill buttons and dumbbells play it
 N = int(round(DUR * SR)); rng = np.random.default_rng(8); tl = np.arange(N) / SR
 T = lambda beat: DROP + beat * B
 
@@ -78,6 +78,19 @@ song += play(10, [(-14, G5, .5), (-13.5, G5, .5), (-13, A5, .5), (-12.5, G5, .5)
 # tumbler: tong tong tong tong
 wood = lambda up, d=.12: norm(shot("수박두드리기", 1.22, d, up)); tb = np.arange(int(.16 * SR)) / SR
 tong = lambda f: np.sin(2 * np.pi * np.cumsum(f * (1 + .5 * np.exp(-tb * 70))) / SR) * np.exp(-tb * 24) + .25 * np.sin(2 * np.pi * f * 2.7 * tb) * np.exp(-tb * 60)
+if GYM:
+    ice = norm(filt(rng.standard_normal(len(tb)), 2800, 9000)) * (np.exp(-tb * 55) + .7 * np.exp(-abs(tb - .055) * 90)); plain = tong; tong = lambda f: plain(f) * .75 + ice * .55
+
+
+def clank(m, d=.9):
+    """Two dumbbells: a struck bar, partials nowhere near in tune with each other, the lowest one on the note."""
+    n = int(d * SR); t = np.arange(n) / SR; f = 440 * 2 ** ((m - 69) / 12); return norm(sum(g * np.sin(2 * np.pi * f * r * t) * np.exp(-t * k) for r, g, k in ((1, 1, 5), (2.01, .5, 7), (2.76, .55, 9), (5.40, .40, 14), (8.93, .22, 22))) * np.minimum(1, t / .001))
+
+
+def whistle(d):
+    n = int(d * SR); t = np.arange(n) / SR; am = .55 + .45 * np.sin(2 * np.pi * 34 * t); return (np.sin(2 * np.pi * 2350 * t + 1.2 * np.sin(2 * np.pi * 34 * t)) + .35 * np.sin(2 * np.pi * 2790 * t)) * am * np.minimum(1, t / .01) * np.minimum(1, (d - t) / .02)
+
+
 for t, f in ((-8, 392), (-7.5, 392), (-7, 440), (-6.5, 392)): put(drum, T(t), tong(f), .62); put(drum, T(t), wood(1.4), .16)
 for b in [*range(-6, 0), *BEATS]:
     g = .20 if b < 0 else .15
@@ -88,7 +101,9 @@ def key(m, d, n_=1.0):
 for t, m in ((-6, G5), (-5.5, G5), (-5, A5), (-4.5, G5)): put(song, T(t), key(m, .15), .52)
 for t, m, d in full: put(song, T(t), key(m, min(.13, d * B * .8)), .13)
 # grab handles: ttaeng ... ttaeng
-bell = [(-4, E5, 1), (-3, C5, 1)]; song += play(9, bell, 12, 112) * .46 + play(14, bell, 0, 90) * .22
+bell = [(-4, E5, 1), (-3, C5, 1)]
+if GYM: [put(song, T(t), clank(m + 12), .50) for t, m, _ in bell]
+song += (.35 if GYM else 1) * ( play(9, bell, 12, 112) * .46 + play(14, bell, 0, 90) * .22)
 # all four, holding their breath
 run = [(-2, D5, .5), (-1.5, D5, .5), (-1, E5, .5), (-.5, D5, .5)]; song += play(9, run, 12) * .26 + play(13, run) * .26
 for t, m, d in run: put(song, T(t), key(m, .14), .30); put(drum, T(t), tong(392), .4)
@@ -109,6 +124,12 @@ for t, m, d in tuba: put(low, T(t), boing(m, d * B), .26)
 for t, m, d in hop: put(low, T(t), boing(m, d * B), .15)
 song += play(24, uke, 12, 100, 1) * .24 + play(45, uke, 0, 100, 1) * .22 + play(61, stab, 0, 104, 1) * .15
 for t, m in ((3, 88), (3.5, 91), (7, 88), (11, 88), (11.5, 91), (11.75, 96), (15, 91), (15.5, 96), (19, 88), (19.5, 91), (23, 91), (23.5, 96), (35, 90), (35.5, 93), (39, 90), (39.5, 98), (43, 90), (43.5, 93), (43.75, 98), (47, 93), (47.5, 98), (55, 92), (55.5, 95), (59, 95), (59.25, 97), (59.5, 100), (59.75, 104)): put(song, T(t), key(m, .10), .10)      # the phone has to have the last word
+if GYM:                                                                      # plates on the two and four, a coach who has found the beat
+    for b in BEATS:
+        if b % 2: put(song, T(b), clank(72 + up_(b), .5), .13)
+        if b >= 8: put(song, T(b + .5), clank(79 + up_(b), .25), .07)
+        if b >= 8 and b % 4 == 3: [put(song, T(b + q), whistle(d), .11) for q, d in ((0, .10), (.5, .10), (.75, .10))]
+        if b >= 52: [put(song, T(b + q), whistle(.08), .09) for q in (.25, .75)]
 # ---- drums ----
 tt = np.arange(int(.32 * SR)) / SR
 kick = np.sin(2 * np.pi * np.cumsum(48 + 120 * np.exp(-tt * 40)) / SR) * np.exp(-tt * 10); nz = lambda d, lo, k, hi=None: norm(filt(rng.standard_normal(int(d * SR)), lo, hi) * np.exp(-np.linspace(0, k, int(d * SR))))
@@ -129,8 +150,8 @@ for z in (0, 32, 52):
 for b in (7, 15, 23, 39, 47, 59): [put(drum, T(b + q / 4), sn, .10 + .05 * q) for q in range(4)]
 for b, g in ((0, .22), (8, .14), (16, .18), (32, .26), (40, .18), (52, .30)): put(drum, T(b), crash, g)
 # ---- before and after ----
-e = np.zeros(N); rum = norm(filt(rng.standard_normal(N), None, 170)); e += rum * np.where(tl < F(51), .13, np.where((tl >= COLD) & (tl < T(-8)), .05, 0))
-e += norm(gm(9, [(.02, 76, .3, 100), (.30, 72, .4, 100)])) * .16                                                                    # doors closing
+e = np.zeros(N); rum = norm(filt(rng.standard_normal(N), None, 170)); e += rum * np.where(tl < F(51), .03 if GYM else .13, np.where((tl >= COLD) & (tl < T(-8)), .05, 0))
+e += norm(gm(9, [(.02, 76, .3, 100), (.30, 72, .4, 100)])) * .16 * (not GYM)                                                        # doors closing
 put(e, F(18), kick, .95); put(e, F(18), sn, .22); put(e, F(18), boing(29, .35), .4)
 for i, m in enumerate((72, 71, 70)): put(e, F(21) + .16 * i, key(m - 12, .11), .16)
 sad = [(0, 79, .3), (.27, 79, .3), (.54, 80, .3), (.81, 79, .3), (1.08, 75, .32)]                                                   # the hook in minor, slow
@@ -142,6 +163,7 @@ e += norm(gm(10, [(F(456) + .2 * i, m + 12, .3, 84) for i, m in enumerate((G5, G
 for i, (q, m) in enumerate(((310, 43), (316, 38))): put(e, F(q), boing(m, .5), .28); put(e, F(q), kick, .34)                            # two heavy steps
 e += norm(play(58, [((310 - 156) / 6, 43, .8), ((316 - 156) / 6, 38, 1.2)], 0, 100, 1)) * .15
 put(e, F(324), key(96, .06), .05)
+if GYM: put(e, F(18), clank(55, 1.0), .5); put(e, F(HALT * FPS - 1), whistle(.42), .42); put(e, F(323), clank(79, .4), .20); put(e, F(325), clank(76, .4), .16); put(e, SAD, clank(48, 1.2), .6); put(e, SAD, kick, .9)      # a plate; the whistle; everybody grabs something; the bar comes back down
 foot = np.zeros(N)
 for q, g in ((330, .34), (336, .42), (339, .48), (342, .54), (345, .60)): put(foot, F(q), wood(.9), .5 * g); put(foot, F(q), kick, 1.1 * g); put(foot, F(q), tong(262 if q < 339 else 294 if q < 345 else 330), .5 * g)       # his shoe
 e += foot
