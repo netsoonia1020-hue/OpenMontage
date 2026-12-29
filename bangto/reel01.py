@@ -351,13 +351,13 @@ for f in parse(spec):
     if fin >= 0:
         fb = fb if not tre else (0, 2)[fb - 4]
         p = (move_jump if fb != 1 else move_point)(r, 1); p["twist"] = p.get("twist", 0) if fb == 2 else 0; p["hop"] = p.get("hop", 0) * .8 + .5 * [0, .08, .17, .19, .11, .01][k]
-        if tre and fb == 2 and r >= 17: p.update(hop=0, squash=1.0 + .03 * (r % 2), lean=0)                                         # feet on the floor for the close-up
+        if tre and fb == 2 and r >= 17: p.update(hop=0, squash=1.0 + .03 * (r % 2), lean=0, twist=0)                                         # feet on the floor for the close-up
         chief.expr("laugh" if tre and fb == 2 and r >= 17 else ("laugh", "tongue", "laugh")[fb] if beat % 2 else ("laugh", "smug", "proud")[fb]); chief.pose(x=0, y=-1.0, scale=1.42 if not tre else 1.45 + .09 * ((f1 - THI) // 6), yaw=2 * pi * snap(r - 17, 6) if tre and fb == 0 and r >= 18 else 0, crown=0, **p)
         for j, c in enumerate(two):
             p = (move_point, move_twist, move_jump)[fb](r, fl[j]); p["hop"] = p.get("hop", 0) + [0, .08, .17, .19, .11, .01][k] * (fb != 2); p["lean"] = p.get("lean", 0) * 1.35
             c.pose(x=(-.88, .88)[j], y=-2.0, scale=.92, yaw=fl[j] * 2 * pi * snap(r - 17, 6) if r >= 18 and fb != 2 else 0, crown=a * fl[j], crown_lift=.08, **p)
         if tre and fb == 0: u = snap(r - 5, 5) if r > 5 else 0; aim((.3 * st["s"] * u, lerp(-3.5, -9.6, u) + pu, lerp(1.0, 1.0, u)), (0, -1.1, lerp(.82, 1.0, u)), lerp(44, 64, u), .10 * st["s"])      # look what he is wearing
-        elif tre: u = snap(r - 17, 6) if r > 17 else 0; w = 2 * pi * min(1, r / 17); aim((2.6 * sin(w) * (1 - u), lerp(-9.8 + pu * 2, -4.3, u), lerp(1.7, .85, u)), (0, -1.0, lerp(1.0, .74, u)), lerp(64, 40, u), 2 * pi * snap(r, 17) * (1 - u))      # one barrel roll too many, then straight into his mouth: loop
+        elif tre: u = snap(r - 17, 6) if r > 17 else 0; w = 2 * pi * min(1, r / 17); aim((2.6 * sin(w) * (1 - u), lerp(-9.8 + pu * 2, -4.3, u), lerp(1.7, .85, u)), (0, -1.0, lerp(1.0, .74, u)), lerp(64, 40, u), 2 * pi * snap(r, 17))      # one barrel roll too many, then straight into his mouth: loop
         elif fb == 0: u = snap(r, 5); aim((0, lerp(-3.4, -9.4, u) + pu, lerp(.7, .75, u)), (0, -1.2, lerp(.62, 1.02, u)), lerp(34, 62, u), .06 * st["s"] * u)                 # out of his glasses, low
         elif fb == 1: w = 2 * pi * r / 24; aim((3.6 * sin(w), -8.6 + pu * 1.5, 1.5 + .9 * cos(w)), (0, -.9, .85), 56, .16 * sin(w))                                  # the whole car swings round him
         else: aim((1.0 * st["s"], -10.0 + pu * 2.4 - .05 * r, 1.9 + [0, .1, .3, .35, .2, .05][k]), (.15 * st["s"], -.8, .92), 62, .13 * st["s"])
