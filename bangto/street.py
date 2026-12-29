@@ -93,8 +93,8 @@ class Street:
         u = (f % 12) / 2; at = lambda T: lerp_(T[int(u)], T[(int(u) + 1) % 6], u % 1); H, q = at(HOP), 1 + (at(SQ) - 1) * .75 * stand; s = sin(f * 2 * pi / 24); foot = (1 if (f // 12) % 2 else -1) if 1.5 <= u <= 4.5 else 0
         up = (1.0, 1.0) if lift else (.55 + .45 * s, .55 - .45 * s)
         self.gym.pose(0, .4, stand, H * 2.4 * stand, q, (.05 if lift else .14) * s * stand, 0, up, foot, 1.55, self.gym.h + .75 if lift else None)
-        for h_, x in ((self.chick, -4.0), (self.cu, 4.0)): h_.pose(x, .7, amt, H * 2.6 * amt, 1 + (at(SQ) - 1) * amt, .13 * s * amt, 0, up, foot)
-        for i, h_ in enumerate(self.flats): h_.pose((i - 2) * 4.3, 9.5 + (i % 2), 0, 0, 1 + .6 * (at(SQ) - 1) * amt, .07 * s * amt); h_.o.location.z = H * 2 * amt
+        for h_, x in ((self.chick, -4.0), (self.cu, 4.0)): h_.pose(x, .7, amt, H * 2.6 * amt, 1 + (at(SQ) - 1) * amt, .145 * s * amt, 0, up, foot)
+        for i, h_ in enumerate(self.flats): h_.pose((i - 2) * 4.3, 9.5 + (i % 2), 0, 0, 1 + .75 * (at(SQ) - 1) * amt, .07 * s * amt); h_.o.location.z = H * 2 * amt
         self.moon.rotation_euler = (0, .30 * s * amt, 0); self.moon.location.z = 21; self.pole.location = (EX - 5.9, -2.3, 0); self.pole.rotation_euler = (0, .10 * s * amt, 0)
         z = self.gym.o.location.z + self.gym.h * q + .85; tl = .05 * s
         if lift:

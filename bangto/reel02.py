@@ -27,7 +27,7 @@ if sys.argv[1] == "finish":
     src, out, font, capfont = sys.argv[2:6]; T_ = json.load(open(sys.argv[7])); bub = [(a, b, t, {int(k): v for k, v in T_[str(i)].items()}) for i, (a, b, t, *_) in enumerate(SAYS)]
     notes = [(f, 236 + 10 * (i % 2), 330) for i, f in enumerate(TONG)] + [(f, 226 + 12 * i, 330) for i, f in enumerate(KEYS)] + [(f, 180 + 40 * i, 250) for i, f in enumerate(BELL)] + [(f, x + 6 * i, 330) for i, f in enumerate(RUN) for x in (70, 180, 290)]
     flash = {51: .30, 52: .10, DROP: .60, DROP + 1: .25, AGAIN: .60, AGAIN + 1: .25, THI: .60, THI + 1: .25, OUT: .5, OUT + 1: .2, LIFT: .35, LIFT + 1: .1, TOWN: .4, TOWN + 1: .15, WIN: .35, WIN + 1: .1}
-    show.finish(src, out, font, capfont, sys.argv[6] if len(sys.argv) > 6 else "0/1", dict(confetti=(20, 34), haze=lambda f: .85 if sad(f) else .16, mood=lambda f: "sad" if sad(f) else "build" if BUILD <= f < COLD else "big" if f >= THI or AGAIN <= f < AGAIN + 24 else "party" if party(f) else "cold" if HALT <= f < 339 or RISE <= f < THI else "day",
+    show.finish(src, out, font, capfont, sys.argv[6] if len(sys.argv) > 6 else "0/1", dict(confetti=(25, 42), haze=lambda f: .85 if sad(f) else .16, mood=lambda f: "sad" if sad(f) else "build" if BUILD <= f < COLD else "big" if f >= THI or AGAIN <= f < AGAIN + 24 else "party" if party(f) else "cold" if HALT <= f < 339 or RISE <= f < THI else "day",
         shake={DROP: 5, DROP + 1: 3, DROP + 2: 2, 18: 5, 19: 3, 20: 1, AGAIN: 4, AGAIN + 1: 2, DEAD: 5, DEAD + 1: 3, THI: 4, THI + 1: 2, OUT: 6, OUT + 1: 3, LIFT: 3, TOWN: 5, TOWN + 1: 3}, flash=flash, cuts={51, DROP, AGAIN, THI, OUT, LIFT, TOWN, WIN, 180, 204, 216, 228, MILL, ORB, PLATE, BIG}, notes=notes, captions=CAPTIONS, subs=SUBS, bubbles=bub)); sys.exit()
 
 import bpy, retro, stage, outfit, smile, foods
@@ -156,24 +156,24 @@ def crew_dance(f, amt=1.0, spots=VEE, y=0.0, scale=1.0, look=True):
     for i, c in enumerate(crew):
         x, y_ = spots[i][:2]; z = spots[i][2] if len(spots[i]) > 2 else 0
         if look: c.expr(("laugh", "tongue", "laugh")[(f // 24 + i) % 3])
-        c.pose(x=x, y=y_ + y, z=z + amt * HOP6[k] * .7, scale=scale, squash=1 + amt * (SM[k] - 1), lean=amt * .18 * t, twist=0, crown=(f * .5 if amt >= 1 else 0) * (i == 2), hands=((-1.45, -.3, .1 + amt * (.5 - .5 * t)), (1.45, -.3, .1 + amt * (.5 + .5 * t))))
+        c.pose(x=x, y=y_ + y, z=z + amt * HOP6[k] * .875, scale=scale, squash=1 + amt * 1.2 * (SM[k] - 1), lean=amt * .195 * t, twist=0, crown=(f * .5 if amt >= 1 else 0) * (i == 2), hands=((-1.45, -.3, .1 + amt * (.5 - .5 * t)), (1.45, -.3, .1 + amt * (.5 + .5 * t))))
 
 
 def crowd(f, amt=1.0, mode="row", e=None):
     """Everybody else: the chicken and an almond up on the boxes, two almonds on the rings, and the eggs wherever the eggs feel like."""
     k = f % 6; b = sin(f * 2 * pi / 24); j = k
     for i, c in enumerate(extras[:2]):
-        c.expr(e or "laugh"); c.pose(x=(-1.80, 1.80)[i], y=1.68, z=.62 + amt * HOP6[j] * .6, squash=1 + amt * (SM[j] - 1), lean=.16 * b * amt, hands=((-1.45, -.3, .1 + amt), (1.45, -.3, .1 + amt)))
+        c.expr(e or "laugh"); c.pose(x=(-1.80, 1.80)[i], y=1.68, z=.62 + amt * HOP6[j] * .75, squash=1 + amt * 1.2 * (SM[j] - 1), lean=.18 * b * amt, hands=((-1.45, -.3, .1 + amt), (1.45, -.3, .1 + amt)))
     for i, c in enumerate(extras[2:]):
         w = G.ring[i].rotation_euler.y; c.expr(e or "laugh"); x0 = G.ring[i].location.x; c.pose(x=x0 - 1.98 * sin(w), y=1.45, z=3.9 - 1.98 * cos(w), lean=w * 2, scale=.85, hands=((-.5, -.2, 1.5), (.5, -.2, 1.5)), feet=((-.08 * amt * sin(f), 0, .02, 0), (.08 * amt * sin(f), 0, .02, 0)))
     if mode is None: return
     for i, c in enumerate(squad):
-        h = amt * HOP6[j] * .7; q = 1 + amt * (SM[j] - 1); yaw = 0
+        h = amt * HOP6[j] * .875; q = 1 + amt * 1.25 * (SM[j] - 1); yaw = 0
         if mode == "row": x, y = (i - 3.5) * .40, -3.9 if party(f) else -3.25
         elif mode == "conga": x, y = -2.9 + (f % 48) * .125 - i * .40 + 1.4, -4.0; yaw = 1.0
         elif mode == "ring": w = 2 * pi * i / 8 + f * .03; x, y = 1.75 * sin(w), -1.1 + 1.9 * cos(w)
         else: x, y = mode[i]
-        c.expr(e or ("laugh", "tongue")[(f // 24) % 2]); c.pose(x=x, y=y, z=h, yaw=yaw, scale=.44, squash=q, lean=amt * .22 * b, hands=((-1.45, -.3, .1 + amt), (1.45, -.3, .1 + amt)))
+        c.expr(e or ("laugh", "tongue")[(f // 24) % 2]); c.pose(x=x, y=y, z=h, yaw=yaw, scale=.44, squash=q, lean=amt * .24 * b, hands=((-1.45, -.3, .1 + amt), (1.45, -.3, .1 + amt)))
 
 
 def leads(f, r, fn, e, xs=(-.60, .60), y=-.6, turn=False, trade=False, scale=1.0, big=1.0):
@@ -195,7 +195,7 @@ NEAR = [(-2.05, -2.3, 1.15), (2.05, -2.3, 1.15), (0, -.7, 1.0), (-3.0, -1.7, 1.0
 def outside(f, k, a):
     """Nobody can be kept in. Then nothing can."""
     r = (f - LIFT) % 24; b = f // 24; s_ = sin(f * 2 * pi / 24); pu = [.20, .10, .03, 0, 0, 0][k]; pulse = [1.08, 1.04, .98, .95, .95, .98][k]; c1, c2 = DISCO[b % 4], DISCO[(b + 1) % 4]; win = f >= WIN
-    stand = 0.0 if f < LIFT else snap(f - LIFT + 1, 5); top = ST.dance(f, 0.0 if f < OUT + 4 else .45 if f < TOWN else 1.0, stand, LIFT <= f < TOWN); gz = ST.gym.o.location.z + ST.gym.h * ST.gym.o.scale.z
+    stand = 0.0 if f < LIFT else snap(f - LIFT + 1, 5); top = ST.dance(f, 0.0 if f < OUT + 4 else .56 if f < TOWN else 1.0, stand, LIFT <= f < TOWN); gz = ST.gym.o.location.z + ST.gym.h * ST.gym.o.scale.z
     if f < LIFT: ST.gym.pose(0, .4, 0, 0, {0: .82, 1: 1.14, 2: 1.08}.get(f - OUT, 1 + (SQ[k] - 1) * .5), .05 * s_)
     rig.ambient((.88, .82, 1.0), .86); sun.energy, sun.color = 1.35, (1, .86, .74)
     for q in ("rimL", "rimR"): rig.spot(q, (EX, 0, 40), (EX, 0, 0), 0)
@@ -205,7 +205,7 @@ def outside(f, k, a):
     for i in range(4): rig.beam(4 + i, (EX + (-3.6, -1.2, 1.2, 3.6)[i], 3.2, (3.5, 6.0, 6.0, 3.2)[i]), pi + .5 * sin(f * 2 * pi / 24 + i * 1.3), DISCO[(b + i) % 4], .20 * pulse)
     for i, c in enumerate(CAST):
         if f < LIFT and 3 <= i < 10: continue                                 # one crowd through one window is enough
-        x, y, sc = (SPOT if f < LIFT else NEAR)[i]; z = HOP6[k] * (1.0 if f < TOWN else 2.0); q = SM[k]; lean = .20 * s_; c.expr(("laugh", "tongue", "proud")[(b + i) % 3]); yaw = 0; kw = {}
+        x, y, sc = (SPOT if f < LIFT else NEAR)[i]; z = HOP6[k] * (1.25 if f < TOWN else 2.5); q = SM[k]; lean = .20 * s_; c.expr(("laugh", "tongue", "proud")[(b + i) % 3]); yaw = 0; kw = {}
         if f < LIFT:                                                         # out of the windows, over the pavement, past your ear
             t = f - OUT - (i if i < 3 else i - 7) * .40; x0, z0 = (-1.45, -.5, .5, 1.45)[i % 4], (2.0, 3.2, 4.7)[i % 3]; T = 7.5
             if t < 0: x, y, z = x0, .2, z0
