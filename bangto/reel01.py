@@ -1,5 +1,5 @@
 """EP01, reel cut: "난 슬플 때 춤을 춰". The camera operator is a character: gets hit by the door, falls over, ends up dancing.
-15 fps, 6 frames per beat (150 BPM). EDIT is the running order: 288 frames = 19.2 s. Frames 300-383 are the awkward bit before the drop.
+15 fps, 6 frames per beat (150 BPM). EDIT is the running order: 468 frames = 31.2 s.
 
 reel01.py RENDER_DIR FRAMES FONT          reel01.py finish RENDER_DIR OUT_DIR FONT"""
 import sys, os, math
@@ -9,12 +9,14 @@ Y, WH = (255, 226, 60), (255, 255, 255)
 COLD = 300                                                             # nobody joins in ... then one does ... then another
 SUBS = [(0, 15, "출근길 8시 지옥철", 146)]
 CAPTIONS = [(0, 15, "내릴게요~!!", 96, WH), (19, 30, "...", 490, WH), (31, 51, "난 슬플 때...", 96, WH), (51, 72, "춤을 춰!!!", 96, Y),
-            (170, 190, "(열차도 신남)", 96, WH), (241, 252, "(내릴 역 지나침)", 96, WH), (252, 264, "(지각 확정)", 96, WH),
+            (170, 190, "(열차도 신남)", 96, WH), (241, 252, "(내릴 역 지나침)", 96, WH), (252, 264, "(부장님도 지각)", 96, WH),
             (COLD + 8, COLD + 24, "(정적)", 470, WH), (COLD + 26, COLD + 36, "(눈치)", 470, WH), (COLD + 36, COLD + 48, "통통통통", 96, WH), (COLD + 48, COLD + 60, "띠띠띠띠", 96, WH), (COLD + 60, COLD + 72, "땡~ 땡~", 96, WH), (COLD + 72, COLD + 84, "(...어?)", 470, Y)]
 TONG, KEYS, BELL, ALL = [COLD + q for q in (36, 39, 42, 45)], [COLD + q for q in (48, 51, 54, 57)], [COLD + q for q in (60, 66)], [COLD + q for q in (72, 75, 78, 81)]
 NOTES = [(f, 236 + 10 * (i % 2), 330) for i, f in enumerate(TONG)] + [(f, 226 + 12 * i, 330) for i, f in enumerate(KEYS)] + [(f, 180 + 40 * i, 210) for i, f in enumerate(BELL)] + [(f, x + 6 * i, 330) for i, f in enumerate(ALL) for x in (70, 180, 290)]
 PAL = [(255, 84, 120), (40, 190, 164), (255, 206, 60), (120, 96, 250), (70, 170, 255)]
-EDIT = [*range(0, 72), *range(COLD, COLD + 84), *range(72, 120), *range(144, 156), *range(180, 204), *range(216, 264)]
+BRK, FIN = 400, 450                                                     # the head of department gets on (48 frames) / and cannot help himself (72 frames)
+CAPTIONS += [(BRK + 2, BRK + 16, "(부장님 탑승)", 96, WH), (BRK + 16, BRK + 28, "(전원 얼음)", 96, WH), (BRK + 28, BRK + 39, "(까딱)", 96, WH), (BRK + 39, BRK + 48, "(까딱까딱)", 96, WH), (FIN, FIN + 22, "부장님 해방!!!", 96, Y)]
+EDIT = [*range(0, 72), *range(COLD, COLD + 84), *range(72, 168), *range(192, 240), *range(BRK, BRK + 48), *range(FIN, FIN + 24), *range(168, 192), *range(FIN + 24, FIN + 72), *range(240, 264)]      # 468 frames, 31.2 s
 
 
 def haze_at(f):
@@ -40,17 +42,21 @@ if sys.argv[1] == "finish":
         sh = {DROP: 5, DROP + 1: 3, DROP + 2: 2, 18: 4, 19: 3, 20: 1, SAD: 3, SAD + 1: 2}.get(f, 0)               # lens knocked out of line
         if sh: a = np.stack([np.roll(a[..., 0], sh, 1), a[..., 1], np.roll(a[..., 2], -sh, 1)], 2)
         a = a * (1 - (0.30 if 30 <= f < 51 or DROP - 12 <= f < DROP else 0.10) * np.clip((xx ** 2 * .8 + yy ** 2 * .9 - .55), 0, 1))[..., None]      # vignette
-        fl_ = {DROP: .60, DROP + 1: .25, 51: .30, 52: .10}.get(f, .10 if DROP < f < SAD and (f - DROP) % 24 == 0 else 0); a = a + (255 - a) * fl_
+        fl_ = {FIN: .60, FIN + 1: .25, DROP: .60, DROP + 1: .25, 51: .30, 52: .10}.get(f, .10 if DROP < f < SAD and (f - DROP) % 24 == 0 else 0); a = a + (255 - a) * fl_
+        # grade: shadows lean violet, lights lean warm; blue and drained when sad, cold for the boss, full colour for the party
+        l_ = a.mean(2, keepdims=True) / 255; sad_ = 30 <= f < 51 or SAD <= f < 252; cold_ = BRK + 7 <= f < BRK + 39; sat = .80 if sad_ else .90 if cold_ else 1.16 if DROP <= f < SAD or f >= FIN else 1.08
+        tint_ = np.array((-16, -2, 20) if sad_ else (-8, -4, 14) if cold_ else (0, 0, 0), np.float32); a = l_ * 255 + (a - l_ * 255) * sat + tint_ * (1 - abs(2 * l_ - 1)) + np.array((3, -3, 9), np.float32) * np.clip(.5 - l_, 0, .5) * 2 + np.array((5, 2, -5), np.float32) * np.clip(l_ - .5, 0, .5) * 2
         im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
         d = ImageDraw.Draw(im); d.fontmode = "1"; rr = lambda i, k: (sin_(i * 127.1 + k * 311.7) * 43758.5453) % 1
-        if DROP <= f < SAD and not 168 <= f < 192:                             # confetti, square, obviously
-            for i in range(34):
+        party = DROP <= f < SAD and not 168 <= f < 192 or f >= FIN; big = f >= FIN
+        if party:                             # confetti, square, obviously
+            for i in range(70 if big else 34):
                 q = f - DROP + 40 * rr(i, 3); y_ = (rr(i, 1) * h + q * (5 + 5 * rr(i, 2))) % (h + 20) - 10; x_ = (rr(i, 4) * w + 9 * sin_(q * .3 + i)) % w; b_ = 3 + (i % 3); fl2 = (int(q) + i) % 4
                 d.rectangle((int(x_), int(y_), int(x_) + (b_ if fl2 else 1), int(y_) + b_ + (fl2 == 0)), fill=PAL[i % 5])
         fn = ImageFont.truetype(font, 48)
-        for i, (f0_, x0, y0) in enumerate(NOTES + [(q, x, 300) for q in range(DROP, SAD, 6) for x in ((40, 300) if q // 6 % 2 else (90, 260))]):
+        for i, (f0_, x0, y0) in enumerate(NOTES + [(q, x, 300) for q in [*range(DROP, SAD, 6), *range(FIN, FIN + 72, 6)] for x in ((40, 300) if q // 6 % 2 else (90, 260))]):
             q = f - f0_
-            if 0 <= q < 8 and not 168 <= f < 192:
+            if 0 <= q < 8 and not 168 <= f < 192 and not BRK <= f < FIN and not (SAD <= f < 270):
                 m = Image.new("L", im.size); ImageDraw.Draw(m).fontmode = "1"; d2 = ImageDraw.Draw(m); d2.fontmode = "1"; d2.text((x0 + 8 * (1 if (q // 2) % 2 else -1), y0 - 14 * q + q * q), "♪", font=fn, fill=255)
                 im.paste((255, 255, 255), (0, 0), m.filter(ImageFilter.MaxFilter(5))); im.paste(PAL[i % 5], (0, 0), m)
         for a, b, t, y, col in CAPTIONS:
@@ -89,7 +95,7 @@ KICK = [(18, 19.5, 1.1), (30, 40, -.17), (SAD, SAD + 5, .62)]              # doo
 LEGS = [(0, 0), (30, 0), (44, 5.5), (SAD, 7), (SAD + 6, 0), (TOTAL, 0)]
 two = [retro.Toy("tori"), retro.Toy("rella")]
 for q_ in two: outfit.dress(q_, "gingham")                                # she forgot to take the roller out. nobody tells her
-band_ = outfit.head_tie(two[0]); BAND, NECK = [o for o in bpy.data.objects if o.name.startswith(("tori_bandm", "tori_knot", "tori_tail"))], bpy.data.objects["tori_ntie"]
+chief = retro.Toy("pump"); outfit.boss(chief); band_ = outfit.head_tie(two[0]); BAND, NECK = [o for o in bpy.data.objects if o.name.startswith(("tori_bandm", "tori_knot", "tori_tail"))], bpy.data.objects["tori_ntie"]
 KINDS8 = ["leek", "egg", "onion2", "egg", "leek", "onion2", "leek", "egg"]
 crowd = [retro.Toy(k, f"{k}_{i}") for i, k in enumerate(KINDS8)]
 STARE = dict(hands=((-1.5, -.4, .15), (1.5, -.4, .15)))
@@ -157,12 +163,14 @@ def light(f, bar, r, k, dancing, st):
     c1, c2 = DISCO[(f - DROP) // 6 % 4], DISCO[((f - DROP) // 6 + 1) % 4]
     amb, sunk, sunc = ((1, .92, .86), .72), 1.5, (1, .92, .80)                                  # 8 a.m., merciless
     dusk = pin = rim = cab = plat = 0.0; lamp = ((1, 1, 1), 1.0)
-    if f < 30: cab, plat = (0.15 if f in (18, 20, 21) else .8), .30; amb, sunk = ((.72, .88, 1.0), .62), .85
+    KEY = [(1, .88, .94), (.84, .94, 1), (1, .94, .78), (.92, .84, 1), (1, .90, .84), (.86, 1, .94), (1, .86, .92)]                 # every bar of the party has its own air
+    if f < 30: cab, plat = (0.15 if f in (18, 20, 21) else .8), .30; amb, sunk = ((.92, .94, 1.0), .68), 1.0
     elif f < 51: amb, sunk, dusk, pin = ((.62, .72, 1.0), .62), .85, .55, .30
     elif f < DROP: amb, sunk, pin = ((.62, .56, 1.0), .42), .55, .9; rim = 0 if f < 60 else (f % 2) * (f - 58) / 14
-    elif dancing: amb, sunk, rim, pin, lamp = ((1, .84, .92), .70), 1.15, .55, .45, (c1, 1.0); cab = .8; plat = .30 if bar == 4 else 0.0; sunk = .9 if bar == 4 else sunk
+    elif dancing: amb, sunk, rim, pin, lamp = (KEY[bar % 7], .72), 1.15, .55, .45, (c1, 1.0); cab = .8; plat = .30 if bar == 4 else 0.0; sunk = .9 if bar == 4 else sunk
     elif SAD <= f < 252: off = f in (SAD, SAD + 1, SAD + 3); amb, sunk, lamp = (((.72, .84, .95), .10 if off else .60), .2 if off else 1.1, ((.9, 1, .97), .1 if off else 1.0))
-    if f >= COLD: g = f - COLD; rim = .5 * max(0, (g - 72) / 12); pin = .35 if g < 24 else .12
+    if f == COLD + 5: amb, sunk, sunc, pin = ((.70, .70, 1.0), .52), .75, (.88, .86, 1), .55       # the boss brings his own weather
+    elif f >= COLD: g = f - COLD; rim = .5 * max(0, (g - 72) / 12); pin = .35 if g < 24 else .12
     rig.ambient(*amb); sun.energy, sun.color = sunk, sunc; M.lamps(*lamp)
     pulse = [1.35, 1.1, .85, .75, .7, .8][k] if dancing else 1.0; sw = sin(f * 2 * pi / 24)
     rig.spot("dusk", (1.9, 4.3, 3.05), (-.35, -1.6, .15), 5200 * dusk, (1.0, .80, .50), 58, .10)
@@ -180,7 +188,7 @@ def light(f, bar, r, k, dancing, st):
 def riders(f, amt, st=None, where="seat", push=0.0, amts=None, alone=False):
     """Commuters. They shove, they stare at nothing; when they join the dance their faces still never change."""
     for i, c in enumerate(crowd):
-        free = DROP <= f0 < SAD or f0 >= COLD + 76 + i % 4                # the moment of release: the first smile of the day
+        free = DROP <= f0 < SAD or COLD + 76 + i % 4 <= f0 < BRK                # the moment of release: the first smile of the day
         c.expr(("laugh", "proud", "laugh", "laugh", "tongue", "proud", "laugh", "laugh")[i] if free else ("side", "blank", "side", "blank", "side", "blank", "blank", "side")[i] if not SAD <= f0 < SAD + 5 else "blank")
         if amts: amt = amts[i] if i < len(amts) else 0.0
         if alone and i > 2: c.pose(x=40 + 3 * i); continue
@@ -198,7 +206,37 @@ def riders(f, amt, st=None, where="seat", push=0.0, amts=None, alone=False):
             else: out_ = 1 + .16 * min(1, amt) * (i < 7); c.pose(x=x * out_ + .34 * late - .10 * sh * (1 if x > 0 else -1), y=y, z=amt * [0, .03, .10, .12, .08, .01][k], **p)
 
 
+def hold(c, j, e="blank", x=None, y=-.3, **k): c.expr(e); c.pose(x=(-.60, .60)[j] if x is None else x, y=y, **{**dict(hands=((-1.4, -.4, 1.0), (1.4, -.4, 1.0)), lean=.10 * (1, -1)[j], squash=1.0), **k})
+
+
+def boarding(g):
+    """The doors open on the party of the year. The boss is standing there. Nobody breathes. His shoe has other ideas."""
+    global f0
+    f0 = DROP + 30 if g < 7 else 20; st = M.dance(g, 1.0 if g < 7 else 0.0, 0, 0, 0, 40.0); still = min(g, 6); T_ = [30, 36, 39, 42, 45]; k = since(g, T_); up = min([q - g for q in T_ if q > g] or [9])
+    for o in [M.ceil] + M.lamps_o + M.poles: o.hide_render = False
+    for o in BAND: o.hide_render = False
+    NECK.hide_render = True; two[1].skirt.scale = (1, 1, 1); two[1].skirt.rotation_euler = (0, 0, 0); sweat.place([], 0); foot = .10 * (up <= 2) if g >= 27 else 0
+    if g < 16:
+        light(5, -1, 0, 0, False, st); M.door(snap(g, 4)); riders(still * 1, 1.0 if g < 7 else 0.0, st, "out", 0.0)
+        for j, c in enumerate(two):
+            c.expr("laugh" if g < 7 else "blank"); p = move_jump(still, (1, -1)[j]) if g < 7 else dict(hands=((-1.35, -.2, 1.05), (1.35, -.2, 1.05)), lean=.12 * (1, -1)[j]); p["twist"] = 0; c.pose(x=EX + (-.50, .46)[j], y=.55, scale=.9, **p)
+        chief.expr("side"); chief.pose(x=EX + .72, y=-2.3, yaw=pi - .25, scale=1.30, hands=((-1.5, -.2, 0), (1.5, -.2, 0)), hop=.03 * (g < 3)); aim((EX - .55, -7.0 + .02 * g, 1.45), (EX + .12, 0, .92), 50, .02, .4)
+        return
+    light(COLD + 5, -1, 0, 0, False, st); riders(0, 0.0, None, "seat", 0.0)
+    for j, c in enumerate(two): hold(c, j, "blank" if g < 40 else "side" if j else "blank", x=(-.98, .98)[j], y=-.2)
+    hit = 1 - .10 * (k == 0) + .04 * (k == 1); chief.expr("side" if g < 28 else "blank" if g < 42 else "smug")
+    chief.pose(x=0, y=-1.5, scale=1.25, squash=hit if g >= 39 else 1.0, lean=.06 * (1 if g % 6 < 3 else -1) * (g >= 39), hands=((-1.5, -.2, 0), (1.5, -.2, 0)), feet=((0, 0, 0, 0), (0, -.02, foot, .1)))
+    if g < 28: aim((0, -7.2 + .06 * (g - 16), 1.0), (0, -1.5, .60), 62, 0, 0.0)                                    # he looks. they look.
+    elif g < 39: aim((.95, -4.1, .34), (.28, -1.6, .16), 62, -.04, 0.0)                                           # the shoe
+    else: u = (g - 39) / 8; aim((0, lerp(-5.6, -3.6, u * u), lerp(.9, .66, u)), (0, -1.5, .58), lerp(60, 44, u), .05 * (1 if g % 2 else -1) * u, 0.0)
+
+
 for f in parse(spec):
+    f1 = f; fin = f - FIN if f >= FIN else -1; fb = fin // 24
+    for q_ in (phone, cup): q_.location = (0, 0, -9)
+    chief.pose(x=40, y=0)
+    if BRK <= f < FIN: boarding(f - BRK); s.render.filepath = f"{out}/{f1:04d}.png"; bpy.ops.render.render(write_still=True); continue
+    if fin >= 0: f = 192 + fin % 24
     t = f / 15; d = max(f - DROP, 0); beat = d // 6; bar, r = divmod(d, 24); k = f % 6
     dancing = DROP <= f < SAD
     roll_ = stage.inertia(f, KICK) if not DROP + 14 < f < SAD else 0.0; hang = stage.inertia(f, KICK, 4.6, .07) if not dancing else 0.0
@@ -299,7 +337,20 @@ for f in parse(spec):
             u = snap(r - 20, 4) if r > 20 else 0; aim(mix((.9 * st["s"], -10.3 + pu * 2.2, 1.8 + [0, .1, .3, .35, .2, .05][k]), (.60, -4.6, .75), u), mix((.15 * st["s"], -.5, .88), (.60, -1.05, .75), u), lerp(66, 60, u), .15 * st["s"] * (1 - u))
     kk = [.0, -.05, -.03, .04, .11, .08][k] if dancing else 0; yv = .13 if dancing and bar in (0, 5) and r >= 18 else .10 if dancing and bar == 3 else 0      # skirt: pressed on the way up, blown open on the way down and in turns
     two[1].skirt.scale = (1 + kk + yv, 1 + kk + yv, 1 - 2.6 * kk - 2.2 * yv); two[1].skirt.rotation_euler = (0, .10 * st["s"] * dancing, -.25 * st["s"] * dancing)
-    lx = (-.60, .60); ly = -1.05 if dancing and bar >= 5 else -.3
+    if fin >= 0:
+        p = (move_jump if fb != 1 else move_point)(r, 1); p["twist"] = p.get("twist", 0) if fb == 2 else 0; p["hop"] = p.get("hop", 0) * .8 + .5 * [0, .08, .17, .19, .11, .01][k]
+        chief.expr(("laugh", "tongue", "laugh")[fb] if beat % 2 else ("laugh", "smug", "proud")[fb]); chief.pose(x=0, y=-1.0, scale=1.42, crown=0, **p)
+        for j, c in enumerate(two):
+            p = (move_point, move_twist, move_jump)[fb](r, fl[j]); p["hop"] = p.get("hop", 0) + [0, .08, .17, .19, .11, .01][k] * (fb != 2); p["lean"] = p.get("lean", 0) * 1.35
+            c.pose(x=(-.88, .88)[j], y=-2.0, scale=.92, yaw=fl[j] * 2 * pi * snap(r - 17, 6) if r >= 18 and fb != 2 else 0, crown=a * fl[j], crown_lift=.08, **p)
+        if fb == 0: u = snap(r, 5); aim((0, lerp(-3.4, -9.4, u) + pu, lerp(.7, .75, u)), (0, -1.2, lerp(.62, 1.02, u)), lerp(34, 62, u), .06 * st["s"] * u)                 # out of his glasses, low
+        elif fb == 1: w = 2 * pi * r / 24; aim((3.6 * sin(w), -8.6 + pu * 1.5, 1.5 + .9 * cos(w)), (0, -.9, .85), 56, .16 * sin(w))                                  # the whole car swings round him
+        else: aim((1.0 * st["s"], -10.0 + pu * 2.4 - .05 * r, 1.9 + [0, .1, .3, .35, .2, .05][k]), (.15 * st["s"], -.8, .92), 62, .13 * st["s"])
+    elif dancing and bar == 4: chief.expr("laugh"); chief.pose(x=EX, y=1.45, z=.30 + st["hop"] * 1.4, scale=1.2, hands=((-1.35, -.2, 1.05), (1.35, -.2, 1.05)), lean=.10 * st["s"])
+    elif SAD <= f < 252: chief.expr("sorry"); chief.pose(x=.30 * roll_, y=.28, scale=1.15, lean=.8 * roll_, z=.16)
+    elif 252 <= f < COLD:                                             # he took her cup, too
+        crowd[1].pose(x=46); tp = f in (258, 261); chief.expr("side"); chief.pose(x=-.02, y=1.16, z=.44, scale=.98, squash=.90 if tp else 1.06 if f in (259, 262) else 1.0, hands=((-1.45, -.3, .1), (1.3, -1.0, .0 if tp else .3))); cup.location = (.60, .82, .44)
+    lx = (-.60, .60) if fin < 0 else (-.88, .88); ly = -1.05 if dancing and bar >= 5 else -.3
     sweat.place([] if f < DROP or cold >= 0 or (dancing and bar == 4) else splash(lx, ly), f)
-    s.render.filepath = f"{out}/{f:04d}.png"
+    s.render.filepath = f"{out}/{f1:04d}.png"
     bpy.ops.render.render(write_still=True)

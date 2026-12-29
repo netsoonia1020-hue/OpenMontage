@@ -48,9 +48,15 @@ def glass():
 
 class Metro:
     def __init__(self, font, dusk=False, morning=False):
-        if morning:                                              # warm, loud, saturated: the tints below are already taken when the set asks for them
-            tint("wallp", (255, 222, 170), (255, 238, 204), 41, rough=.6); tint("lino", (232, 158, 112), (248, 188, 136), 43, specks=260, size=(256, 256), rough=.45, spec=.4)
-            tint("cloth", (240, 84, 120), (255, 126, 150), 45, (30, 30), rough=.95); tint("steel", (255, 196, 74), (255, 222, 130), 42, (2, 20), rough=.3, spec=.7); tint("line2", (20, 176, 150), (60, 206, 176), 44, rough=.4)
+        # Colour plan. The leads are red, so the room is the opposite: 60 % cyan walls, 30 % lilac and cream floor,
+        # 10 % loud accents (yellow poles, rainbow seats and rings). Warm colours come forward, cool ones step back.
+        self.morning = morning
+        if morning:
+            tint("wallp", (92, 194, 216), (134, 218, 230), 41, rough=.6); tint("walllo", (44, 138, 178), (74, 168, 200), 52, rough=.6); tint("ceil", (255, 226, 208), (255, 240, 226), 53, rough=.7)
+            tint("steel", (255, 196, 60), (255, 224, 116), 42, (2, 20), rough=.3, spec=.7); tint("line2", (244, 92, 128), (255, 132, 156), 44, rough=.4)
+            q = 128; yy, xx = np.mgrid[0:2 * q, 0:2 * q]; ck = ((yy // q + xx // q) % 2)[..., None]; n_ = (fbm(2 * q, 2 * q, (8, 8), 4, 43)[..., None] - .5) * 26
+            gr = np.minimum(np.minimum(yy % q, q - 1 - yy % q), np.minimum(xx % q, q - 1 - xx % q))[..., None] < 2
+            mk("lino", np.where(gr, (150, 132, 196), np.where(ck, (178, 158, 226), (252, 240, 222))) + n_ - speck(2 * q, 2 * q, 120, 1.0, 44) * 20, rough=.35, spec=.5)
         self.dusk = dusk
         self.wall = tint("wallp", (196, 200, 196), (228, 230, 224), 41, specks=30, rough=0.6)
         self.steel = tint("steel", (150, 156, 164), (214, 220, 226), 42, (2, 20), rough=0.25, spec=0.8)
@@ -58,6 +64,7 @@ class Metro:
         self.green = tint("line2", (28, 142, 78), (60, 182, 104), 44, rough=0.4)
         self.cloth = tint("cloth", (34, 92, 128), (66, 142, 172), 45, (30, 30), rough=0.95)
         self.dark = tint("dark", (34, 36, 42), (58, 60, 68), 46, rough=0.7)
+        self.low = bpy.data.materials.get("m_walllo") or self.wall; self.sky = bpy.data.materials.get("m_ceil") or self.wall
         self._inside(font)
         self._outside(font)
 
@@ -66,7 +73,8 @@ class Metro:
         box("in_floor", (12, 16, 0.2), (0, -5.9, -0.1), self.floor, 1.6)
         self.back = empty("in_back"); self.back.location = (0, 1.75, 0)
         b = self.back
-        box("bk_low", (9, 0.1, 1.22), (0, 0.05, 0.61), self.wall, 1.5, b)
+        box("bk_low", (9, 0.1, 1.22), (0, 0.05, 0.61), self.low, 1.5, b)
+        if self.morning: box("bk_line", (9, 0.03, 0.09), (0, -0.01, 1.20), self.steel, 1, b); box("bk_line2", (9, 0.03, 0.07), (0, -0.01, 2.20), self.green, 1, b)
         box("bk_top", (9, 0.1, 1.40), (0, 0.05, 2.86), self.wall, 1.5, b)
         for i, x in enumerate((-4.0, -1.66, 1.66 - 1.66, 1.66, 4.0)):
             if i != 2: box(f"bk_p{i}", (0.30 if abs(x) < 3 else 1.6, 0.1, 0.94), (x, 0.05, 1.69), self.wall, 1.5, b)
@@ -76,30 +84,34 @@ class Metro:
         rng = np.random.default_rng(5)
         a = np.repeat(ramp(np.linspace(0, 1, h), (0, (120, 176, 238)), (1, (222, 234, 242)))[:, None], w, 1)
         if self.dusk: a = np.repeat(ramp(np.linspace(0, 1, h), (0, (98, 92, 168)), (.45, (232, 128, 132)), (.8, (255, 178, 104)), (1, (255, 214, 140)))[:, None], w, 1)
+        if self.morning: a = np.repeat(ramp(np.linspace(0, 1, h), (0, (96, 176, 250)), (.40, (176, 212, 250)), (.72, (255, 214, 206)), (1, (255, 232, 180)))[:, None], w, 1)      # eight o'clock: blue above, peach where the sun is
         x = 0
         while x < w:
             bw, bh = int(rng.integers(34, 90)), int(rng.integers(50, 140)); c = np.array([(196, 128, 104), (204, 200, 188), (150, 166, 186), (222, 190, 140)][rng.integers(4)], float)
             if self.dusk: c = np.array([(92, 62, 112), (116, 72, 110), (74, 66, 122), (134, 84, 108)][rng.integers(4)], float)
+            if self.morning: c = np.array([(255, 142, 122), (255, 196, 92), (168, 140, 236), (250, 158, 196), (255, 238, 214), (108, 196, 186)][rng.integers(6)], float)
             a[h - bh:, x:x + bw] = c * (0.92 + 0.12 * rng.random())
             for yy in range(h - bh + 8, h - 8, 18):
-                for xx in range(x + 7, min(w, x + bw) - 10, 16): a[yy:yy + 9, xx:xx + 8] = ((255, 222, 140) if rng.random() < .45 else c * 0.8) if self.dusk else c * 0.62 + np.array((40, 56, 80))
+                for xx in range(x + 7, min(w, x + bw) - 10, 16): a[yy:yy + 9, xx:xx + 8] = ((255, 222, 140) if rng.random() < .45 else c * 0.8) if self.dusk else np.array((255, 250, 226)) if self.morning and (xx + yy) % 3 else c * 0.62 + np.array((40, 56, 80))
             x += bw + int(rng.integers(0, 14))
-        city = mk("city", a, emit=True, haze=0.25 if self.dusk else 0.8)
+        city = mk("city", a, emit=True, haze=0.25 if self.dusk or self.morning else 0.8)
         self.city = [uv_mesh(f"city{i}", [(0, 4.6, -0.6), (32, 4.6, -0.6), (32, 4.6, 4.4), (0, 4.6, 4.4)], [(0, 1, 2, 3)], [((0, 0), (1, 0), (1, 1), (0, 1))], city) for i in (0, 1)]
         for q in self.city: q.visible_shadow = not self.dusk
         # ceiling with light panels
-        c = self.ceil = box("in_ceil", (9, 9.0, 0.1), (0, -2.65, 3.62), self.wall, 1.5); c.visible_shadow = c.visible_diffuse = c.visible_glossy = False      # seen by the camera only
+        c = self.ceil = box("in_ceil", (9, 9.0, 0.1), (0, -2.65, 3.62), self.sky, 1.5); c.visible_shadow = c.visible_diffuse = c.visible_glossy = False      # seen by the camera only
         self.lamps_o = []
         self.lamp = mk("lamp", np.full((8, 8, 3), 250.0), emit=True, haze=0)
         for i, x in enumerate((-1.2, 1.2)):
             o = box(f"lamp{i}", (1.7, 0.35, 0.05), (x, 0.2, 3.55), self.lamp); o.visible_shadow = False; self.lamps_o.append(o)
         # seven separate seats
         self.seats = []
+        RB = [(250, 84, 116), (255, 146, 58), (255, 206, 62), (70, 198, 134), (60, 158, 246), (138, 104, 244), (244, 104, 190)]
         for i, x in enumerate(SEATS):
+            ch = np.array(RB[i], float); seat_m = tint(f"seat{i}", ch * .90, np.minimum(255, ch * 1.0 + 24), 60 + i, (30, 30), rough=.95) if self.morning else self.cloth
             q = empty(f"seat{i}"); q.location = (x, 1.35, 0)
             box(f"st_leg{i}", (0.40, 0.34, 0.26), (0, 0.10, 0.13), self.steel, 1, q)
             for nm, sz, lo in (("c", (0.50, 0.62, 0.17), (0, 0, 0.35)), ("b", (0.50, 0.15, 0.58), (0, 0.28, 0.72))):
-                o = box(f"st_{nm}{i}", sz, lo, self.cloth, 0.5, q)
+                o = box(f"st_{nm}{i}", sz, lo, seat_m, 0.5, q)
                 bv = o.modifiers.new("b", "BEVEL"); bv.width, bv.segments = 0.06, 2
             self.seats.append(q)
         # overhead rail with hanging straps
@@ -113,7 +125,7 @@ class Metro:
                 for k in range(m):
                     r = 0.120 + 0.030 * cos(2 * pi * k / m); v.append((r * cos(2 * pi * a / n), 0.030 * sin(2 * pi * k / m), -0.53 + r * sin(2 * pi * a / n)))
                     f.append((a * m + k, a * m + (k + 1) % m, ((a + 1) % n) * m + (k + 1) % m, ((a + 1) % n) * m + k)); uv.append(((0, 0), (1, 0), (1, 1), (0, 1)))
-            uv_mesh(f"sp_r{i}", v, f, uv, tint("ring", (236, 170, 40), (255, 214, 90), 47, rough=0.4), q)
+            uv_mesh(f"sp_r{i}", v, f, uv, tint(f"ring{i}", np.array(RB[(i * 2) % 7], float) * .94, np.minimum(255, np.array(RB[(i * 2) % 7], float) + 26), 47 + i, rough=.35, spec=.5) if self.morning else tint("ring", (236, 170, 40), (255, 214, 90), 47, rough=0.4), q)
             self.straps.append(q)
         # two poles that go to jelly
         self.poles = [tube(f"pole{i}", 0.036, self.steel, 7) for i in (0, 1)]
@@ -134,16 +146,20 @@ class Metro:
         yel[((yy % 16 - 8) ** 2 + (xx % 16 - 8) ** 2) < 16] = (255, 222, 110); yel[:, :2] = yel[:2] = (190, 146, 34)
         box("tact", (12, 0.55, 0.03), (EX, -1.25, 0.005), mk("tactile", yel, rough=0.8), 0.55)
         box("gap", (12, 0.25, 0.5), (EX, -0.33, -0.36), self.dark, 1)
+        if self.morning:
+            h, w = 128, 256; g_ = np.repeat(ramp(np.linspace(0, 1, h), (0, (92, 172, 250)), (.55, (186, 216, 250)), (1, (255, 220, 200)))[:, None], w, 1); yy, xx = np.mgrid[0:h, 0:w]
+            for cx, cy, r in ((40, 40, 13), (58, 36, 17), (78, 42, 12), (170, 62, 12), (188, 57, 16), (208, 63, 12), (120, 22, 9), (134, 20, 11)): g_[((xx - cx) ** 2 + ((yy - cy) * 1.25) ** 2 < r * r) & (yy < cy + r * .45)] = (255, 250, 244)
+            uv_mesh("sky", [(EX - 11, 6, .5), (EX + 11, 6, .5), (EX + 11, 6, 11), (EX - 11, 6, 11)], [(0, 1, 2, 3)], [((0, 0), (1, 0), (1, 1), (0, 1))], mk("skyw", g_, emit=True, haze=0)).visible_shadow = False
         self.train = empty("train"); self.train.location = (EX, 0, 0); t = self.train
         W = 0.98
-        for s in (-1, 1): box(f"tr_s{s}", (2.6, 0.12, 2.9), (s * (W + 1.3), 0, 1.45), self.steel, 1.4, t).visible_shadow = False
-        box("tr_t", (2 * W, 0.12, 0.70), (0, 0, 2.55), self.steel, 1.4, t)
+        for s in (-1, 1): box(f"tr_s{s}", (2.6, 0.12, 2.9), (s * (W + 1.3), 0, 1.45), self.wall if self.morning else self.steel, 1.4, t).visible_shadow = False
+        box("tr_t", (2 * W, 0.12, 0.70), (0, 0, 2.55), self.wall if self.morning else self.steel, 1.4, t)
         for z, h in ((0.52, 0.30), (2.62, 0.16)):
             for s in (-1, 1): box(f"tr_g{s}{z}", (2.6, 0.02, h), (s * (W + 1.3), -0.07, z), self.green, 1, t)
         for s in (-1, 1): box(f"tr_w{s}", (1.3, 0.03, 0.85), (s * (W + 1.15), -0.065, 1.55), T("tank"), 3, t)
-        o = lathe("tr_roof", [(0.42, -4.0), (0.42, 4.0)], self.steel, t, 14); o.rotation_euler = (0, pi / 2, 0); o.location = (0, 0.30, 2.84)
+        o = lathe("tr_roof", [(0.42, -4.0), (0.42, 4.0)], self.low if self.morning else self.steel, t, 14); o.rotation_euler = (0, pi / 2, 0); o.location = (0, 0.30, 2.84)
         box("tr_floor", (2 * W + 2, 2.4, 0.1), (0, 1.15, -0.051), self.floor, 1.6, t)
-        box("tr_back", (4, 0.1, 2.9), (0, 2.2, 1.45), self.wall, 1.5, t)
+        box("tr_back", (4, 0.1, 2.9), (0, 2.2, 1.45), tint("inpink", (255, 176, 186), (255, 204, 206), 54, rough=.7) if self.morning else self.wall, 1.5, t)
         o = box("tr_sign", (1.9, 0.10, 0.36), (0, -0.10, 2.46), words("sign", ["이번 역 : 회사"], (250, 47), (22, 24, 28), (255, 150, 40), font), 1, t)
         o.data.uv_layers[0].data.foreach_set("uv", [c for _ in range(6) for p in ((0, 0), (1, 0), (1, 1), (0, 1)) for c in p])
         self.doors = []

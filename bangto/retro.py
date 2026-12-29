@@ -61,6 +61,9 @@ def tex(name):
         h, w = 128, 256
         lo, hi = dict(leek=((206, 212, 176), (250, 250, 232)), egg=((66, 34, 104), (116, 72, 160)), onion2=((196, 128, 58), (240, 186, 104)))[name]
         a = ramp(0.7 * fbm(h, w, (2, 40), 3, 51) + 0.3 * fbm(h, w, (6, 8), 4, 52), (0, lo), (1, hi)) - speck(h, w, 40, 1.0, 53) * 30
+    elif name == "pump":                       # the head of department: an old pumpkin
+        h, w = 128, 512; g_ = np.cos(np.linspace(0, 2 * np.pi * 12, w))[None, :]
+        a = ramp(np.clip(.62 * fbm(h, w, (3, 24), 4, 61) + .30 * (g_ * .5 + .5) + .06, 0, 1), (0, (196, 92, 22)), (.5, (236, 138, 40)), (1, (250, 178, 76))) - speck(h, w, 60, 1.1, 62) * 34
     elif name == "acorn":
         h, w = 128, 512
         a = ramp(fbm(h, w, (6, 24), 4, 6), (0, (112, 70, 34)), (1, (176, 122, 70)))
@@ -319,6 +322,7 @@ def draw_face(who, expr):
 
 # ---------- the leads ----------
 KINDS.update({"leek": dict(R=0.27, H=0.98, lobes=0, top=-0.10, p=2.6), "egg": dict(R=0.36, H=0.92, lobes=0, top=-0.26, p=2.2), "onion2": dict(R=0.45, H=0.70, lobes=0, top=-0.10, p=2.1)})
+KINDS["pump"] = dict(R=0.60, H=0.76, lobes=0, top=-0.16, p=2.4)
 KINDS.update({"tori": dict(R=0.53, H=0.76, lobes=0, top=-0.17, p=2.3), "rella": dict(R=0.46, H=0.86, lobes=0, top=-0.20, p=2.3)})
 
 
@@ -373,6 +377,8 @@ class Toy(Character):
                 t = tube(f"{self.name}_lf{i}", 0.072, leaf, 3, c); t.data.bevel_resolution = 1
                 set_tube(t, [(dx * 0.4, 0, -0.10), (dx * 0.8, 0, h * 0.55), (dx * 1.6, 0, h)])
             return
+        if self.kind == "pump":                                              # a dry stalk and four hairs, combed over with great care
+            t = tube(self.name + "_stem", 0.055, T("acorn"), 3, c); t.data.bevel_resolution = 1; set_tube(t, [(0, 0, -.04), (0, 0, .06), (.05, 0, .13)]); return
         if self.kind == "onion2":
             ball(self.name + "_tip", (0.10, 0.10, 0.15), T("onion2"), c, (0, 0, 0.0)); ball(self.name + "_spr", (0.04, 0.04, 0.11), leaf, c, (0, 0, 0.15)); return
         for i in range(5):

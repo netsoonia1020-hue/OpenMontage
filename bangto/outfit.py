@@ -82,12 +82,12 @@ OPEN = [(0, .030), (.15, .100), (.32, .195), (.62, .235), (1.15, .40), (pi, .47)
 CLOSED = [(0, .180), (.45, .200), (.70, .240), (1.15, .40), (pi, .47)]                          # buttoned up to the chin
 
 
-def suit(c):
-    n = c.name; her = c.kind == "rella"; w = cloth(n + "_sh", (252, 252, 250)); jk = cloth(n + "_jk", (34, 50, 104)); dk = cloth(n + "_jkd", (20, 30, 68))
+def suit(c, jacket=(34, 50, 104), dark=(20, 30, 68), tie=((236, 52, 60), (255, 214, 80))):
+    n = c.name; her = c.kind == "rella"; w = cloth(n + "_sh", (252, 252, 250)); jk = cloth(n + "_jk", jacket); dk = cloth(n + "_jkd", dark)
     garment(c, w, [(0, .200), (.5, .220), (1.1, .33), (pi, .36)], "shirt", .014)
     trim(c, garment(c, jk, OPEN, "jacket", .028), dk, "lapel", .013); sleeves(c, jk, cloth(n + "_shoe", (104, 58, 40)))
     y = lambda z: -radius(c, z) - .030
-    ribbon(n + "_ntie", [(0, y(z), z) for z in (.200, .172, .162, .105, .045, .020)], (.036, .030, .020, .038, .046, .004), cloth(n + "_tie2", (236, 52, 60), (255, 214, 80), 16, 4), c.body, thick=.012)
+    ribbon(n + "_ntie", [(0, y(z), z) for z in (.200, .172, .162, .105, .045, .020)], (.036, .030, .020, .038, .046, .004), cloth(n + "_tie2", *tie, 16, 4), c.body, thick=.012)
 
 
 def tweed(c):
@@ -157,6 +157,24 @@ def black(c): n = c.name; w = cloth(n + "_w", (255, 253, 248)); onepiece(c, clot
 
 
 LOOKS = dict(polka=polka, gingham=gingham, black=black, tweed=tweed, trench=trench, pyjama=pyjama)
+
+
+def boss(c):
+    """부장님: brown suit, gold tie, horn-rimmed glasses, a moustache, four hairs."""
+    n = c.name; KINDS[c.kind]["up"] = .050
+    for i in [q for q in bpy.data.images if q.name.startswith(f"face_{c.kind}_")]: i.name = "old_" + i.name
+    c.expr("side"); suit(c, (122, 84, 62), (82, 54, 40), ((250, 190, 60), (150, 60, 50))); ink = cloth(n + "_ink", (46, 30, 28))
+    on = lambda x, z, out: (x, -math.sqrt(max(.01, (radius(c, z) + out) ** 2 - x * x)), z)
+    for s in (-1, 1):
+        P = [on(s * .186 + .098 * cos(a), .376 + .088 * sin(a), .030) for a in np.linspace(0, 2 * pi, 17)]; o = tube(f"{n}_gl{s}", .015, ink, 17, c.body); o.data.bevel_resolution = 1; set_tube(o, P)
+        o = tube(f"{n}_ms{s}", .024, ink, 3, c.body); o.data.bevel_resolution = 1; set_tube(o, [on(s * .012, .308, .018), on(s * .050, .306, .022), on(s * .098, .284, .018)])
+        o = tube(f"{n}_ga{s}", .013, ink, 2, c.body); set_tube(o, [on(s * .28, .386, .030), on(s * .50, .40, .012)])
+    o = tube(n + "_br", .014, ink, 2, c.body); set_tube(o, [on(-.09, .385, .032), on(.09, .385, .032)])
+    for i in range(4):
+        P = []
+        for u in np.linspace(-.95, .75, 7): z = .735 - .28 * abs(u) ** 2.4; P.append((u * .46, -(.10 + .055 * i) - .02 * cos(3 * u), min(z + .015, .76 - .035 * i)))
+        r_ = lambda x, y: float(np.interp(-math.hypot(x, y), [-p[0] for p in c.prof if p[1] > c.H * .5], [p[1] for p in c.prof if p[1] > c.H * .5]))
+        o = tube(f"{n}_hr{i}", .012, ink, 7, c.body); o.data.bevel_resolution = 1; set_tube(o, [(x, y, r_(x, y) + .012) for x, y, _ in P])
 
 
 def dress(c, look="polka"):
