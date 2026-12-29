@@ -166,7 +166,7 @@ def riders(f, amt, st=None, where="seat", push=0.0, amts=None, alone=False):
     for i, c in enumerate(crowd):
         free = DROP <= f0 < SAD or f0 >= COLD + 76 + i % 4                # the moment of release: the first smile of the day
         c.expr(("laugh", "proud", "laugh", "laugh", "tongue", "proud", "laugh", "laugh")[i] if free else ("side", "blank", "side", "blank", "side", "blank", "blank", "side")[i] if not SAD <= f0 < SAD + 5 else "blank")
-        if amts: amt = amts[i]
+        if amts: amt = amts[i] if i < len(amts) else 0.0
         if alone and i > 2: c.pose(x=40 + 3 * i); continue
         k = (f + 3 * (i % 2)) % 6; b = 1 if ((f + 3 * i) // 6) % 2 else -1
         sh = push * sin(f * 0.9 + i * 2.1) * .6; late = stage.inertia(max(0, f - i % 3), KICK) if not DROP + 14 < f < SAD and f < COLD else 0.0      # nobody falls at the same moment
