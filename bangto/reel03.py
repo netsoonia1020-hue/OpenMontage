@@ -12,12 +12,12 @@ W, H = 540, 960
 Y, WH = (255, 226, 60), (255, 255, 255)
 SAD, WORD, BUILD, COLD, SHK, BEEP, CLNK, ALL_, DROP, RACE, SIDE, FLOOR, HALT, FAKE, HAIR, AGAIN, STAMP, CARD, BIG, DEAD, RISE, THI, OUT, LIFT, TOWN, WIN, END = 30, 51, 60, 72, 108, 120, 132, 144, 156, 252, 276, 288, 307, 323, 330, 348, 372, 396, 420, 444, 456, 468, 480, 492, 516, 540, 564
 SHOTS = {0, 18, SAD, 45, BUILD, COLD, 96, SHK, BEEP, CLNK, ALL_, DROP, 180, 192, 204, 216, 228, RACE, SIDE, FLOOR, HALT, FAKE, HAIR, 339, AGAIN, STAMP, CARD, BIG, DEAD, RISE, THI, OUT, LIFT, TOWN, WIN, END}
-SUBS = [(0, 15, "오후 5시 59분 회의실", 30)]
-CAPTIONS = [(0, 17, "이만 마칠게요~!!", 58, WH), (18, 30, "(질문 하나만)", 58, Y), (31, 51, "난 슬플 때...", 58, WH), (51, 72, "춤을 춰!!!", 58, Y), (97, 108, "(눈치 개봄)", 58, WH),
-            (108, 120, "쿵쿵쿵쿵", 58, WH), (120, 132, "타닥타닥", 58, WH), (132, 144, "땡~ 땡~", 58, WH), (144, 156, "(...어?)", 58, Y), (314, HAIR, "(일하는 척)", 58, WH), (AGAIN, STAMP, "부장님 해방!!!", 58, Y), (CARD + 1, BIG - 1, "(법카 나옴)", 572, Y),
-            (DEAD, RISE, "(회의 끝)", 58, WH), (RISE + 1, THI, "(아 그리고)", 58, WH), (THI, OUT, "(진짜 마지막)", 58, Y), (LIFT + 1, LIFT + 13, "(회사도 퇴근)", 58, Y), (TOWN + 1, TOWN + 12, "(동네 다 퇴근)", 58, Y), (WIN + 1, END, "오늘의 1등", 56, WH), (WIN + 9, END, "화분", 102, Y)]
+SUBS = [(0, 15, "오후 5시 59분 회의실", 88)]
+CAPTIONS = [(0, 17, "이만 마칠게요~!!", 118, WH), (18, 30, "(질문 하나만)", 104, Y), (31, 51, "난 슬플 때...", 472, WH), (51, 72, "춤을 춰!!!", 104, Y), (97, 108, "(눈치 개봄)", 104, WH),
+            (108, 120, "쿵쿵쿵쿵", 104, WH), (120, 132, "타닥타닥", 104, WH), (132, 144, "땡~ 땡~", 104, WH), (144, 156, "(...어?)", 104, Y), (314, HAIR, "(일하는 척)", 104, WH), (AGAIN, STAMP, "부장님 해방!!!", 104, Y), (CARD + 1, BIG - 1, "(법카 나옴)", 472, Y),
+            (DEAD, RISE, "(회의 끝)", 104, WH), (RISE + 1, THI, "(아 그리고)", 104, WH), (THI, OUT, "(진짜 마지막)", 104, Y), (LIFT + 1, LIFT + 13, "(회사도 퇴근)", 104, Y), (TOWN + 1, TOWN + 12, "(동네 다 퇴근)", 104, Y), (WIN + 1, END, "오늘의 1등", 104, WH), (WIN + 9, END, "화분", 150, Y)]
 SAYS = [(32, 45, "아 ㅋㅋ 나 200장임", "pile", .12), (74, 88, "사장님 전화옴;;", "phn", .18), (160, 180, "부장 갔다 ㄱㄱㄱ", "of_clk", -.30), (205, 216, "내일도 옴 ㅋㅋ", "of_scr", .30), (217, 228, "나 살아있음 ㅋㅋ", "plt", 1.35), (255, 275, "자리 비움 ㅅㄱ", "ch1_t", 1.25),
-        (291, 307, "야야 부장 옴 ㅌㅌ", "of_clk", -.30), (331, 339, "ㅎㅇ", "pump_crown", .42), (339, AGAIN, "아 못참겠다 ㅋㅋ", "pump_crown", .42), (375, 394, "전부 승인 ㅋㅋㅋ", "stmp", .62), (423, 442, "옆방에서 민원옴 ㅋㅋ", "g_wat", 1.25),
+        (291, 307, "야야 부장 옴 ㅌㅌ", "of_clk", -.30), (331, 339, "ㅎㅇ", "pump_crown", .42), (339, AGAIN, "아 못참겠다 ㅋㅋ", "pump_crown", .42), (375, 394, "전부 승인 ㅋㅋㅋ", "pump_crown", .30), (423, 442, "옆방에서 민원옴 ㅋㅋ", "g_wat", 1.25),
         (481, 492, "나도 나갈래 ㅋㅋ", "hcom", 5.6), (505, 516, "나 먼저 감 ㅅㄱ", "hcom", 5.6), (528, 540, "불은 누가 끔;;", "hap1", 9.0), (551, 564, "물은 언제 줌 ㅋㅋ", "plt", 2.3)]
 TONG, KEYS, BELL, RUN = [108, 111, 114, 117], [120, 123, 126, 129], [132, 138], [144, 147, 150, 153]
 party = lambda f: DROP <= f < HALT or AGAIN <= f < DEAD or f >= THI
@@ -27,7 +27,7 @@ if sys.argv[1] == "finish":
     src, out, font, capfont = sys.argv[2:6]; T_ = json.load(open(sys.argv[7])); bub = [(a, b, t, {int(k): v for k, v in T_[str(i)].items()}) for i, (a, b, t, *_) in enumerate(SAYS)]
     notes = [(f, 236 + 14 * (i % 2), 330) for i, f in enumerate(TONG)] + [(f, 226 + 14 * i, 330) for i, f in enumerate(KEYS)] + [(f, 200 + 40 * i, 280) for i, f in enumerate(BELL)] + [(f, x + 6 * i, 330) for i, f in enumerate(RUN) for x in (90, 270)]
     flash = {51: .30, 52: .10, DROP: .5, DROP + 1: .2, AGAIN: .5, AGAIN + 1: .2, THI: .5, THI + 1: .2, OUT: .4, OUT + 1: .15, LIFT: .25, TOWN: .3, TOWN + 1: .1, WIN: .25}
-    show.finish(src, out, font, capfont, sys.argv[6] if len(sys.argv) > 6 else "0/1", dict(w=W, vig=.22, confetti=(25, 42), haze=lambda f: .55 if sad(f) else .06, mood=lambda f: "sad" if sad(f) else "build" if BUILD <= f < COLD else "big" if f >= THI or AGAIN <= f < AGAIN + 24 else "party" if party(f) else "cold" if HALT <= f < 339 or RISE <= f < THI else "day",
+    show.finish(src, out, font, capfont, sys.argv[6] if len(sys.argv) > 6 else "0/1", dict(w=W, safe=(530, 1420, 70), vig=.22, confetti=(25, 42), haze=lambda f: .55 if sad(f) else .06, mood=lambda f: "sad" if sad(f) else "build" if BUILD <= f < COLD else "big" if f >= THI or AGAIN <= f < AGAIN + 24 else "party" if party(f) else "cold" if HALT <= f < 339 or RISE <= f < THI else "day",
         shake={DROP: 5, DROP + 1: 3, DROP + 2: 2, 18: 5, 19: 3, 20: 1, AGAIN: 4, AGAIN + 1: 2, DEAD: 5, DEAD + 1: 3, THI: 4, THI + 1: 2, OUT: 6, OUT + 1: 3, LIFT: 3, TOWN: 5, TOWN + 1: 3}, flash=flash, cuts=SHOTS, notes=notes, captions=CAPTIONS, subs=SUBS, bubbles=bub)); sys.exit()
 
 import bpy, retro, stage, outfit, smile, office
