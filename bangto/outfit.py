@@ -118,6 +118,17 @@ def pyjama(c):
     for z in (.045, .095): button(c, z, 0, y)
 
 
+def pyjamas(c):
+    """Bedtime for both of them, and a sleep mask pushed up on the forehead."""
+    KINDS[c.kind]["up"] = .050; n = c.name
+    for i in [q for q in bpy.data.images if q.name.startswith(f"face_{c.kind}_")]: i.name = "old_" + i.name
+    c.expr("smug"); him = c.kind == "tori"
+    if not him: roller(c)
+    m = cloth(n + "_pj", (120, 214, 255) if him else (255, 214, 92), dots=(255, 255, 255)); y = cloth(n + "_pjt", (255, 252, 246)); trim(c, garment(c, m, CLOSED, "pj", .026), y, "pjtrim", .013); sleeves(c, m, cloth(n + "_fl", (255, 255, 250)))
+    for q in c.feet: ball(q.name + "_pom", (.040, .040, .036), y, q, (0, -.080, .100), 8, 6)
+    for z in (.045, .095): button(c, z, 0, y)
+
+
 def onepiece(c, m, collar, accent, shoe, hem=None):
     """Fitted top, puff sleeves, round collar with a bow, and a skirt on its own pivot (c.skirt) so it can swing and flare."""
     n = c.name; edge = garment(c, m, CLOSED, "bodice", .024); trim(c, edge, collar, "neck", .016)
