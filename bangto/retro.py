@@ -249,8 +249,8 @@ def draw_face(who, expr):
 
     def eyes(dx=0.0, sz=1.0):
         for s in (-1, 1):
-            dot(s * g + dx, e, 0.043 * sz, 0.045 * sz)                                   # both: small, round, jet black
-            dot(s * g + dx + 0.015, e + 0.017, 0.0125, 0.0125, (255, 255, 255, 255))     # one pin-prick of light, nobody home
+            dot(s * g + dx, e, 0.043 * sz, 0.039 * sz, (0, 0, 0, 255))                                   # both: small, round, jet black
+            dot(s * g + dx + 0.022 * sz, e + 0.015 * sz, 0.0074, 0.0074, (255, 255, 255, 255))     # one pin-prick of light, nobody home
         lashes(dx)
 
     def lashes(dx=0.0, kind="open"):                                                     # hers are shameless, and survive every expression
@@ -433,11 +433,16 @@ def finish(im, haze=0.5, scale=4, levels=40):
     """haze 0..1 = how far the dehaze slider is dragged to the left. Pixels stay hard; only tone goes milky."""
     a = np.asarray(im.convert("RGB"), np.float32) / 255
     h, w = a.shape[:2]
+    # pen strokes are flat emission, so their colour is exact: that is how we find them
+    ink = np.any([np.all(abs(a - np.array(c) / 255) < 0.012, 2) for c in ((0, 0, 0), (19, 13, 13))], 0)[..., None].astype(np.float32)
+    near = sum(np.roll(ink, (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1))
+    ink = ink * (near >= 4)                                              # ignore stray black specks in creases
     g = Image.fromarray((np.clip((a - 0.55) / 0.45, 0, 1) * 255).astype(np.uint8))
     glow = sum(np.asarray(g.resize((max(1, w // k), max(1, h // k)), Image.BOX).resize((w, h), Image.BICUBIC), np.float32) / 255 for k in (6, 16, 34)) / 3
-    a = 1 - (1 - a) * (1 - glow * 0.42 * haze)
+    a = 1 - (1 - a) * (1 - glow * 0.42 * haze * (1 - 0.85 * ink))
     veil = np.array((0.86, 0.87, 0.89), np.float32)
-    a = a * (1 - 0.36 * haze) + veil * 0.36 * haze                       # blacks lift to grey, contrast drops
+    k = 0.36 * haze * (1 - 0.78 * ink)                                   # blacks lift to grey, but eyes and pen lines stay black
+    a = a * (1 - k) + veil * k                       
     l = a.mean(2, keepdims=True)
     a = l + (a - l) * (1 + 0.10 * haze)                                  # win back a little colour
     a = np.round(np.clip(a, 0, 1) * levels) / levels
