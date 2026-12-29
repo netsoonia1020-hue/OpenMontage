@@ -67,38 +67,38 @@ def when(name): return int(name[:4]) + {"a": .25, "b": .5, "c": .75}.get(name[4]
 
 
 def finish(src, out, font, capfont, part, L):
-    """L: confetti (how many: party, big), haze(f), mood(f) -> sad|cold|party|big|day, shake{f: px}, flash{f: 0-1}, cuts(set), notes[(f, x, y)], captions, subs."""
+    """L: w (render width, if not 360), vig (edge darkening), confetti (how many: party, big), haze(f), mood(f) -> sad|cold|party|big|day, shake{f: px}, flash{f: 0-1}, cuts(set), notes[(f, x, y)], captions, subs."""
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
     import retro
     PAL = [(255, 84, 120), (40, 190, 164), (255, 206, 60), (120, 96, 250), (70, 170, 255)]; os.makedirs(out, exist_ok=True); k_, n_ = map(int, part.split("/")); rr = lambda i, k: (sin(i * 127.1 + k * 311.7) * 43758.5453) % 1
-    fn = ImageFont.truetype(font, 48)
+    fn = ImageFont.truetype(font, 48 if not L.get("w") else L["w"] * 48 // 360 // 24 * 24)
     for p in sorted(glob.glob(src + "/*.png"))[k_::n_]:
         nm = os.path.basename(p); f = when(nm); g = int(f); mood = L["mood"](f); im = retro.finish(Image.open(p), L["haze"](f), 1, 64)
-        a = np.asarray(im, np.float32); h, w = a.shape[:2]; yy, xx = np.mgrid[-1:1:h * 1j, -1:1:w * 1j]; sh = L["shake"].get(g, 0)
-        if sh: a = np.stack([np.roll(a[..., 0], sh, 1), a[..., 1], np.roll(a[..., 2], -sh, 1)], 2)
-        a = a * (1 - (.30 if mood in ("sad", "build") else .10) * np.clip((xx ** 2 * .8 + yy ** 2 * .9 - .55), 0, 1))[..., None]
+        a = np.asarray(im, np.float32); h, w = a.shape[:2]; Z = 1080 // w; v_ = w / 360; yy, xx = np.mgrid[-1:1:h * 1j, -1:1:w * 1j]; sh = L["shake"].get(g, 0)
+        if sh: a = np.stack([np.roll(a[..., 0], round(sh * v_), 1), a[..., 1], np.roll(a[..., 2], -round(sh * v_), 1)], 2)
+        a = a * (1 - (.30 if mood in ("sad", "build") else L.get("vig", .10)) * np.clip((xx ** 2 * .8 + yy ** 2 * .9 - .55), 0, 1))[..., None]
         F = L["flash"]; fl = F.get(g, 0) * (1 - f % 1) + (F.get(g + 1, 0) * (f % 1) if g + 1 not in L["cuts"] else 0); a = a + (255 - a) * fl
         l = a.mean(2, keepdims=True) / 255; sat = dict(sad=.80, cold=.90, party=1.16, big=1.16).get(mood, 1.08); tint = np.array(dict(sad=(-16, -2, 20), cold=(-8, -4, 14)).get(mood, (0, 0, 0)), np.float32)
         a = l * 255 + (a - l * 255) * sat + tint * (1 - abs(2 * l - 1)) + np.array((3, -3, 9), np.float32) * np.clip(.5 - l, 0, .5) * 2 + np.array((5, 2, -5), np.float32) * np.clip(l - .5, 0, .5) * 2
         im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); d.fontmode = "1"
         if mood in ("party", "big"):
             for i in range((L.get("confetti") or (80, 120))[mood == "big"]):
-                q = f + 40 * rr(i, 3); y = (rr(i, 1) * h + q * (5 + 5 * rr(i, 2))) % (h + 20) - 10; x = (rr(i, 4) * w + 9 * sin(q * .3 + i)) % w; b = 3 + (i % 3); fl2 = (int(q) + i) % 4
+                q = f + 40 * rr(i, 3); y = (rr(i, 1) * h + q * (5 + 5 * rr(i, 2)) * v_) % (h + 20) - 10; x = (rr(i, 4) * w + 9 * v_ * sin(q * .3 + i)) % w; b = round((3 + (i % 3)) * v_); fl2 = (int(q) + i) % 4
                 d.rectangle((int(x), int(y), int(x) + (b if fl2 else 1), int(y) + b + (fl2 == 0)), fill=PAL[i % 5])
         for i, (f0, x0, y0) in enumerate(L["notes"]):
             q = f - f0
             if 0 <= q < 8:
-                m = Image.new("L", im.size); d2 = ImageDraw.Draw(m); d2.fontmode = "1"; d2.text((x0 + 8 * (1 if (q // 2) % 2 else -1), int(y0 - 14 * q + q * q)), "♪", font=fn, fill=255)
+                m = Image.new("L", im.size); d2 = ImageDraw.Draw(m); d2.fontmode = "1"; d2.text(((x0 + 8 * (1 if (q // 2) % 2 else -1)) * v_, int((y0 - 14 * q + q * q) * v_)), "♪", font=fn, fill=255)
                 im.paste((255, 255, 255), (0, 0), m.filter(ImageFilter.MaxFilter(5))); im.paste(PAL[i % 5], (0, 0), m)
-        im = im.resize((w * 3, h * 3), Image.NEAREST); d = ImageDraw.Draw(im)
+        im = im.resize((w * Z, h * Z), Image.NEAREST); d = ImageDraw.Draw(im)
         def line(t, y, size, col, q=9.0, dx=0, dy=0):                       # round, plain, readable. pops in
             z = size * (1 - .45 * math.exp(-1.1 * q) * math.cos(1.5 * q)); d.text((im.width / 2 + dx, y * 3 + 54 + dy), t, font=ImageFont.truetype(capfont, max(8, round(z))), fill=col, anchor="mm", stroke_width=round(z * .11), stroke_fill=(26, 14, 16))
         for n_b, (a_, b_, t, T) in enumerate(L.get("bubbles", [])):          # what the furniture has to say for itself
             if a_ <= f < b_:
                 p0 = T[g]; p1 = T.get(g + 1, p0) if g + 1 < b_ and abs(T.get(g + 1, p0)[0] - p0[0]) < 60 else p0; x, y = (i + (j - i) * (f % 1) for i, j in zip(p0[:2], p1[:2])); q = f - a_; dn = len(p0) > 2 and p0[2]
                 k = 1 - .6 * math.exp(-1.2 * q) * math.cos(1.6 * q); z = max(8, round(76 * k)); ft = ImageFont.truetype(capfont, z); bw = d.textlength(t, font=ft) / 2 + 34 * k; bh = z * .5 + 24 * k
-                X, Y_ = x * 3, y * 3; cx = min(max(X, bw + 26), im.width - bw - 26); cy = min(max(Y_ + (bh + 46 if dn else -bh - 46), 500), 1560) + (6 * math.sin(f * 2 * math.pi / 6) if not L.get("confetti") else 0); tx = min(max(X, cx - bw + 50), cx + bw - 50); ink = (26, 14, 16)
+                X, Y_ = x * Z, y * Z; cx = min(max(X, bw + 26), im.width - bw - 26); cy = min(max(Y_ + (bh + 46 if dn else -bh - 46), 500), 1560) + (6 * math.sin(f * 2 * math.pi / 6) if not L.get("confetti") else 0); tx = min(max(X, cx - bw + 50), cx + bw - 50); ink = (26, 14, 16)
                 tail = [(tx - 26, cy + bh - 8), (tx + 26, cy + bh - 8), (min(max(X, tx - 60), tx + 60), cy + bh + 44)]
                 if dn: tail = [(a, 2 * cy - b) for a, b in tail]
                 d.polygon([(a + (8 if i == 1 else -8 if i == 0 else 0), b + (0 if i < 2 else 12)) for i, (a, b) in enumerate(tail)] if not dn else [(tail[0][0] - 8, tail[0][1]), (tail[1][0] + 8, tail[1][1]), (tail[2][0], tail[2][1] - 12)], fill=ink); d.rounded_rectangle((cx - bw, cy - bh, cx + bw, cy + bh), radius=bh * .72, fill=(255, 255, 255), outline=ink, width=8); d.polygon(tail, fill=(255, 255, 255))
