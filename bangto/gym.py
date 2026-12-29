@@ -1,5 +1,7 @@
 """Set for EP02: a neighbourhood gym after work. Everything in it has a face and wants you to do one more.
-Colour plan: the leads are red, so the walls are mint green (60), the floor deep teal rubber (30), accents pink, yellow, violet (10)."""
+Colours are the real ones: speckled black rubber, bare concrete, black open ceiling with strip lights, a wall of mirror behind the
+dumbbells, regulation plate colours (red 25, blue 20, yellow 15), plywood boxes, birch rings. The colour comes from the plates, the small
+dumbbells, the posters, the sunset and the lamps; against all that grey the two red ones have never been redder."""
 import math
 import numpy as np
 import bpy
@@ -43,11 +45,11 @@ class Mill:
     """Treadmill with its console at the far end. Dance on it facing the wrong way and it delivers you to the camera."""
     def __init__(self, i, st, dark, font):
         n = f"tm{i}"; q = self.o = empty(n); c = RB[i % 6]; m = cloth(f"tmc{i}", c)
-        box(n + "_d", (.92, 1.80, .16), (0, .35, .08), m, 1, q).modifiers.new("b", "BEVEL").width = .03; box(n + "_b", (.70, 1.74, .02), (0, .35, .165), dark, 1, q)
+        box(n + "_d", (.92, 1.80, .16), (0, .35, .08), cloth("tmk", (62, 64, 76)), 1, q).modifiers.new("b", "BEVEL").width = .03; box(n + "_b", (.70, 1.74, .02), (0, .35, .165), dark, 1, q)
         self.slat = []
         for j in range(6): o = box(f"{n}_s{j}", (.68, .05, .012), (0, 0, .178), st, 1, q); o["far"] = .5; self.slat.append(o)
         for s in (-1, 1): rod(f"{n}_p{s}", (s * .44, 1.10, .12), (s * .44, 1.18, 1.22), .034, st, q); rod(f"{n}_h{s}", (s * .44, 1.18, .92), (s * .44, .42, .86), .026, st, q)
-        h = self.head = empty(n + "_h", q); h.location = (0, 1.16, 1.30); box(n + "_hb", (1.02, .12, .46), (0, 0, 0), m, 1, h).modifiers.new("b", "BEVEL").width = .04; smile.put(n, 0, -.068, .0, .44, h)
+        h = self.head = empty(n + "_h", q); h.location = (0, 1.16, 1.30); box(n + "_hb", (1.02, .12, .46), (0, 0, 0), cloth("tmk", (62, 64, 76)), 1, h).modifiers.new("b", "BEVEL").width = .04; box(n + "_sc", (.90, .02, .36), (0, -.058, 0), mk(f"tms{i}", np.full((4, 4, 3), ((150, 226, 255), (255, 226, 120), (180, 244, 170), (255, 180, 200), (200, 190, 255))[i % 5], float), rough=.3), 1, h); [box(f"{n}_st{s_}", (.03, 1.70, .04), (s_ * .45, .35, .17), m, 1, q) for s_ in (-1, 1)]; smile.put(n, 0, -.076, .0, .44, h)
 
     def run(self, v):                                                      # v = distance the belt has moved, away from the console, as belts do
         for j, o in enumerate(self.slat): o.location.y = 1.18 - (v + j * .28) % 1.68
@@ -58,30 +60,30 @@ class Mill:
 class Gym:
     def __init__(self, font):
         q = 256; yy, xx = np.mgrid[0:q, 0:q]; n_ = (fbm(q, q, (8, 8), 4, 43)[..., None] - .5) * 16
-        self.floor = mk("rubber", np.array((52, 128, 140), float) + n_ + speck(q, q, 520, 1.0, 44) * np.array((70, 74, 30)) + speck(q, q, 260, .9, 45) * np.array((150, 30, 60)), rough=.6, spec=.3)
-        pan = ramp(fbm(q, q, (6, 6), 5, 41), (0, (146, 222, 180)), (1, (176, 238, 200))); pan[:, :3] *= .86; self.wall = mk("gwall", pan, rough=.6)
-        self.low = tint("glow", (255, 118, 150), (255, 140, 166), 52, rough=.5); self.ceil_m = tint("gceil", (236, 238, 255), (250, 250, 255), 53, rough=.7)
+        self.floor = mk("rubber", np.array((66, 68, 76), float) + n_ + speck(q, q, 520, 1.0, 44) * np.array((96, 98, 104)) + speck(q, q, 300, .9, 45) * np.array((20, 90, 170)) + speck(q, q, 200, .9, 46) * np.array((180, 150, 10)), rough=.6, spec=.3)
+        pan = ramp(fbm(q, q, (6, 6), 5, 41), (0, (186, 190, 198)), (1, (222, 224, 228))); pan[:, :3] *= .86; self.wall = mk("gwall", pan, rough=.6)
+        self.low = tint("glow", (42, 44, 54), (56, 58, 70), 52, rough=.5); self.ceil_m = tint("gceil", (58, 60, 70), (74, 76, 88), 53, rough=.7); self.led = mk("gled", np.full((4, 4, 3), (255, 214, 70), float), emit=True, haze=0)
         self.st = tint("gst", (206, 216, 232), (240, 244, 252), 42, (2, 20), rough=.25, spec=.8); self.dark = tint("gdark", (44, 46, 66), (62, 66, 90), 46, rough=.6); st, dark = self.st, self.dark
         box("g_floor", (16, 20, .2), (0, -6.5, -.1), self.floor, 1.8); b = self.back = empty("g_back"); b.location = (0, 2.3, 0)
-        box("g_w", (16, .2, 4.6), (0, .1, 2.3), self.wall, 2.4, b); box("g_l", (16, .04, .16), (0, -.02, .08), self.low, 2, b); box("g_l2", (16, .03, .10), (0, -.02, 2.02), self.low, 2, b)
+        box("g_w", (16, .2, 4.6), (0, .1, 2.3), self.wall, 2.4, b); box("g_l", (16, .04, .16), (0, -.02, .08), self.low, 2, b); box("g_l2", (16, .03, .07), (0, -.02, 2.10), self.led, 2, b)
         self.ceil = box("g_c", (16, 13, .1), (0, -3.6, 4.45), self.ceil_m, 2); self.lampm = mk("glamp", np.full((4, 4, 3), 255.0), emit=True, haze=0); self.lamps_o = [box(f"g_lp{i}", (1.6, .16, .05), (x, y, 4.36), self.lampm) for i, (x, y) in enumerate(((-1.7, .6), (1.7, .6), (-1.7, -1.6), (1.7, -1.6)))]
         for s in (-1, 1): box(f"g_s{s}", (.2, 13, 4.6), (s * 5.2, -3.6, 2.3), self.wall, 2.4)
         # the wall
         smile.put("gym", 0, -.02, 2.46, .92, b)
         self.ads = []
-        for i, (x, z, w, h, t, px, bg, fg) in enumerate(((-1.12, 2.88, 1.16, .54, ["마지막 하나", "(아님)"], (124, 56), (255, 214, 60), [(214, 40, 60), (60, 50, 90)]), (1.12, 2.88, 1.16, .54, ["오늘 운동", "완료 (구경)"], (122, 56), (150, 120, 250), [(255, 255, 255), (255, 236, 120)]), (-2.45, 2.9, .95, .8, ["3대", "0"], (68, 57), (255, 120, 150), (255, 255, 255)), (-1.12, 2.40, 1.14, .25, ["숨쉬기 5세트"], (142, 30), (255, 120, 180), (255, 255, 255)), (1.12, 2.40, 1.06, .26, ["거울아 미안"], (122, 30), (255, 158, 54), (255, 255, 255)), (2.45, 2.9, .95, .8, ["회원권", "2년 남음"], (100, 60), (90, 180, 255), (255, 255, 255)))):
+        for i, (x, z, w, h, t, px, bg, fg) in enumerate(((-1.12, 2.88, 1.16, .54, ["마지막 하나", "(구라)"], (124, 56), (255, 214, 60), [(214, 40, 60), (60, 50, 90)]), (1.12, 2.88, 1.16, .54, ["오운완", "(구경만 함)"], (122, 56), (150, 120, 250), [(255, 255, 255), (255, 236, 120)]), (-2.45, 2.9, .95, .8, ["3대", "0"], (68, 57), (255, 120, 150), (255, 255, 255)), (-1.12, 2.40, 1.14, .25, ["아 개힘드네"], (124, 30), (255, 120, 180), (255, 255, 255)), (1.12, 2.40, 1.06, .26, ["헬린이 ㄱㄱ"], (124, 30), (255, 158, 54), (255, 255, 255)), (2.45, 2.9, .95, .8, ["회원권", "기부함"], (78, 60), (90, 180, 255), (255, 255, 255)))):
             g = empty(f"g_ad{i}", b); g.location = (x, -.03, z + h / 2); im = Image.new("RGB", px, bg); d = ImageDraw.Draw(im); d.fontmode = "1"; ft = ImageFont.truetype(font, 24); y = (px[1] - 27 * len(t)) / 2
             for k, l in enumerate(t): d.text(((px[0] - d.textlength(l, font=ft)) / 2, y), l, font=ft, fill=fg[k] if isinstance(fg, list) else fg); y += 27
             printed(f"g_adb{i}", (w, .04, h), (0, 0, -h / 2), im, g); self.ads.append(g)
         self._window(b); self._hang(); self._rack(b); self._water(); self._medal(font); self._scale(font); self._floorstuff()
         self.mills = [Mill(i, st, dark, font) for i in range(5)]
         for i, m in enumerate(self.mills): m.at(FARX + 3 * i, 0)
-        self.bar = Barbell("bar", 1.05, (((255, 214, 60), .30), ((90, 170, 255), .26), ((150, 110, 250), .22)), st); self.bar2 = Barbell("bar2", 1.30, (((150, 110, 250), .36), ((255, 96, 128), .28)), st)
+        self.bar = Barbell("bar", 1.05, (((232, 52, 60), .30), ((44, 110, 232), .27), ((255, 208, 50), .23)), st); self.bar2 = Barbell("bar2", 1.30, (((232, 52, 60), .36), ((44, 110, 232), .30)), st)
         for o in bpy.data.objects:                                          # light walks through the walls, like in every set
             if o.name.startswith(("g_w", "g_c", "g_s-", "g_s1", "g_l", "g_ad")) and not o.name.startswith(("g_wat", "g_wb", "g_wd", "g_wt")): o.visible_shadow = o.visible_diffuse = False
         self.bench = []
         for i, x in enumerate((-1.16, 1.16)):
-            e = empty(f"g_bn{i}"); e.location = (x, 1.22, 0); m = cloth(f"bn{i}", RB[(3, 5)[i]]); box(f"g_bnb{i}", (.86, .58, .14), (0, 0, .36), m, 1, e).modifiers.new("b", "BEVEL").width = .04; box(f"g_bnl{i}", (.5, .3, .30), (0, 0, .15), st, 1, e); smile.put(f"bn{i}", 0, -.30, .355, .24, e); self.bench.append(e)
+            e = empty(f"g_bn{i}"); e.location = (x, 1.22, 0); m = cloth("vinyl", (44, 104, 214)); box(f"g_bnb{i}", (.86, .58, .14), (0, 0, .36), m, 1, e).modifiers.new("b", "BEVEL").width = .04; box(f"g_bnl{i}", (.5, .3, .30), (0, 0, .15), st, 1, e); smile.put(f"bn{i}", 0, -.30, .355, .24, e); self.bench.append(e)
 
     def _window(self, b):
         """Second floor above a shopping street, evening. The letters on the glass, as always, face the wrong way for the people inside. We do not do that joke."""
@@ -95,6 +97,13 @@ class Gym:
                         if rng.random() < .75: a[y_:y_ + 5, x_:x_ + 6] = (255, 236, 150)
             x += bw + 3; k += 1
         o = printed("g_win", (7.4, .03, 1.15), (0, -.02, 1.42), a, b); m = o.data.materials[0]; self.win = o
+        mm = bpy.data.materials.new("gmirror"); mm.use_nodes = True; N = mm.node_tree.nodes; g = N.new("ShaderNodeBsdfGlossy"); g.inputs["Color"].default_value = (.80, .86, .90, 1); g.inputs["Roughness"].default_value = 0.0; mm.node_tree.links.new(g.outputs[0], next(n for n in N if n.type == "OUTPUT_MATERIAL").inputs[0])
+        box("g_wmir", (4.4, .03, 1.80), (-2.96, -.05, 1.12), mm, 1, b)
+        im = np.zeros((92, 320, 3)); im[:] = (120, 124, 136); im[70:] = (70, 72, 82)                                  # lockers on the far side: only the mirror ever sees them
+        for x_ in range(0, 320, 20):
+            for y_ in (6, 38): im[y_:y_ + 30, x_ + 1:x_ + 19] = ((255, 206, 70), (236, 238, 244), (90, 150, 240))[(x_ // 20 + y_) % 3]; im[y_ + 12:y_ + 17, x_ + 14:x_ + 16] = (60, 62, 72)
+        printed("g_wfar", (16, .1, 4.6), (0, -15.4, 2.3), im[:, ::-1], b).visible_camera = False
+        for i in range(4): box(f"g_wms{i}", (.025, .02, 1.80), (-5.1 + 1.45 * i, -.07, 1.12), self.st, 1, b)
         for i in range(6): box(f"g_wf{i}", (.07, .06, 1.2), (-3.7 + 7.4 * i / 5, -.03, 1.42), self.st, 1, b)
         for z in (.83, 2.0): box(f"g_wh{z}", (7.5, .07, .07), (0, -.03, z), self.st, 1, b)
 
@@ -104,10 +113,10 @@ class Gym:
         lathe("g_sbb", [(.02, -1.62), (.20, -1.60), (.235, -1.52), (.235, -.74), (.20, -.66), (.02, -.64)], red, q, 24); lathe("g_sbs", [(.240, -.92), (.243, -.88), (.240, -.84)], wh, q, 24); rod("g_sbr", (0, 0, -.66), (0, 0, 1.2), .018, self.st, q); smile.put("sbag", 0, -.245, -1.20, .36, q)
         self.ring = []
         for i, x in enumerate((1.45, 1.98)):
-            q = empty(f"g_rg{i}"); q.location = (x, 1.5, 3.9); rod(f"g_rgs{i}", (0, 0, .5), (0, 0, -1.25), .016, cloth("rgs", (255, 214, 60)), q); t = tube(f"g_rgr{i}", .028, cloth("rgr", (90, 170, 255)), 9, q); set_tube(t, [(.13 * sin(a), 0, -1.38 + .13 * cos(a)) for a in np.linspace(0, 2 * pi, 9)]); self.ring.append(q)
+            q = empty(f"g_rg{i}"); q.location = (x, 1.5, 3.9); rod(f"g_rgs{i}", (0, 0, .5), (0, 0, -1.25), .016, cloth("rgs", (50, 52, 62)), q); t = tube(f"g_rgr{i}", .028, cloth("rgr", (226, 184, 126)), 9, q); set_tube(t, [(.13 * sin(a), 0, -1.38 + .13 * cos(a)) for a in np.linspace(0, 2 * pi, 9)]); self.ring.append(q)
         self.box = []
-        for i, (x, c) in enumerate(((-1.80, RB[1]), (1.80, RB[4]))):
-            q = empty(f"g_bx{i}"); q.location = (x, 1.72, 0); box(f"g_bxb{i}", (.74, .60, .62), (0, 0, .31), cloth(f"bx{i}", c), 1, q).modifiers.new("b", "BEVEL").width = .04; smile.put(f"bx{i}", 0, -.31, .34, .40, q); self.box.append(q)
+        for i, (x, c) in enumerate(((-1.80, 0), (1.80, 0))):
+            q = empty(f"g_bx{i}"); q.location = (x, 1.72, 0); box(f"g_bxb{i}", (.74, .60, .62), (0, 0, .31), cloth("ply", (222, 180, 124)), 1, q).modifiers.new("b", "BEVEL").width = .04; smile.put(f"bx{i}", 0, -.31, .34, .40, q); self.box.append(q)
 
     def _rack(self, b):
         """Dumbbells in every colour, smallest ones clean, big ones cleaner."""
@@ -124,7 +133,7 @@ class Gym:
 
     def _water(self):
         """정수기. The quiet one."""
-        w = self.water = empty("g_wat"); w.location = (.60, 1.86, .42); w.scale = (.86,) * 3; self.cab = box("g_cab", (.62, .5, .42), (.60, 1.86, .21), self.low); body = cloth("wat", (252, 252, 255)); blue = mk("jug", ramp(fbm(64, 64, (4, 4), 3, 9), (0, (70, 160, 250)), (1, (130, 206, 255))), rough=.15, spec=.9)
+        w = self.water = empty("g_wat"); w.location = (.60, 1.86, .42); w.scale = (.86,) * 3; self.cab = box("g_cab", (.62, .5, .42), (.60, 1.86, .21), self.st); body = cloth("wat", (252, 252, 255)); blue = mk("jug", ramp(fbm(64, 64, (4, 4), 3, 9), (0, (70, 160, 250)), (1, (130, 206, 255))), rough=.15, spec=.9)
         box("g_wb", (.56, .50, 1.05), (0, 0, .525), body, 1, w).modifiers.new("b", "BEVEL").width = .04; j = self.jug = empty("g_jug", w); j.location = (0, 0, 1.05)
         lathe("g_jg", [(.07, 0), (.08, .06), (.235, .14), (.245, .20), (.23, .27), (.245, .34), (.245, .46), (.20, .53), (.05, .55)], blue, j, 20)
         for s, c in ((-1, (60, 130, 250)), (1, (240, 60, 70))): box(f"g_wt{s}", (.07, .09, .07), (s * .11, -.28, .60), cloth(f"wt{s}", c), 1, w)
