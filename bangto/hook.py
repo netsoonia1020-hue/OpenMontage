@@ -1,5 +1,5 @@
 """EP01 music: our own two-bar hook (sol sol la-sol mi do / re re mi-re do), 150 BPM, played over and over and never developed. That is the point.
-Two spoken lines, nothing sung.   hook.py OUT.wav VOICE_OFF VOICE_SAD VOICE_DANCE SFX_DIR SOUNDFONT [gym]
+Two spoken lines, nothing sung.   hook.py OUT.wav VOICE_OFF VOICE_SAD VOICE_DANCE SFX_DIR SOUNDFONT [gym|office]
 Picture: reel01.py's EDIT, 516 frames at 15 fps, 6 frames = 1 beat, 34.4 s.
 A lonely music box; then the passengers play the hook between them (tumbler, phone keys, grab handles); then the whole car.
 The boss gets on, the record stops, his shoe starts it again, and it all comes back a whole tone higher.
@@ -11,7 +11,7 @@ SR, FPS = 44100, 15
 B = 6 / FPS
 F = lambda f: f / FPS                                                       # position in the edit, in frames
 COLD, DROP, HALT, AGAIN, SAD, DUR = F(72), F(156), F(307), F(348), F(444), F(516)     # silence, everybody, the boss, everybody and the boss, emergency brake (third verse at beat 52), loop
-out, V_OFF, V_SAD, V_DANCE, FX, SF = sys.argv[1:7]; GYM = sys.argv[7:] == ["gym"]      # EP02: same tune; shaker, treadmill buttons and dumbbells play it
+out, V_OFF, V_SAD, V_DANCE, FX, SF = sys.argv[1:7]; OFFICE = sys.argv[7:] == ["office"]; GYM = OFFICE or sys.argv[7:] == ["gym"]      # EP02: same tune; shaker, treadmill buttons and dumbbells play it
 if GYM: DUR = F(564)                                                        # EP02 goes outside: the third verse twice, and the second time the whole street is in it
 N = int(round(DUR * SR)); rng = np.random.default_rng(8); tl = np.arange(N) / SR
 T = lambda beat: DROP + beat * B
@@ -90,7 +90,15 @@ def clank(m, d=.9):
 
 
 def whistle(d):
+    if OFFICE: n = int(d * SR); t = np.arange(n) / SR; return norm(sum(np.sin(2 * np.pi * f * t) * np.sign(np.sin(2 * np.pi * 22 * t) + .3) for f in (1180, 1480, 2360))) * np.minimum(1, t / .004) * np.minimum(1, (d - t) / .03)      # the desk phone
     n = int(d * SR); t = np.arange(n) / SR; am = .55 + .45 * np.sin(2 * np.pi * 34 * t); return (np.sin(2 * np.pi * 2350 * t + 1.2 * np.sin(2 * np.pi * 34 * t)) + .35 * np.sin(2 * np.pi * 2790 * t)) * am * np.minimum(1, t / .01) * np.minimum(1, (d - t) / .02)
+
+
+if OFFICE:                                                                   # EP03: a rubber stamp, a keyboard, a spoon in a mug
+    st_ = norm(shot("도장", .25, .22)); tk_ = norm(filt(rng.standard_normal(int(.05 * SR)), 1500, 9000)) * np.exp(-np.linspace(0, 9, int(.05 * SR)))
+    tong = lambda f: (lambda y: (y.__setitem__(slice(0, len(st_)), y[:len(st_)] + st_ * .8), y.__setitem__(slice(0, len(tb)), y[:len(tb)] + plain(f) * .8), y)[2])(np.zeros(max(len(st_), len(tb))))
+
+    def clank(m, d=.9): n = int(d * SR); t = np.arange(n) / SR; f = 440 * 2 ** ((m - 69) / 12); return norm(sum(g * np.sin(2 * np.pi * f * r * t) * np.exp(-t * k) for r, g, k in ((1, 1, 7), (2.32, .45, 11), (4.25, .30, 18), (6.6, .14, 30))) * np.minimum(1, t / .001))
 
 
 for t, f in ((-8, 392), (-7.5, 392), (-7, 440), (-6.5, 392)): put(drum, T(t), tong(f), .62); put(drum, T(t), wood(1.4), .16)
@@ -100,6 +108,8 @@ for b in [*range(-6, 0), *BEATS]:
 # phone keys: tti-tti-tti-tti (two sines per key, like the real thing)
 def key(m, d, n_=1.0):
     n = int(d * SR); t = np.arange(n) / SR; f = 440 * 2 ** ((m - 69) / 12); return (np.sin(2 * np.pi * f * t) + .55 * np.sin(2 * np.pi * f * 1.5 * t) + .18 * np.sin(2 * np.pi * f * 2 * t)) * np.minimum(1, t / .004) * np.minimum(1, (d - t) / .02) * .5
+if OFFICE:
+    key_ = key; key = lambda m, d, n_=1.0: (lambda y: (y.__setitem__(slice(0, len(tk_)), y[:len(tk_)] + tk_[:len(y)] * .5), y)[1])(np.pad(key_(m, d), (0, max(0, len(tk_) - int(d * SR)))))
 for t, m in ((-6, G5), (-5.5, G5), (-5, A5), (-4.5, G5)): put(song, T(t), key(m, .15), .52)
 for t, m, d in full: put(song, T(t), key(m, min(.13, d * B * .8)), .13)
 # grab handles: ttaeng ... ttaeng

@@ -40,19 +40,23 @@ class House:
                 im[a:a + hh, b:b + ww] = 58; im[a + 2:a + hh - 2, b + 2:b + ww - 2] = lit if rng.random() < .7 else (120, 130, 190)
         printed(n + "_b", (w, d, h), (0, 0, h / 2), im, q, .7); box(n + "_r", (w + .16, d + .16, .16), (0, 0, h + .02), cloth(n + "_rf", tuple(int(x * .62) for x in col)), 1, q)
         smile.put(n, 0, -d / 2 - .03, h * fz, w * face[2] * 1.5, q); m = cloth(n + "_l", limb or tuple(int(x * .84) for x in col)); sh = cloth("shoe", (250, 250, 252))
-        self.arms = [tube(f"{n}_a{i}", .17 * w / 3, m, 3, q) for i in (0, 1)]; self.hands = [ball(f"{n}_h{i}", (.30 * w / 3,) * 3, sh, q) for i in (0, 1)]; self.legs = [tube(f"{n}_g{i}", .20 * w / 3, m, 2, q) for i in (0, 1)]; self.feet = [ball(f"{n}_f{i}", (.40 * w / 3, .58 * w / 3, .26 * w / 3), cloth(f"{n}_sh", (240, 60, 80)), q) for i in (0, 1)]
+        self.arms = [tube(f"{n}_a{i}", .17 * w / 3, m, 3, q) for i in (0, 1)]; self.hands = [ball(f"{n}_h{i}", (.30 * w / 3,) * 3, sh, q) for i in (0, 1)]; self.legs = [tube(f"{n}_g{i}", .20 * w / 3, m, 3, q) for i in (0, 1)]; self.feet = [ball(f"{n}_f{i}", (.40 * w / 3, .58 * w / 3, .26 * w / 3), cloth(f"{n}_sh", (240, 60, 80)), q) for i in (0, 1)]
         self.d = d
 
-    def pose(self, x, y=0, up=1.0, hop=0.0, squash=1.0, lean=0.0, twist=0.0, arms=(.2, .2), step=0, leg=.95, grip=None):
-        """up: how far it has got up. arms: 0 hangs, 1 straight up."""
+    def pose(self, x, y=0, up=1.0, hop=0.0, squash=1.0, lean=0.0, twist=0.0, arms=(.2, .2), step=0, leg=.95, grip=None, gait=None):
+        """up: how far it has got up. arms: 0 hangs, 1 straight up.
+        gait: (phase, world dx, world dy, stride, lift) = actually going somewhere. The foot on the ground stays where it was put."""
         L = leg * up; q = self.o; q.location = (EX + x, y, (L + hop) if up > .02 else 0); q.rotation_euler = (0, lean, twist); wd = 1 / math.sqrt(squash); q.scale = (wd, wd, squash)
         for i, s in enumerate((-1, 1)):
             a = -1.1 + arms[i] * 2.5; r = self.w * .36 * min(1, up * 1.4 + .001); p = (s * self.w * .49, -.3, self.h * .52); e = (p[0] + s * r * cos(a) * .55 + s * .05, p[1] - .15, p[2] + r * sin(a) * .5); h_ = (p[0] + s * r * cos(a) * .9, p[1] - .2, p[2] + r * 1.15 * sin(a))
+            if gait: b = -s * cos(gait[0]) * .8; e = (e[0], e[1] - b * .5, e[2]); h_ = (h_[0], h_[1] - b, h_[2])
             if grip is not None: h_ = (s * self.w * .58, -.75, grip); e = (s * self.w * .70, -.7, lerp_(p[2], grip, .45))
             set_tube(self.arms[i], [p, e, h_]); self.hands[i].location = h_
             for o in (self.arms[i], self.hands[i], self.legs[i], self.feet[i]): o.hide_render = up <= .02
             lift = .32 * (step == s); bz = -(L + hop * .8) / squash + .12 + lift; fx = s * self.w * .24
-            set_tube(self.legs[i], [(fx, 0, .1), (fx, -.12, bz / 2), (fx, 0, bz + .06)]); self.feet[i].location = (fx, -.16 - .2 * (step == s), bz)
+            gx = gy = 0
+            if gait: p_ = gait[0] + pi * i; d = -gait[3] * cos(p_); bz = -(L + hop * .5) / squash + .12 + gait[4] * max(0, sin(p_)); gx, gy = d * (gait[1] * cos(twist) + gait[2] * sin(twist)), d * (gait[2] * cos(twist) - gait[1] * sin(twist))
+            set_tube(self.legs[i], [(fx, 0, .1), (fx + gx * .45, -.12 + gy * .45 - .25 * bool(gait), bz / 2), (fx + gx, gy, bz + .06)]); self.feet[i].location = (fx + gx, gy - .16 - .2 * (step == s), bz)
 
 
 class Car:
@@ -67,6 +71,7 @@ class Car:
 
 
 class Street:
+    LEG = 1.55
     def __init__(self, font):
         q = 256; rng = np.random.default_rng(3); a = np.full((q, q, 3), 84.0) + (rng.random((q, q, 1)) - .5) * 34; a[..., 2] += 12; asphalt = mk("asph", a, rough=.8); o = box("st_road", (190, 70, .2), (EX, 10, -.1), asphalt, 2.2)
         box("st_walk", (190, 5.2, .10), (EX, .6, .02), mk("walk", np.stack([np.where((np.add.outer(np.arange(64) // 16, np.arange(64) // 16) % 2)[..., None], (206, 200, 210), (186, 180, 194))[..., i] for i in range(3)], 2).astype(float), rough=.8), 1.2)
@@ -92,7 +97,7 @@ class Street:
         amt: the neighbours. stand: how far the gym has got to its feet. lift: with the cars."""
         u = (f % 12) / 2; at = lambda T: lerp_(T[int(u)], T[(int(u) + 1) % 6], u % 1); H, q = at(HOP), 1 + (at(SQ) - 1) * .75 * stand; s = sin(f * 2 * pi / 24); foot = (1 if (f // 12) % 2 else -1) if 1.5 <= u <= 4.5 else 0
         up = (1.0, 1.0) if lift else (.55 + .45 * s, .55 - .45 * s)
-        self.gym.pose(0, .4, stand, H * 2.4 * stand, q, (.05 if lift else .14) * s * stand, 0, up, foot, 1.55, self.gym.h + .75 if lift else None)
+        self.gym.pose(0, .4, stand, H * 2.4 * stand, q, (.05 if lift else .14) * s * stand, 0, up, foot, self.LEG, self.gym.h + .75 if lift else None)
         for h_, x in ((self.chick, -4.0), (self.cu, 4.0)): h_.pose(x, .7, amt, H * 2.6 * amt, 1 + (at(SQ) - 1) * amt, .145 * s * amt, 0, up, foot)
         for i, h_ in enumerate(self.flats): h_.pose((i - 2) * 4.3, 9.5 + (i % 2), 0, 0, 1 + .75 * (at(SQ) - 1) * amt, .07 * s * amt); h_.o.location.z = H * 2 * amt
         self.moon.rotation_euler = (0, .30 * s * amt, 0); self.moon.location.z = 21; self.pole.location = (EX - 5.9, -2.3, 0); self.pole.rotation_euler = (0, .10 * s * amt, 0)

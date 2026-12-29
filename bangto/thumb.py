@@ -28,6 +28,15 @@ if sys.argv[4:] == ["2"]:                                                    # t
     for j, c in enumerate(two): c.expr(dict(a=("blank", "blank"), b=("smug", "tongue"), c=("laugh", "laugh"))[look][j]); c.pose(x=(-.47, .47)[j], y=-2.55, z=.02, scale=1.12, yaw=(.16, -.16)[j], lean=(.10, -.10)[j], pitch=-.16, hands=((-1.35, -.6, .5), (1.35, -.6, .5)), crown=.4)
     retro.aim(cam, (0, -4.55, 1.42), (0, -2.0, .93), 24, .05); cam.data.clip_start = .02; rig.spot("pin", (-.3, -4.9, 2.9), (0, -2.5, .6), 900, (1, .95, .88), 60, .3, .4)
     s.render.filepath = raw; bpy.ops.render.render(write_still=True); sys.exit()
+if sys.argv[4:] == ["3"]:                                                    # the meeting
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "reel03.py")).read().split("\nif TRACK:")[0]
+    sys.argv = ["reel03.py", os.path.dirname(raw) or ".", "0", font]; exec(compile(src, "reel03.py", "exec")); c_.samples = 24; c_.denoising_prefilter = "ACCURATE"
+    f = AGAIN + 4; pose(f); sweat.place([], 0); O.table.location = (0, .6, 0)
+    staff_dance(f, 1, [(-1.35, .3, .55), (3.5, 3, 0), (1.35, .3, .55)], scale=1.2, ups=True); leek.expr("laugh"); leek.pose(x=0, y=2.0, z=.6, scale=1.2); interns(f, y=-1.45, sc=.62, gap=.62, n=6, z=.25)
+    boss(f, dict(lean=.08), "laugh", x=0, y=.10, z=.58, scale=1.35); hair.set((1,) * 4, .5); papers(f, AGAIN)
+    for j, c in enumerate(two): c.expr(dict(a=("blank", "blank"), b=("smug", "tongue"), c=("laugh", "laugh"))[look][j]); c.pose(x=(-.47, .47)[j], y=-2.55, z=.02, scale=1.12, yaw=(.16, -.16)[j], lean=(.10, -.10)[j], pitch=-.16, hands=((-1.35, -.6, .5), (1.35, -.6, .5)), crown=.4)
+    retro.aim(cam, (0, -4.55, 1.42), (0, -2.0, .93), 24, .05); cam.data.clip_start = .02; rig.spot("pin", (-.3, -4.9, 2.9), (0, -2.5, .6), 700, (1, .95, .88), 60, .3, .4)
+    s.render.filepath = raw; bpy.ops.render.render(write_still=True); sys.exit()
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "reel01.py")).read().split("\nfor f in frames():")[0]
 sys.argv = ["reel01.py", os.path.dirname(raw) or ".", "0", font]; exec(compile(src, "reel01.py", "exec"))          # borrow the whole set, dressed and lit
 c_.samples = 40; c_.denoising_prefilter = "ACCURATE"

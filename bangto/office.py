@@ -74,7 +74,7 @@ class Office:
         for s_ in (-1, 1): printed(f"of_win{s_}", (.92, .03, 1.62), (s_ * 1.72, -.03, 1.98), sk, b, .5); soft(box(f"of_wf{s_}", (1.04, .05, 1.74), (s_ * 1.72, .01, 1.98), self.cream, 1, b), .02)
         for m in [bpy.data.materials["m_of_win-1t"], bpy.data.materials["m_of_win1t"]]:
             n = next(q for q in m.node_tree.nodes if q.type == "BSDF_PRINCIPLED"); t = next(q for q in m.node_tree.nodes if q.type == "TEX_IMAGE"); m.node_tree.links.new(t.outputs[0], n.inputs["Emission Color"]); n.inputs["Emission Strength"].default_value = .55
-        self.door = empty("of_door", b); self.door.location = (2.75, 0, 0); soft(box("of_db", (1.0, .10, 2.3), (0, 0, 1.15), self.edge, 1, self.door), .03); smile.put("door", 0, -.07, 1.5, .60, self.door)
+        self.door = empty("of_door", b); self.door.location = (2.75, -.07, 0); soft(box("of_db", (1.0, .10, 2.3), (0, 0, 1.15), self.edge, 1, self.door), .03); smile.put("door", 0, -.07, 1.5, .60, self.door)
 
     def _table(self):
         t = self.table = empty("of_tab"); t.location = (0, -.3, 0); soft(box("of_tt", (2.9, 1.26, .11), (0, 0, TOP - .055), self.cream, 1, t), .05); soft(box("of_te", (2.78, 1.14, .10), (0, 0, TOP - .15), self.edge, 1, t), .03); soft(box("of_tl", (2.0, .6, .46), (0, 0, .23), self.edge, 1, t), .06)
@@ -97,7 +97,6 @@ class Office:
         q = self.keys = empty("kbd"); soft(box("kbd_b", (1.36, .62, .10), (0, 0, .05), self.navy, 1, q), .04); self.key = []
         KC = [(236, 66, 62), (255, 150, 60), (255, 208, 64), (90, 200, 110), (60, 140, 244), (156, 104, 240)]
         for i in range(12): o = soft(box(f"kbd_k{i}", (.19, .22, .12), (-.53 + .212 * (i % 6), -.14 + .27 * (i // 6), .14), cloth(f"kk{i % 6}", KC[(i + i // 6) % 6]), 1, q), .03); self.key.append(o)
-        smile.put("kbd", 0, -.325, .055, .16, q)
         # instant coffee, and the spoon that sings
         q = self.mug = empty("mug"); lathe("mug_b", [(.19, 0), (.22, .03), (.235, .40), (.215, .42), (.20, .38), (.19, .33), (.001, .33)], cloth("mug", (255, 202, 64)), q, 28); t = tube("mug_h", .035, cloth("mug", (255, 202, 64)), 5, q); set_tube(t, [(.22, 0, .33), (.34, 0, .32), (.38, 0, .22), (.33, 0, .12), (.22, 0, .10)]); lathe("mug_c", [(.001, .355), (.205, .355), (.205, .36), (.001, .36)], cloth("coffee", (150, 84, 44)), q, 24); smile.put("mug", 0, -.243, .20, .32, q)
         self.spoon = empty("spn"); rod("spn_r", (0, 0, 0), (0, 0, .62), .022, self.st, self.spoon); ball("spn_b", (.055, .02, .07), self.st, self.spoon, (0, 0, .66), 12, 8)
