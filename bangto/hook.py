@@ -146,7 +146,7 @@ for q, g in ((330, .34), (336, .42), (339, .48), (342, .54), (345, .60)): put(fo
 e += foot
 # ---- the two lines, untouched apart from trimming ----
 vox = np.zeros(N); say = []
-for p, t, room_, g in ((V_OFF, .08, 1.12, .92), (V_SAD, F(30.5), F(51) - F(30.5), .85), (V_DANCE, F(51), 1.2, .98)):
+for p, t, room_, g in ((V_OFF, .03, 1.24, .92), (V_SAD, F(30.5), F(51) - F(30.5), .85), (V_DANCE, F(51), 1.2, .98)):
     x = load(p); q = np.convolve(abs(x), np.ones(441) / 441, "same"); on = np.nonzero(q > .04 * q.max())[0]; x = x[max(0, on[0] - 400):on[-1] + 1500]; x[-600:] *= np.linspace(1, 0, 600)
     put(vox, t, norm(filt(x, 110)), g); say.append((round(t, 2), round(len(x) / SR, 2), "fits" if len(x) / SR <= room_ else f"LONG by {len(x) / SR - room_:.2f}"))
 print("lines:", say)
