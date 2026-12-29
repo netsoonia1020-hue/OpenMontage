@@ -10,7 +10,7 @@ W, H = 360, 640
 Y, WH = (255, 226, 60), (255, 255, 255)
 SAD, WORD, BUILD, COLD, SHK, BEEP, CLNK, ALL_, DROP, MILL, SIDE, FLOOR, HALT, FAKE, PEC, AGAIN, ORB, PLATE, BIG, DEAD, RISE, THI, OUT, LIFT, TOWN, WIN, END = 30, 51, 60, 72, 108, 120, 132, 144, 156, 252, 276, 288, 307, 323, 330, 348, 372, 396, 420, 444, 456, 468, 480, 492, 516, 540, 564      # OUT: the third verse does not fit in the room any more
 SHOTS = {0, 18, SAD, 45, BUILD, COLD, 96, SHK, BEEP, CLNK, ALL_, DROP, 180, 204, 210, 216, 222, 228, MILL, SIDE, FLOOR, HALT, FAKE, PEC, AGAIN, ORB, PLATE, BIG, DEAD, RISE, THI, OUT, LIFT, TOWN, WIN, END}
-SUBS = [(0, 15, "퇴근 후 7시 헬스장", 104)]
+SUBS = [(0, 15, "퇴근 후 7시 헬스장", 30)]
 CAPTIONS = [(0, 16, "그만할게요~!!", 58, WH), (18, 30, "(하나 더)", 58, Y), (31, 51, "난 슬플 때...", 58, WH), (51, 72, "춤을 춰!!!", 58, Y),
             (75, 84, "(정적)", 470, WH), (84, 96, "(트레이너 화장실 감)", 470, WH), (97, 108, "(눈치 개봄)", 470, WH), (108, 120, "통통통통", 58, WH), (120, 132, "삑삑삑삑", 58, WH), (132, 144, "깡~ 깡~", 58, WH), (144, 156, "(...어?)", 470, Y),
             (254, 270, "(오운완)", 58, WH), (HALT + 2, FAKE, "(트레이너 복귀)", 58, WH), (FAKE, PEC, "(운동하는 척)", 58, WH), (PEC, 339, "(까딱)", 58, WH), (339, AGAIN, "(까딱까딱)", 58, WH), (AGAIN, 370, "트레이너 해방!!!", 58, Y), (PLATE + 2, PLATE + 18, "(양쪽 5kg)", 58, WH),
