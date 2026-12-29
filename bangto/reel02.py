@@ -269,7 +269,7 @@ def pose(f):
             if f < SIDE: aim(f, (.5 * sq * .4, -9.4 + pu, 1.35), (0, .2, 1.02), 58, .05 * sq)
             else: aim(f, (.9, -4.9, .55), (0, -.6, .62), 34, -.10 + .04 * sq)
         else:
-            leads(f, f - FLOOR, move_jump, ("proud", "laugh"), xs=(-.62, .62), y=-1.4); crew_dance(f, 1, VEE, scale=1.05); G.mills[0].at(FARX, 0); u = (f - FLOOR) / 18; w = lerp(1.0, -.35, u * u * (3 - 2 * u)); aim(f, (9.4 * sin(w), -.4 - 9.4 * cos(w) + pu, lerp(3.0, 1.9, u)), (0, -.5, .95), 64, .05 * sq)
+            leads(f, f - FLOOR, move_jump, ("proud", "laugh"), xs=(-.62, .62), y=-1.4); crew_dance(f, 1, VEE, scale=1.05); G.mills[0].at(FARX, 0); u = (f - FLOOR) / 18; w = lerp(.50, -.40, u * u * (3 - 2 * u)); aim(f, (9.4 * sin(w), -.4 - 9.4 * cos(w) + pu, lerp(3.0, 1.9, u)), (0, -.5, .95), 64, .05 * sq)
     # ------------------------------------------------ he is back
     elif f < AGAIN:
         g = f - HALT; G.mills[0].at(0, .95); G.mills[0].run(0)
