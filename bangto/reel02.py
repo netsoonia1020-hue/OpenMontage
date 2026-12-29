@@ -38,7 +38,7 @@ from outfit import cloth
 pi, sin, cos = math.pi, math.sin, math.cos
 TRACK = sys.argv[1] == "track"; out, spec, font = sys.argv[1:4] if not TRACK else ("", "0-563", sys.argv[3])
 if not TRACK: os.makedirs(out, exist_ok=True)
-s, cam = retro.setup(W, H, samples=5); c_ = s.cycles
+s, cam = retro.setup(W, H, samples=3); c_ = s.cycles
 c_.use_denoising, c_.denoiser, c_.denoising_input_passes, c_.denoising_prefilter = True, "OPENIMAGEDENOISE", "RGB_ALBEDO_NORMAL", "FAST"
 s.render.use_persistent_data = True; s.render.threads_mode, s.render.threads = "AUTO", 0
 c_.max_bounces, c_.diffuse_bounces, c_.glossy_bounces = 2, 1, 1
