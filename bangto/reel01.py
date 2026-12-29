@@ -15,11 +15,8 @@ TONG, KEYS, BELL, ALL = [COLD + q for q in (36, 39, 42, 45)], [COLD + q for q in
 NOTES = [(f, 236 + 10 * (i % 2), 330) for i, f in enumerate(TONG)] + [(f, 226 + 12 * i, 330) for i, f in enumerate(KEYS)] + [(f, 180 + 40 * i, 210) for i, f in enumerate(BELL)] + [(f, x + 6 * i, 330) for i, f in enumerate(ALL) for x in (70, 180, 290)]
 PAL = [(255, 84, 120), (40, 190, 164), (255, 206, 60), (120, 96, 250), (70, 170, 255)]
 BRK, FIN, THI = 400, 450, 546                                                     # the head of department gets on (48 frames) / and cannot help himself (72 frames)
-CAPTIONS += [(BRK + 2, BRK + 16, "(부장님 탑승)", 450, WH), (BRK + 16, BRK + 28, "(전원 얼음)", 96, WH), (BRK + 28, BRK + 39, "(까딱)", 96, WH), (BRK + 39, BRK + 48, "(까딱까딱)", 96, WH), (FIN, FIN + 22, "부장님 해방!!!", 96, Y), (THI, THI + 14, "(뇌절)", 96, Y), (THI + 14, THI + 26, "(그만해)", 96, WH), (THI + 26, THI + 48, "부장님이 앵콜함", 134, Y)]
+CAPTIONS += [(BRK + 2, BRK + 16, "(부장님 탑승)", 450, WH), (BRK + 16, BRK + 28, "(전원 얼음)", 96, WH), (BRK + 28, BRK + 39, "(까딱)", 96, WH), (BRK + 39, BRK + 48, "(까딱까딱)", 96, WH), (FIN, FIN + 22, "부장님 해방!!!", 96, Y), (THI, THI + 14, "(뇌절)", 96, Y), (THI + 14, THI + 24, "(그만해)", 96, WH), (THI + 24, THI + 48, "돌돌이 말해준 사람", 92, WH), (THI + 36, THI + 48, "0명", 136, Y)]
 EDIT = [*range(0, 72), *range(COLD, COLD + 84), *range(72, 168), *range(192, 240), *range(BRK, BRK + 48), *range(FIN, FIN + 24), *range(168, 192), *range(FIN + 24, FIN + 72), *range(240, 264), *range(THI, THI + 48)]      # 516 frames, 34.4 s. just when you think it is over, it is not
-
-
-SUBS += [(THI + 26, THI + 48, "지각 사유", 92)]                                        # every episode ends on a deadpan reason nobody saw coming
 
 
 def haze_at(f):
