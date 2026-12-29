@@ -67,7 +67,7 @@ def when(name): return int(name[:4]) + {"a": .25, "b": .5, "c": .75}.get(name[4]
 
 
 def finish(src, out, font, capfont, part, L):
-    """L: w (render width, if not 360), vig (edge darkening), safe (highest and lowest bubble centre, side margin: Instagram covers the top 270 and the bottom 400), confetti (how many: party, big), haze(f), mood(f) -> sad|cold|party|big|day, shake{f: px}, flash{f: 0-1}, cuts(set), notes[(f, x, y)], captions, subs."""
+    """L: w (render width, if not 360), vig (edge darkening), safe (highest and lowest bubble centre, side margin: Instagram covers the top 270 and the bottom 400), confetti (how many: party, big), haze(f), mood(f) -> sad|cold|party|big|day, shake{f: px}, flash{f: 0-1}, cuts(set), notes[(f, x, y)], captions, subs, hud(draw, f, pixelfont)"""
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
     import retro
@@ -104,6 +104,7 @@ def finish(src, out, font, capfont, part, L):
                 if dn: tail = [(a, 2 * cy - b) for a, b in tail]
                 d.polygon([(a + (8 if i == 1 else -8 if i == 0 else 0), b + (0 if i < 2 else 12)) for i, (a, b) in enumerate(tail)] if not dn else [(tail[0][0] - 8, tail[0][1]), (tail[1][0] + 8, tail[1][1]), (tail[2][0], tail[2][1] - 12)], fill=ink); d.rounded_rectangle((cx - bw, cy - bh, cx + bw, cy + bh), radius=bh * .72, fill=(255, 255, 255), outline=ink, width=8); d.polygon(tail, fill=(255, 255, 255))
                 d.text((cx, cy), t, font=ft, fill=ink, anchor="mm")
+        if L.get("hud"): L["hud"](d, f, font)
         for a_, b_, t, y, col in L["captions"]:
             if a_ <= f < b_: loud = t.endswith("!!!"); line(t, y, 132 if loud else 112, col, f - a_, 7 * sin(f * 3.1) * loud, 7 * sin(f * 4.3 + 1) * loud)
         for a_, b_, t, y in L["subs"]:

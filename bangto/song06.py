@@ -1,7 +1,7 @@
 """EP06 music: one tune, two lives. 150 BPM, C major. Doors open: bossa nova, nylon guitar, a flute, the sound of looking at the ceiling. Doors shut: jersey club, five kicks and a squeaky spring.
 It has to be the same melody, otherwise the joke is only half as embarrassing."""
 import band; from band import *
-B, DUR, N, tl, T, tr = tempo(6, 432, 78); song, low, drum, fx = tr["song"], tr["low"], tr["drum"], tr["fx"]
+B, DUR, N, tl, T, tr = tempo(6, 432, 78, [(30, 0, 76)]); song, low, drum, fx = tr["song"], tr["low"], tr["drum"], tr["fx"]
 T1 = [(0, 79, .5), (.75, 76, .5), (1.5, 79, .5), (2, 81, .75), (3, 79, .25), (3.5, 76, .5), (4, 77, .5), (4.75, 74, .5), (5.5, 77, .5), (6, 79, .75), (7, 76, .25), (7.5, 74, .5)]
 T2 = [(0, 79, .5), (.75, 76, .5), (1.5, 79, .5), (2, 81, .5), (2.5, 83, .5), (3, 84, .75), (4, 86, .5), (4.75, 84, .5), (5.5, 81, .5), (6, 83, .5), (6.5, 79, .5), (7, 76, .25), (7.25, 79, .25), (7.5, 83, .5)]
 T3 = [(0, 76, .5), (.75, 79, .5), (1.5, 84, .75), (2.5, 83, .5), (3, 81, .25), (3.5, 79, .5), (4, 81, .5), (4.75, 77, .5), (5.5, 74, .5), (6, 77, .25), (6.5, 79, .25), (7, 83, .25), (7.5, 86, .5)]
@@ -28,6 +28,11 @@ for i in range(12): put(fx, F(60) + L * i / 12, tock(70 + i, .08), .10 + .012 * 
 put(fx, F(60), rise(L), .26); put(fx, F(60), slide(40, 58, L, 0), .16)
 for a, e, n, u, c in PLAN:
     if not c: fx += lounge(78 + 6 * a, 78 + 6 * e, n, g=1.05)
+# the longest five seconds in the building. The music carries on for a bit, then it notices as well
+_g = [(R(30, 0) + (i + o) * B, m, .30, 60) for i in (0, 2) for o in (0, .75, 1.5) for m in CH[i // 2][1]]; fx += norm(gm(24, _g)) * .13
+put(fx, R(30, 18), ding(79, .4), .12); put(fx, R(30, 24), slide(70, 58, .4, 3), .14); put(fx, R(30, 34), ding(72, .7), .16); put(fx, R(30, 46), boing(26, .7), .22)
+for i in range(4): put(fx, R(30, 48 + 6 * i), tock(80 - 5 * (i % 2), .05), .18)
+put(fx, R(30, 66), slide(74, 62, .5, 3), .10)
 # doors shut
 sqk = lambda m, d=.075: norm(slide(m, m + 7, d, 6) + .4 * slide(m + 12, m + 20, d, 8)); K_ = np.tanh(kick(46, 210, .30, 10) * 1.8); clap = norm(sum(np.pad(nz(.12, 900, 9, 5200), (o, 1400 - o)) for o in (0, 440, 900))); hat, cr = nz(.03, 6500, 7, 14000), nz(1.2, 2500, 6, 9000)
 def chop(m, d):

@@ -1,7 +1,7 @@
 """EP05 music: drill techno, 129 BPM, D phrygian. The drill plays the tune (it bends, it whines, it enjoys this). Half time gets in through the mouth: a fat bass, claps from thirty two teeth.
 Somebody pulls the tooth and the music goes with it. Then it comes back a minor third up, because now it is outside."""
 import band; from band import *
-B, DUR, N, tl, T, tr = tempo(7, 448, 84); song, low, drum, fx = tr["song"], tr["low"], tr["drum"], tr["fx"]
+B, DUR, N, tl, T, tr = tempo(7, 448, 84, [(30, 0, 76)]); song, low, drum, fx = tr["song"], tr["low"], tr["drum"], tr["fx"]
 D, Eb, F4, G, A, Bb, C5, D5, Eb5, F5 = 62, 63, 65, 67, 69, 70, 72, 74, 75, 77
 # "zzzt": four notes up, one long complaint
 H1 = [(0, D5, .25), (.5, D5, .25), (.75, Eb5, .25), (1, D5, .5), (1.5, Bb, .5), (2, A, .25), (2.5, Bb, .25), (2.75, C5, .25), (3, D5, .9)]
@@ -29,6 +29,11 @@ fx += norm(gm(12, [(F(31) + t, m, d, 88) for t, m, d in ((0, D5, .3), (.34, D5, 
 put(fx, F(51), kick(), .5); L = F(84) - F(63)
 for i in range(16): put(fx, F(63) + L * i / 16, nz(.09, 1300, 9, 8000), .04 + .022 * i)
 put(fx, F(63), whirr(62, 86, L), .20); put(fx, F(63), rise(L), .22); [put(fx, F(63) + i * L / 6, kick(48, 100, .25, 12), .25 + .09 * i) for i in range(6)]
+# he put his hand up. Listen how much that helped
+put(fx, R(30, 0), whirr(72, 72.5, F(1) * 17), .05); put(fx, R(30, 4), slide(64, 81, .22, 4), .26); put(fx, R(30, 6), ding(86, .4), .16)
+put(fx, R(30, 25), tock(62, .06), .24); put(fx, R(30, 27), tock(66, .06), .24); put(fx, R(30, 36), whirr(70, 88, .72), .26); put(fx, R(30, 47), boing(26, .7), .26)
+for i in range(4): put(fx, R(30, 50 + 6 * i), tock(80 - 5 * (i % 2), .05), .18)
+put(fx, R(30, 65), slide(74, 60, .55, 3), .10)
 # the drill has the tune
 for t, m, d in drill: put(song, T(t), zzz(m, d * B * .95), .36); put(song, T(t), saw(m - 12, d * B * .85, .14, 5000, 3), .20); put(song, T(t), ding(m + 12, .25), .08)
 # in there it's the bass that sings; the teeth are a xylophone, obviously

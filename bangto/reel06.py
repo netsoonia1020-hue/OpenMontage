@@ -1,5 +1,6 @@
 """EP06, the lift. "몇 층 가세요~?" 150 BPM (P=6), 432 poses = 28.8 s. Doors shut: jersey club. Doors open: bossa nova, hands folded, nobody has ever danced in their life.
-The camera does not move (once, but there was a reason). If you want a close-up you have to come and get it."""
+The camera does not move (once, but there was a reason). If you want a close-up you have to come and get it.
+That goes for the dancing. Being ignored is told in ordinary close-ups, because it has to be seen coming."""
 import studio
 from studio import *
 P, END = 6, 432
@@ -129,6 +130,22 @@ def float_(f):
     if f >= WIN:                                                         # the hardest working button in the building
         u = over(f - WIN + 1, 6); b = L.btn["cbtn"]; b.parent = None; k = lerp(1, 2.6, u); b.location = (O[0] + lerp(-1.2, 0, u) + .08 * P_, O[1] - 1.2, O[2] + lerp(1.2, 1.55, u) + B.hop(f, .8)); b.rotation_euler = (0, .16 * P_, 0); b.scale = (k * (2 - B.sq(f)), k, k * B.sq(f))
     elif L.btn["cbtn"].parent is None: L.btn["cbtn"].parent = L.pan
+
+
+@scene(cuts=(18, 34, 46, 59), captions=[(1, 18, "(대답 기다리는 중)", 104, WH), (20, 34, "(대답 없음)", 104, Y)], says=[(35, 46, "내가 다 민망함 ㅋㅋ", "ldsp", -.62)])
+def ignored(g):
+    """He asked a question. In a lift. Out loud."""
+    pose(29); t, r = K.two; TX, RX, Y0 = -.68, .68, -.70; aim = lambda a, b, l, w=0: K.retro.aim(K.cam, a, b, l, w); K.smile.set_all("smile" if g < 34 else "side"); st = ((-1.25, -.7, .22), (1.25, -.7, .22)); br = .012 * sin(g * .5)
+    K.light(((1, .95, .90), .74) if g < 34 else ((.62, .68, 1.0), .56), ((1, .95, .88), .8 if g < 34 else .45), ((1, .9, .7), (1, .9, .7), .4), ((1, .97, .90), .55 if g < 59 else .85), (0, -.2, .5), 1.0)
+    t.expr("laugh" if g < 34 else "blank"); t.pose(x=TX, y=Y0, z=0, scale=1.12, yaw=.34, lean=.10 * (g < 34), squash=1 + br, hands=((-1.25, -.7, .22), (1.0, -.7, 1.35 + .10 * sin(g * .9))) if g < 34 else st); r.expr("smug"); r.pose(x=RX, y=Y0, z=0, scale=1.12, squash=1 - br, hands=st)
+    if g < 18: aim((TX + .55, -4.6 + .015 * g, 1.10), (TX + .28, Y0, .84), 46, .03)
+    elif g < 34: h = g - 18; q = ease((h - 5) / 6); r.expr("smug" if h < 3 else "side"); r.pose(x=RX, y=Y0, z=0, scale=1.12, yaw=.75 * q, squash=1 - .03 * q, hands=st); aim((RX - .55, -4.5, 1.05), (RX - .22, Y0, .84), 46, -.03)
+    elif g < 46: h = g - 34; aim((.0, -3.6 + .02 * h, 2.55), (0, 1.0, 2.85), 42, 0)
+    elif g < 59: r.expr("side"); r.pose(x=RX, y=Y0, z=0, scale=1.12, yaw=.6, hands=st); t.pose(x=TX, y=Y0, z=0, scale=1.12, squash=.98, hands=st)
+    else: h = g - 59; q = ease((h - 5) / 6); tears(t, h); t.pose(x=TX, y=Y0, z=0, scale=1.12, squash=1 - .06 * q, hands=st); r.expr("side"); r.pose(x=RX + .3, y=Y0, z=0, scale=1.12, yaw=.6, hands=st); aim((TX + .35, -3.75 + .02 * h, .82), (TX + .06, Y0, .74), 48, .05)
+
+
+INS = [(SAD, 0, 76, ignored, lambda g: "day" if g < 34 else "cold" if g < 59 else "sad")]
 
 
 if __name__ == "__main__": main(sys.modules["__main__"])

@@ -108,4 +108,26 @@ def ride(f):
     K.aim(f, (EX + X + l[0], by + l[1] + pu, l[2]), (EX + X + g[0], by + g[1], g[2]), n, o + .03 * s * (f < LAST), .5)
 
 
+@scene(cuts=(20, 36, 48, 59), captions=[(1, 20, "(오늘 일요일인 줄)", 104, WH), (29, 36, "(월요일임)", 104, Y)], says=[(50, 59, "일어나야 되는 거 아님?", "duv_f", .30)], shake={28: 5, 29: 3})
+def monday(g):
+    """Why anybody would be sad."""
+    pose(29); K.smile.set_all("smile"); t, r = K.two; R.clock.at(-.98, -1.25, 0, .95, 0, 0); br = .02 * sin(g * .45); R.page.scale = (1,) * 3 if 20 <= g < 31 else (.001,) * 3; R.page.location = (0, -.10, .30); R.page.rotation_euler = (0, 0, 0); lying(t, .02, -.12, LOW, "laugh", br); lying(r, .02, -.12, TOP, "laugh", -br); D0 = ((-1.32, -.62, LOW + .42), -pi / 2, 0, .82)
+    if g < 20: R.duvet.at(*D0, .10, g * .4); t.pose(x=-.40 + .02 * sin(g * .35), y=-.12, z=LOW + .47, lean=1.42 + .05 * sin(g * .35), squash=1 + br, hands=((-1.0, -.9, .5), (1.0, -.9, .6))); K.aim(g, (.12, -3.9 + .015 * g, 1.0), (.02, 0, .96), 50, -.04)
+    elif g < 36:
+        h = g - 20; z = over(h - 8, 4) if h >= 8 else 0; K.aim(g, (1.62, lerp(-.55, .35, z), 3.52), (1.62, 2.1, 3.52), 40, .02 * z, .4)
+        if h >= 6: q = (h - 6); R.page.rotation_euler = (min(1.9, .55 * q), .12 * q, 0); R.page.location = (.05 * q, -.10 - .10 * q, .30 - .045 * q * q)
+        K.smile.set_all("smile" if h < 8 else "laugh")
+    elif g < 48: h = g - 36; lying(t, .02, -.12, LOW, "laugh" if h < 3 else "blank"); R.duvet.at(*D0, 0, 0); K.aim(36, (.12, -3.5, 1.02), (.08, 0, 1.0), 50, -.05, 0)
+    elif g < 59: lying(t, .02, -.12, LOW, "blank"); lying(r, .02, -.12, TOP, "side"); K.smile.set_all("side"); R.duvet.at((.62, -.62, LOW + 1.45), .10, None, .84, .02, 0); K.aim(48, (0, -8.0 + .02 * (g - 48), 1.85), (0, 0, 1.85), 48, 0, 0)
+    else: h = g - 59; lying(t, .02, -.12, LOW, "blank", .012 * sin(h * 1.3) * (h > 9)); tears(t, h); R.duvet.at(*D0, 0, 0); K.aim(59, (.10, -3.1 + .02 * h, 1.02), (.08, 0, 1.00), 50, -.06, 0)
+    c = "cold" if 36 <= g < 59 else "sad"; amb, sun = (((.70, .72, 1), .66), ((1, .9, .8), .9)) if g < 36 else (((.52, .60, 1.0), .52), ((.8, .86, 1), .5)); K.light(amb, sun, ((1, .7, .5), (.5, .7, 1), .4), ((1, .94, .84), .6 if g < 48 else .75), (0, 0, 1.0), 1.25)
+
+
+@scene(smooth=True, says=[(1, 9, "한 번만 더 ㅋㅋ", "tori", 1.0)])
+def hover(g): pose(263); K.two[0].expr("side" if g < 4 else "smug")
+
+
+INS = [(SAD, 0, 76, monday, lambda g: "day" if g < 36 else "cold" if g < 59 else "sad"), (264, 0, 9, hover, lambda g: "cold")]
+
+
 if __name__ == "__main__": main(sys.modules["__main__"])

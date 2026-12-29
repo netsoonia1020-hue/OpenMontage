@@ -37,6 +37,12 @@ if sys.argv[4:] == ["3"]:                                                    # t
     for j, c in enumerate(two): c.expr(dict(a=("blank", "blank"), b=("smug", "tongue"), c=("laugh", "laugh"))[look][j]); c.pose(x=(-.47, .47)[j], y=-2.55, z=.02, scale=1.12, yaw=(.16, -.16)[j], lean=(.10, -.10)[j], pitch=-.16, hands=((-1.35, -.6, .5), (1.35, -.6, .5)), crown=.4)
     retro.aim(cam, (0, -4.55, 1.42), (0, -2.0, .93), 24, .05); cam.data.clip_start = .02; rig.spot("pin", (-.3, -4.9, 2.9), (0, -2.5, .6), 700, (1, .95, .88), 60, .3, .4)
     s.render.filepath = raw; bpy.ops.render.render(write_still=True); sys.exit()
+if sys.argv[4:]:                                                             # four and up share one kit
+    import importlib, studio
+    ep = int(sys.argv[4]); m = importlib.import_module(f"reel{ep:02d}"); K = studio.Kit(m.P, font, 32, **m.KIT); m.build(K); K.clean(); m.K = K; f = {4: getattr(m, "AGAIN", 0) + 12, 5: getattr(m, "AGAIN", 0) + 9, 6: getattr(m, "C4", 0) + 13, 7: getattr(m, "AGAIN", 0) + 12}[ep] if len(sys.argv) < 6 else int(sys.argv[5]); m.pose(f); K.sweat.place([], 0); ep == 4 and m.R.duvet.at((0, -.75, m.LOW + 1.02), .06, None, 1.35, .02, 0); X = {7: .2 * (f - getattr(m, "AGAIN", 0) + 144)}.get(ep, 0); Y = {6: .55, 7: -.2}.get(ep, 0)
+    for j, c in enumerate(K.two): c.expr(dict(a=("blank", "blank"), b=("smug", "tongue"), c=("laugh", "laugh"))[look][j]); c.pose(x=X + (-.47, .47)[j], y=Y - 2.55, z=.02, scale=1.12, yaw=(.16, -.16)[j], lean=(.10, -.10)[j], pitch=-.16, hands=((-1.35, -.6, .5), (1.35, -.6, .5)), crown=.4)
+    K.retro.aim(K.cam, (X, Y - 4.55, 1.42), (X, Y - 2.0, .93), 24, .05); K.cam.data.clip_start = .02; K.rig.spot("pin", (X - .3, Y - 4.9, 2.9), (X, Y - 2.5, .6), 700, (1, .95, .88), 60, .3, .4)
+    K.s.render.resolution_x, K.s.render.resolution_y = 540, 960; K.s.render.filepath = raw; K.bpy.ops.render.render(write_still=True); sys.exit()
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "reel01.py")).read().split("\nfor f in frames():")[0]
 sys.argv = ["reel01.py", os.path.dirname(raw) or ".", "0", font]; exec(compile(src, "reel01.py", "exec"))          # borrow the whole set, dressed and lit
 c_.samples = 40; c_.denoising_prefilter = "ACCURATE"

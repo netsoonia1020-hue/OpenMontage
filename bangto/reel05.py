@@ -126,4 +126,20 @@ def out(f):
     else: u = over(f - WIN + 1, 8); K.aim(f, (v.x, lerp(-8.4, -9.8, u) + pu, 9.4), (v.x, 0, 9.75), 40, .04 * s)
 
 
+@scene(cuts=(18, 36, 47, 59), captions=[(4, 18, "(바로 손 들었음)", 104, WH), (24, 36, "(봄)", 104, WH), (37, 47, "(안 멈춤)", 104, Y)], says=[(26, 36, "어 봤어 ㅋㅋ", "doc", 1.35)], shake={37: 3, 39: 3, 41: 3})
+def hand(g):
+    """You were told what to do. You did it. It was seen."""
+    pose(DRL + 13); t, r = K.two; Z = C.seat + .12; K.smile.set_all("smile" if g < 47 else "side"); K.sweat.place([], g); u = over(g - 3, 6) if g > 3 else 0; wave = .16 * sin(g * 1.1) * (g < 36); raised = ((-1.4, -.4, .1), (lerp(1.4, .85, u) + wave, -.35, lerp(.1, 1.95, u)))
+    K.light(((.80, .94, 1), .68) if g < 47 else ((.54, .70, 1.0), .52), ((1, .97, .92), 1.1 if g < 47 else .55), ((1, .8, .7), (.7, 1, 1), .4), ((1, .97, .90), .6 if g < 59 else .85), (0, 0, .7), 1.15)
+    C.drill.location = (-.80, -.80, Z + 1.05 + .015 * (g % 2)); C.drill.rotation_euler = (.2, -.6, 0); doc.pose(x=-1.45, y=-.45, z=.35, scale=1.1, lean=.12, hands=((-1.4, -.4, .2), (1.7, -.7, 1.1))); r.expr("side"); nur.expr("side")
+    if g < 18: t.expr("wince" if g < 4 else "laugh"); t.pose(x=0, y=0, z=Z, squash=1 + .10 * exp(-.4 * max(0, g - 4)) * (g > 3), hands=raised, lean=.05 * sin(g * .8)); K.aim(0, (.35, -4.6 + .02 * g, Z + .95), (.05, 0, Z + .72), 46, .04, 0)
+    elif g < 36: h = g - 18; t.expr("laugh"); t.pose(x=0, y=0, z=Z, hands=raised); doc.expr("smug" if h < 4 else "side" if h < 8 else "laugh"); doc.pose(x=-1.45, y=-.45, z=.35, scale=1.1, lean=.12 + .10 * over(h - 4, 5) * (h > 4), yaw=.25 * ease((h - 3) / 4), squash=1 + .05 * sin(h * .9) * (h > 8), hands=((-1.4, -.4, .2), (1.7, -.7, 1.1))); K.aim(0, (-1.0, -4.3 + .02 * h, 1.45), (-1.18, -.4, 1.22), 46, -.04, 0)
+    elif g < 47: h = g - 36; q = ease(h / 9); t.expr("laugh" if h < 4 else "blank"); t.pose(x=0, y=0, z=Z, squash=1 - .05 * q, hands=((-1.4, -.4, .1), (.85, -.35, 1.95))); C.drill.location = (lerp(-.95, -.50, q), -.85, Z + lerp(1.15, .82, q) + .04 * (h % 2)); C.drill.scale = (1.35,) * 3; doc.expr("laugh"); K.aim(0, (.10, -3.5, Z + .80), (-.05, 0, Z + .66), 46, .03 * (1 if h % 2 else -1), 0)
+    elif g < 59: h = g - 47; t.expr("blank"); t.pose(x=0, y=0, z=Z, hands=((-1.4, -.4, .1), (.85, -.35, 1.95))); doc.expr("side"); nur.pose(x=1.35, y=.25, z=0, scale=1.0, yaw=-.2, hands=DOWN); r.pose(x=1.1, y=-1.3, z=0, yaw=-.35, hands=DOWN); K.crowd(pat[:2], 0, (-2.0, 2.05), (.6, .9), 0, 0, .95, "side", hands=DOWN); K.aim(0, (0, -8.0 + .02 * h, 1.7), (0, 0, 1.55), 46, 0, 0)
+    else: h = g - 59; q = ease((h - 5) / 6); tears(t, h); t.pose(x=0, y=0, z=Z, squash=1 - .06 * q, hands=((-1.4, -.4, .1), (lerp(.85, 1.35, q), -.35, lerp(1.95, .1, q)))); C.drill.location = (-.75, -.70, Z + .95 + .01 * (h % 2)); K.aim(0, (.35, -3.3 + .02 * h, Z + .62), (.04, 0, Z + .56), 48, .05, 0)
+
+
+INS = [(SAD, 0, 76, hand, lambda g: "day" if g < 47 else "cold" if g < 59 else "sad")]
+
+
 if __name__ == "__main__": main(sys.modules["__main__"])

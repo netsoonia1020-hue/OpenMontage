@@ -114,12 +114,60 @@ def parade(S, f, beat, X, base=0.0, speed=1.0, twirl=0.0, lead=None):
     S.hold()
 
 
+def splice(m):
+    """Room to breathe. m.INS = [(at, skip, D, scene(g), mood(g))]: at pose `at` drop `skip` poses and play D new ones. Everything after moves along, captions, shakes and all.
+    The seal account spends 5.6 s before the first step: a wish (2 s), the cause as a close-up of the thing that broke (1.2 s), then silence: face, onlookers, face (2.4 s)."""
+    I = sorted(getattr(m, "INS", []), key=lambda q: q[0])
+    if not I or os.environ.get("RAW"): return
+    st = []; o = 0
+    for a, k, D, fn, md in I: st.append((a + o, a, k, D, fn, md)); o += D - k
+    def new(f):
+        for a, k, D, *_ in reversed(I):
+            if f >= a: return f + sum(d - j for b, j, d, *_ in I if b <= a)
+        return f
+    def old(f):
+        """new pose -> (scene, g) or (None, old pose)"""
+        g = int(f)
+        for n, a, k, D, fn, md in reversed(st):
+            if n <= g < n + D: return (fn, md), f - n
+            if g >= n + D: return None, f - n - D + a + k
+        return None, f
+    p0, L = m.pose, m.LOOK
+    def pose(f): q, g = old(f); return q[0](g) if q else p0(g)
+    def wrap(h, d): return lambda f: (lambda q, g: h(g) if not q else d(q, g))(*old(f))
+    S0 = set(m.SHOTS); m.pose = pose; hard = [q for q in st if not getattr(q[4], 'smooth', 0)]; m.SHOTS = {new(f) for f in S0} | {n for n, *_ in hard} | {n + D for n, a, k, D, *_ in hard} | {n + c for n, a, k, D, fn, md in st for c in getattr(fn, "cuts", ())}
+    keep = lambda f: not any(a <= f < a + k for a, k, *_ in I); L["mood"] = wrap(L["mood"], lambda q, g: q[1](g)); L["haze"] = wrap(L.get("haze", lambda f: .06), lambda q, g: .05); L["shake"] = {new(f): v for f, v in L.get("shake", {}).items() if keep(f)}; L["flash"] = {new(f): v for f, v in L.get("flash", {}).items() if keep(f)}
+    if "hud" in L: h0 = L["hud"]; L["hud"] = lambda d, f, font: (lambda q, g: h0(d, g, font) if not q else q[0].hud(d, g, font, h0))(*old(f))
+    end = lambda b: new(b - 1) + 1; m.CAPTIONS = [(new(a), end(b), *q) for a, b, *q in m.CAPTIONS]; m.SUBS = [(new(a), end(b), *q) for a, b, *q in m.SUBS]; m.SAYS = [(new(a), end(b), *q) for a, b, *q in m.SAYS]
+    for n, a, k, D, fn, md in st:
+        m.CAPTIONS += [(n + x, n + y, *q) for x, y, *q in getattr(fn, "captions", [])]; m.SAYS += [(n + x, n + y, *q) for x, y, *q in getattr(fn, "says", [])]; L["shake"].update({n + x: v for x, v in getattr(fn, "shake", {}).items()}); L["flash"].update({n + x: v for x, v in getattr(fn, "flash", {}).items()})
+    m.END += o; m.NEW, m.OLD, m.FRESH = new, old, sorted({f for n, a, k, D, *_ in st for f in range(n - (a not in S0), n + D)})      # the pose before a new cut has to be drawn again, it was on its way somewhere else
+
+
+def scene(cuts=(), captions=(), says=(), shake={}, flash={}, hud=None, smooth=False):
+    def d(fn): fn.smooth = smooth; fn.cuts, fn.captions, fn.says, fn.shake, fn.flash, fn.hud = cuts, captions, says, shake, flash, hud or (lambda d, g, font, h0: None); return fn
+    return d
+
+
+def tears(c, g, n=4):
+    """A face that takes its time: nothing, a blink, it looks away, and then it does arrive."""
+    c.expr("blank" if g < n or g == n + 1 else "wince" if g == n else "side" if g < n + 5 else "sorry")
+
+
 def finish(m):
     src, out, font, capfont = sys.argv[2:6]; T_ = json.load(open(sys.argv[7])); L = dict(w=W, safe=(530, 1420, 70), vig=.20, confetti=(18, 30), haze=lambda f: .06, mood=lambda f: "day", shake={}, flash={}, notes=[]); L.update(m.LOOK)
     show.finish(src, out, font, capfont, sys.argv[6], dict(L, cuts=m.SHOTS, captions=m.CAPTIONS, subs=m.SUBS, bubbles=[(a, b, t, {int(k): v for k, v in T_[str(i)].items()}) for i, (a, b, t, *_) in enumerate(m.SAYS)]))
 
 
 def main(m):
+    splice(m)
+    if sys.argv[1] == "fresh": print(",".join(map(str, m.FRESH)), m.END); return
+    if sys.argv[1] == "merge":                                          # old pictures + new ones, under their new numbers
+        a, b, o = sys.argv[2:5]; os.makedirs(o, exist_ok=True)
+        for f in range(m.END):
+            q, g = m.OLD(f)
+            for k in ("", "a", "b", "c"): p = os.path.join(b, f"{f:04d}{k}.png") if f in m.FRESH else os.path.join(a, f"{g:04d}{k}.png"); d = os.path.join(o, f"{f:04d}{k}.png"); assert os.path.getsize(p) > 30000, p; os.path.lexists(d) and os.remove(d); os.symlink(p, d)
+        print(m.END); return
     if sys.argv[1] == "finish": return finish(m)
     track = sys.argv[1] == "track"; font = sys.argv[3]; K = Kit(m.P, font, int(os.environ.get("SPP", 1)), **getattr(m, "KIT", {})); m.build(K); K.clean(); m.K = K
     if track:

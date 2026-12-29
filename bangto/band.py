@@ -6,13 +6,16 @@ import mido
 SR, FPS = 44100, 15
 out, V_OFF, V_SAD, V_DANCE, FX, SF = sys.argv[1:7]
 rng = np.random.default_rng(8)
-F = lambda f: f / FPS
+INS = []
+F = lambda f: (f + sum((D - k) for a, k, D in INS if f >= a)) / FPS       # an old pose, in seconds
+R = lambda a, g: F(a - 1) + (1 + g) / FPS if a else g / FPS               # g poses into the scene that was put in at pose a
 
 
-def tempo(P, frames, drop):
+def tempo(P, frames, drop, ins=()):
     """P poses to a beat, the length in poses, the pose the first beat of the tune falls on."""
     global B, DUR, N, tl, T, tr
-    B = P / FPS; DUR = F(frames); N = int(round(DUR * SR)); tl = np.arange(N) / SR; T = lambda b: F(drop) + b * B; tr = {k: np.zeros(N) for k in ("song", "low", "drum", "fx", "vox")}; return B, DUR, N, tl, T, tr
+    INS[:] = list(ins)
+    B = P / FPS; DUR = (frames + sum(D - k for _, k, D in ins)) / FPS; N = int(round(DUR * SR)); tl = np.arange(N) / SR; T = lambda b: F(drop + b * P + 1e-6); tr = {k: np.zeros(N) for k in ("song", "low", "drum", "fx", "vox")}; return B, DUR, N, tl, T, tr
 
 
 def load(p):
