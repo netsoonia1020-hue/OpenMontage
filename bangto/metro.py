@@ -47,7 +47,10 @@ def glass():
 
 
 class Metro:
-    def __init__(self, font, dusk=False):
+    def __init__(self, font, dusk=False, morning=False):
+        if morning:                                              # warm, loud, saturated: the tints below are already taken when the set asks for them
+            tint("wallp", (255, 222, 170), (255, 238, 204), 41, rough=.6); tint("lino", (232, 158, 112), (248, 188, 136), 43, specks=260, size=(256, 256), rough=.45, spec=.4)
+            tint("cloth", (240, 84, 120), (255, 126, 150), 45, (30, 30), rough=.95); tint("steel", (255, 196, 74), (255, 222, 130), 42, (2, 20), rough=.3, spec=.7); tint("line2", (20, 176, 150), (60, 206, 176), 44, rough=.4)
         self.dusk = dusk
         self.wall = tint("wallp", (196, 200, 196), (228, 230, 224), 41, specks=30, rough=0.6)
         self.steel = tint("steel", (150, 156, 164), (214, 220, 226), 42, (2, 20), rough=0.25, spec=0.8)
@@ -141,7 +144,7 @@ class Metro:
         o = lathe("tr_roof", [(0.42, -4.0), (0.42, 4.0)], self.steel, t, 14); o.rotation_euler = (0, pi / 2, 0); o.location = (0, 0.30, 2.84)
         box("tr_floor", (2 * W + 2, 2.4, 0.1), (0, 1.15, -0.051), self.floor, 1.6, t)
         box("tr_back", (4, 0.1, 2.9), (0, 2.2, 1.45), self.wall, 1.5, t)
-        o = box("tr_sign", (1.9, 0.10, 0.36), (0, -0.10, 2.46), words("sign", ["이번 역 : 모르겠고"], (250, 47), (22, 24, 28), (255, 150, 40), font), 1, t)
+        o = box("tr_sign", (1.9, 0.10, 0.36), (0, -0.10, 2.46), words("sign", ["이번 역 : 회사"], (250, 47), (22, 24, 28), (255, 150, 40), font), 1, t)
         o.data.uv_layers[0].data.foreach_set("uv", [c for _ in range(6) for p in ((0, 0), (1, 0), (1, 1), (0, 1)) for c in p])
         self.doors = []
         for i, s in enumerate((-1, 1)):

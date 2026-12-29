@@ -85,7 +85,7 @@ CLOSED = [(0, .180), (.45, .200), (.70, .240), (1.15, .40), (pi, .47)]          
 def suit(c):
     n = c.name; her = c.kind == "rella"; w = cloth(n + "_sh", (252, 252, 250)); jk = cloth(n + "_jk", (34, 50, 104)); dk = cloth(n + "_jkd", (20, 30, 68))
     garment(c, w, [(0, .200), (.5, .220), (1.1, .33), (pi, .36)], "shirt", .014)
-    trim(c, garment(c, jk, OPEN, "jacket", .028), dk, "lapel", .013); sleeves(c, jk, cloth(n + "_shoe", (30, 24, 26)))
+    trim(c, garment(c, jk, OPEN, "jacket", .028), dk, "lapel", .013); sleeves(c, jk, cloth(n + "_shoe", (104, 58, 40)))
     y = lambda z: -radius(c, z) - .030
     ribbon(n + "_ntie", [(0, y(z), z) for z in (.200, .172, .162, .105, .045, .020)], (.036, .030, .020, .038, .046, .004), cloth(n + "_tie2", (236, 52, 60), (255, 214, 80), 16, 4), c.body, thick=.012)
 
