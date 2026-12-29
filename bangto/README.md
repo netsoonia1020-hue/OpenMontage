@@ -33,6 +33,7 @@ Renders go to `projects/bangto-ep01/` (not committed).
 - `reel01.py RENDER_DIR FRAMES FONT` renders the frames listed in `EDIT` (360×640, shown at 3×, 15 fps, 19.2 s); `reel01.py finish RENDER_DIR OUT_DIR FONT` adds haze, lens knocks and captions.
 - `stage.py` – spotlight rig (sunset back light, pin spot, coloured rims, beams), train inertia, ballistic sweat.
 - `outfit.py` – his suit (and the tie round the head), her dress with a skirt that swings, the hair roller. `pfpmz.py` – her selfie profile picture.
+- `smile.py` – faces for every object in the set, with moods.
 - `hook.py` – the music: our own two-bar hook, looped, 150 BPM. A lone music box, then tumbler, phone keys and grab handles share the hook between them, then everybody. Two spoken lines.
 - `CHARACTERS.md` – who they are and how an episode is built (Korean).
 - `sing.py` – makes a spoken line sing on given notes (tried, too uncanny; kept as a tool).

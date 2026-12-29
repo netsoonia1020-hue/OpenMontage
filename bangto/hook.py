@@ -1,15 +1,16 @@
 """EP01 music: our own two-bar hook (sol sol la-sol mi do / re re mi-re do), 150 BPM, played over and over and never developed. That is the point.
 Two spoken lines, nothing sung.   hook.py OUT.wav VOICE_OFF VOICE_SAD VOICE_DANCE SFX_DIR SOUNDFONT
-Picture: reel01.py's EDIT, 468 frames at 15 fps, 6 frames = 1 beat, 31.2 s.
+Picture: reel01.py's EDIT, 516 frames at 15 fps, 6 frames = 1 beat, 34.4 s.
 A lonely music box; then the passengers play the hook between them (tumbler, phone keys, grab handles); then the whole car.
-The boss gets on, the record stops, his shoe starts it again, and it all comes back a whole tone higher."""
+The boss gets on, the record stops, his shoe starts it again, and it all comes back a whole tone higher.
+Then it is over. Then it is not: a third verse, another tone up, cut off so that it loops."""
 import sys, wave, subprocess, tempfile
 import numpy as np
 import mido
 SR, FPS = 44100, 15
 B = 6 / FPS
 F = lambda f: f / FPS                                                       # position in the edit, in frames
-COLD, DROP, HALT, AGAIN, SAD, DUR = F(72), F(156), F(307), F(348), F(444), F(468)     # silence, everybody, the boss, everybody and the boss, emergency brake, loop
+COLD, DROP, HALT, AGAIN, SAD, DUR = F(72), F(156), F(307), F(348), F(444), F(516)     # silence, everybody, the boss, everybody and the boss, emergency brake (third verse at beat 52), loop
 out, V_OFF, V_SAD, V_DANCE, FX, SF = sys.argv[1:7]
 N = int(round(DUR * SR)); rng = np.random.default_rng(8); tl = np.arange(N) / SR
 T = lambda beat: DROP + beat * B
@@ -68,8 +69,8 @@ HOOK = [(0, G5, .5), (.5, G5, .5), (1, A5, .5), (1.5, G5, .5), (2, E5, 1), (3, C
 CH = [("C", 0), ("C", 1), ("A", 2), ("A", 3), ("G", 4), ("G", 5), ("C", 6), ("G", 7)]
 TRI, ROOT = {"C": (60, 64, 67), "A": (60, 64, 69), "G": (59, 62, 67)}, {"C": 36, "A": 45, "G": 43}
 one = [(b + t, m, d) for b in (0, 8, 16) for t, m, d in HOOK] + [(24, G5, .5), (24.5, G5, .5), (25, A5, .5)]                      # three times round, cut off mid-word
-two = [(32 + b + t, m + 2, d) for b in (0, 8) for t, m, d in HOOK]; full = one + two                                      # and up a tone
-BEATS = [*range(26), *range(32, 48)]; hot = lambda b: b >= 16
+two = [(32 + b + t, m + 2, d) for b in (0, 8) for t, m, d in HOOK]; enc = [(52 + t, m + 4, d) for t, m, d in HOOK]; full = one + two + enc                                      # and up a tone
+BEATS = [*range(26), *range(32, 48), *range(52, 60)]; up_ = lambda t: 4 if t >= 52 else 2 if t >= 32 else 0; hot = lambda b: b >= 16
 song, low, drum = np.zeros(N), np.zeros(N), np.zeros(N)
 play = lambda prog, notes, up=0, v=100, len_=.92: norm(gm(prog, [(T(t), m + up, d * B * len_, v) for t, m, d in notes]))
 # alone: the hook at a crawl on a music box, giving up half way
@@ -93,13 +94,13 @@ run = [(-2, D5, .5), (-1.5, D5, .5), (-1, E5, .5), (-.5, D5, .5)]; song += play(
 for t, m, d in run: put(song, T(t), key(m, .14), .30); put(drum, T(t), tong(392), .4)
 # ---- the whole car: wobbly recorder, xylophone, tuba. cheap and proud of it ----
 song += play(74, full, 0, 110, .86) * .50 + play(13, full, 0, 112) * .40 + play(9, [q for q in full if q[2] >= .5], 12, 96) * .20
-third = lambda t, m: m - (lambda q: 3 if q in (7, 0, 2) else 4 if q in (4, 9) else 5)((m - 2 * (t >= 32)) % 12)
+third = lambda t, m: m - (lambda q: 3 if q in (7, 0, 2) else 4 if q in (4, 9) else 5)((m - up_(t)) % 12)
 second = [(t, third(t, m), d) for t, m, d in full if t >= 8]; song += play(75, second, 0, 96, .8) * .20 + play(13, second, 0, 90) * .14
 brass = [(t, m, .22) for t, m, d in full if t >= 8 and t % 1 == 0]; song += play(61, brass, -12, 96, 1) * .16                     # the brass section wakes up for the second time round
 song += play(72, [q for q in full if q[0] >= 32], 12, 100, .8) * .16 + play(21, [q for q in full if hot(q[0])], -12, 104, .85) * .24     # piccolo on top, somebody found an accordion
 tuba, uke, hop, stab = [], [], [], []
 for b in BEATS:
-    ch = CH[b % 8][0]; k = 2 if b >= 32 else 0; r = ROOT[ch] + (12 if ROOT[ch] < 40 else 0) + k
+    ch = CH[(b - 4 * (b >= 52)) % 8][0]; k = up_(b); r = ROOT[ch] + (12 if ROOT[ch] < 40 else 0) + k
     tuba.append((b, r if b % 2 == 0 else r - 5, .45)); hop.append((b + .5, r + 12, .3)); uke += [(b + .5, m + k, .3) for m in TRI[ch]]              # oom-pah, and the bass jumps the octave
     if b % 4 == 3: tuba.append((b + .75, r + 7, .2))
     if hot(b): uke += [(b + .75, m + k, .16) for m in TRI[ch]]; stab += [(b + .5, m + k, .2) for m in TRI[ch]]
@@ -107,7 +108,7 @@ low += play(58, tuba, 0, 112, 1) * .55 + play(33, tuba + hop, 0, 110, 1) * .34
 for t, m, d in tuba: put(low, T(t), boing(m, d * B), .26)
 for t, m, d in hop: put(low, T(t), boing(m, d * B), .15)
 song += play(24, uke, 12, 100, 1) * .24 + play(45, uke, 0, 100, 1) * .22 + play(61, stab, 0, 104, 1) * .15
-for t, m in ((3, 88), (3.5, 91), (7, 88), (11, 88), (11.5, 91), (11.75, 96), (15, 91), (15.5, 96), (19, 88), (19.5, 91), (23, 91), (23.5, 96), (35, 90), (35.5, 93), (39, 90), (39.5, 98), (43, 90), (43.5, 93), (43.75, 98), (47, 93), (47.5, 98)): put(song, T(t), key(m, .10), .10)      # the phone has to have the last word
+for t, m in ((3, 88), (3.5, 91), (7, 88), (11, 88), (11.5, 91), (11.75, 96), (15, 91), (15.5, 96), (19, 88), (19.5, 91), (23, 91), (23.5, 96), (35, 90), (35.5, 93), (39, 90), (39.5, 98), (43, 90), (43.5, 93), (43.75, 98), (47, 93), (47.5, 98), (55, 92), (55.5, 95), (59, 95), (59.25, 97), (59.5, 100), (59.75, 104)): put(song, T(t), key(m, .10), .10)      # the phone has to have the last word
 # ---- drums ----
 tt = np.arange(int(.32 * SR)) / SR
 kick = np.sin(2 * np.pi * np.cumsum(48 + 120 * np.exp(-tt * 40)) / SR) * np.exp(-tt * 10); nz = lambda d, lo, k, hi=None: norm(filt(rng.standard_normal(int(d * SR)), lo, hi) * np.exp(-np.linspace(0, k, int(d * SR))))
@@ -123,10 +124,10 @@ for b in BEATS:
     if b >= 32: heyo(T(b + .5), .45)                                                                                                  # by now everybody claps
     put(drum, T(b + .5), opn, .10 if b < 8 else .14)
     for q in range(4): put(drum, T(b + q / 4), hat, (.03, .02, .07, .03)[q]); put(drum, T(b + q / 4), tam, (.05, .02, .06, .03)[q] * hot(b))
-for z in (0, 32):
-    for q in range(8): put(drum, T(z - 1 + q / 8), sn, .05 + .03 * q)
-for b in (7, 15, 23, 39, 47): [put(drum, T(b + q / 4), sn, .10 + .05 * q) for q in range(4)]
-for b, g in ((0, .22), (8, .14), (16, .18), (32, .26), (40, .18)): put(drum, T(b), crash, g)
+for z in (0, 32, 52):
+    for q in range(4 if z == 52 else 0, 8): put(drum, T(z - 1 + q / 8), sn, .05 + .03 * q)
+for b in (7, 15, 23, 39, 47, 59): [put(drum, T(b + q / 4), sn, .10 + .05 * q) for q in range(4)]
+for b, g in ((0, .22), (8, .14), (16, .18), (32, .26), (40, .18), (52, .30)): put(drum, T(b), crash, g)
 # ---- before and after ----
 e = np.zeros(N); rum = norm(filt(rng.standard_normal(N), None, 170)); e += rum * np.where(tl < F(51), .13, np.where((tl >= COLD) & (tl < T(-8)), .05, 0))
 e += norm(gm(9, [(.02, 76, .3, 100), (.30, 72, .4, 100)])) * .16                                                                    # doors closing
@@ -161,9 +162,9 @@ def halt(b_, at, back):                                                      # a
     stop = np.interp(pos, np.arange(N), src); keep = int(back * SR); b_[i:keep] = 0; b_[i:i + n] = stop * (1 - u) ** .5
 
 
-halt(band, HALT, T(31)); halt(band, SAD, DUR)
+halt(band, HALT, T(31)); halt(band, SAD, T(51.5))
 mix = band + e * side + wet(vox, .06) * .8
 mix = filt(mix, 28); mix = np.tanh(mix * 1.25); mix *= np.clip(np.minimum(tl * 300, (DUR - tl) * 300), 0, 1); mix *= .89 / abs(mix).max()
 db = lambda x: round(float(20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)), 1); cut = lambda p, q: db(mix[int(p * SR):int(q * SR)])
-print("length", round(DUR, 2), "| lines", cut(.1, 1.1), cut(F(31), F(50)), cut(F(51), F(58)), "| build, 2 beats each", [cut(T(b), T(b + 2)) for b in range(-14, 0, 2)], "| first", [cut(T(b), T(b + 4)) for b in range(0, 24, 4)], "| boss", [cut(T(b), T(b + 1)) for b in range(24, 32)], "| second", [cut(T(b), T(b + 4)) for b in range(32, 48, 4)], "| end", cut(SAD + .5, DUR))
+print("length", round(DUR, 2), "| lines", cut(.1, 1.1), cut(F(31), F(50)), cut(F(51), F(58)), "| build, 2 beats each", [cut(T(b), T(b + 2)) for b in range(-14, 0, 2)], "| first", [cut(T(b), T(b + 4)) for b in range(0, 24, 4)], "| boss", [cut(T(b), T(b + 1)) for b in range(24, 32)], "| second", [cut(T(b), T(b + 4)) for b in range(32, 48, 4)], "| third", [cut(T(b), T(b + 4)) for b in (52, 56)], "| end", cut(SAD + .5, T(51.5)))
 with wave.open(out, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype("<i2").tobytes())

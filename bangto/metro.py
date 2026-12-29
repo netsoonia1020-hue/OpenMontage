@@ -4,7 +4,7 @@ import math
 import numpy as np
 import bpy
 from PIL import Image, ImageDraw, ImageFont
-import retro
+import retro, smile
 from retro import T, box, lathe, ball, uv_mesh, fbm, ramp, speck, to_image, material, empty, tube, set_tube
 
 EX = 60.0
@@ -79,6 +79,7 @@ class Metro:
         for i, x in enumerate((-4.0, -1.66, 1.66 - 1.66, 1.66, 4.0)):
             if i != 2: box(f"bk_p{i}", (0.30 if abs(x) < 3 else 1.6, 0.1, 0.94), (x, 0.05, 1.69), self.wall, 1.5, b)
         box("bk_mid", (0.16, 0.12, 1.0), (0, 0.04, 1.70), self.steel, 1, b)
+        smile.put("car", 0, -.02, 2.66, 1.15, b)                                    # the carriage itself
         # the city outside, sliding past
         h, w = 192, 1024
         rng = np.random.default_rng(5)
@@ -93,6 +94,8 @@ class Metro:
             a[h - bh:, x:x + bw] = c * (0.92 + 0.12 * rng.random())
             for yy in range(h - bh + 8, h - 8, 18):
                 for xx in range(x + 7, min(w, x + bw) - 10, 16): a[yy:yy + 9, xx:xx + 8] = ((255, 222, 140) if rng.random() < .45 else c * 0.8) if self.dusk else np.array((255, 250, 226)) if self.morning and (xx + yy) % 3 else c * 0.62 + np.array((40, 56, 80))
+            if self.morning and bw > 40 and x + bw < w:                                 # the neighbours are in a good mood too
+                fc = smile.draw(("smile", "laugh")[int(x) % 2])[::2, ::2]; fh, fw = fc.shape[:2]; y0, x0 = h - bh + 6, x + (bw - fw) // 2; a[y0:y0 + fh + 4, x + 3:x + bw - 3] = c; z_ = a[y0:y0 + fh, x0:x0 + fw]; z_[fc[..., 3] > 0] = fc[..., :3][fc[..., 3] > 0]
             x += bw + int(rng.integers(0, 14))
         city = mk("city", a, emit=True, haze=0.25 if self.dusk or self.morning else 0.8)
         self.city = [uv_mesh(f"city{i}", [(0, 4.6, -0.6), (32, 4.6, -0.6), (32, 4.6, 4.4), (0, 4.6, 4.4)], [(0, 1, 2, 3)], [((0, 0), (1, 0), (1, 1), (0, 1))], city) for i in (0, 1)]
@@ -113,7 +116,7 @@ class Metro:
             for nm, sz, lo in (("c", (0.50, 0.62, 0.17), (0, 0, 0.35)), ("b", (0.50, 0.15, 0.58), (0, 0.28, 0.72))):
                 o = box(f"st_{nm}{i}", sz, lo, seat_m, 0.5, q)
                 bv = o.modifiers.new("b", "BEVEL"); bv.width, bv.segments = 0.06, 2
-            self.seats.append(q)
+            smile.put(f"seat{i}", 0, .185, .79, .38, q); self.seats.append(q)
         # overhead rail with hanging straps
         self.rail = tube("rail", 0.028, self.steel, 5); self.rail.data.bevel_resolution = 1
         self.straps = []
@@ -126,6 +129,7 @@ class Metro:
                     r = 0.120 + 0.030 * cos(2 * pi * k / m); v.append((r * cos(2 * pi * a / n), 0.030 * sin(2 * pi * k / m), -0.53 + r * sin(2 * pi * a / n)))
                     f.append((a * m + k, a * m + (k + 1) % m, ((a + 1) % n) * m + (k + 1) % m, ((a + 1) % n) * m + k)); uv.append(((0, 0), (1, 0), (1, 1), (0, 1)))
             uv_mesh(f"sp_r{i}", v, f, uv, tint(f"ring{i}", np.array(RB[(i * 2) % 7], float) * .94, np.minimum(255, np.array(RB[(i * 2) % 7], float) + 26), 47 + i, rough=.35, spec=.5) if self.morning else tint("ring", (236, 170, 40), (255, 214, 90), 47, rough=0.4), q)
+            if self.morning: ch = np.array(RB[(i * 2) % 7], float); o = ball(f"sp_f{i}", (.108, .012, .108), tint(f"ringf{i}", ch * .45 + 140, np.minimum(255, ch * .45 + 150), 80 + i, rough=.6), q, (0, .008, -.53)); smile.put(f"strap{i}", 0, -.034, -.53, .19, q)
             self.straps.append(q)
         # two poles that go to jelly
         self.poles = [tube(f"pole{i}", 0.036, self.steel, 7) for i in (0, 1)]
@@ -162,6 +166,14 @@ class Metro:
         box("tr_back", (4, 0.1, 2.9), (0, 2.2, 1.45), tint("inpink", (255, 176, 186), (255, 204, 206), 54, rough=.7) if self.morning else self.wall, 1.5, t)
         o = box("tr_sign", (1.9, 0.10, 0.36), (0, -0.10, 2.46), words("sign", ["이번 역 : 회사"], (250, 47), (22, 24, 28), (255, 150, 40), font), 1, t)
         o.data.uv_layers[0].data.foreach_set("uv", [c for _ in range(6) for p in ((0, 0), (1, 0), (1, 1), (0, 1)) for c in p])
+        if self.morning:
+            smile.put("train", 0, -.15, 2.94, 1.0, t)
+            sun_ = ball("sunny", (1.0, .05, 1.0), mk("sunm", np.full((8, 8, 3), (255, 214, 84), float), emit=True, haze=0), None, (EX - 2.3, 5.6, 5.7)); sun_.visible_shadow = False; self.sunny = smile.put("sun", 0, 0, 0, 1.3); self.sunny.location = (EX - 2.3, 5.45, 5.7)
+            self.posts = []
+            for i, (x, c1, c2) in enumerate(((-1.64, (255, 206, 62), (255, 226, 120)), (1.70, (244, 92, 128), (255, 140, 164)))):
+                q = empty(f"post{i}"); q.location = (EX + x, -.78, 0); m = tint(f"post{i}", c1, c2, 90 + i, rough=.5); lathe(f"post{i}", [(.24, 0), (.24, .12), (.17, .16), (.17, 4.6)], m, q, 18); smile.put(f"post{i}", 0, -.185, 1.45, .32, q); self.posts.append(q)
+            q = self.clock = empty("clock", self.posts[0]); q.location = (.02, -.24, 2.28); o = lathe("clk", [(.0, -.05), (.30, -.05), (.30, .05), (.0, .05)], self.dark, q, 24); o.rotation_euler = (pi / 2, 0, 0)
+            o = lathe("clkf", [(.0, .0), (.26, .0), (.26, .06), (0, .06)], mk("clkw", np.full((8, 8, 3), (255, 250, 236), float), rough=.5), q, 24); o.rotation_euler = (pi / 2, 0, 0); smile.put("clock", 0, -.066, -.03, .36, q)
         self.doors = []
         for i, s in enumerate((-1, 1)):
             q = empty(f"door{i}", t); q.location = (0, -0.02, 0); w = W
@@ -169,6 +181,7 @@ class Metro:
                                ("b", (w - 0.26, 0.06, 0.22), (0, 0, 0.11)), ("t", (w - 0.26, 0.06, 0.42), (0, 0, 1.99))):
                 box(f"dr{i}{nm}", sz, lo, self.green if nm == "b" else self.steel, 1.4, q).visible_shadow = False
             box(f"dr{i}g", (w - 0.24, 0.02, 1.60), (0, 0, 1.0), glass(), 1, q).visible_shadow = False
+            smile.put(f"door{i}", 0, -.035, .115, .26, q)
             self.doors.append(q)
 
     def door(self, op):
@@ -200,6 +213,7 @@ class Metro:
         for i, q in enumerate(self.city): q.location.x = x + 32 * i - 8
         # the whole train, from outside
         self.train.scale = (1 + amt * 0.22 * (1 - sq), 1, 1 + amt * 0.55 * (sq - 0.95))
+        for i, q in enumerate(getattr(self, "posts", [])): q.scale = (1 + amt * .25 * (1.05 - sq), 1 + amt * .25 * (1.05 - sq), 1 + amt * .30 * (sq - .95)); q.rotation_euler = (0, amt * .07 * s * (1, -1)[i], 0)
         self.train.location.z = amt * hop * 1.1; self.train.rotation_euler = (0, amt * 0.075 * s * [0.4, .8, 1, 1, .8, .4][k], 0)
         return dict(squash=1 + amt * 0.55 * (sq - 0.95), hop=amt * hop * 1.1, s=s)
 

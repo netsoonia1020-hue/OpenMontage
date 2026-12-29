@@ -1,5 +1,5 @@
 """EP01, reel cut: "난 슬플 때 춤을 춰". The camera operator is a character: gets hit by the door, falls over, ends up dancing.
-15 fps, 6 frames per beat (150 BPM). EDIT is the running order: 468 frames = 31.2 s.
+15 fps, 6 frames per beat (150 BPM). EDIT is the running order: 516 frames = 34.4 s.
 
 reel01.py RENDER_DIR FRAMES FONT          reel01.py finish RENDER_DIR OUT_DIR FONT"""
 import sys, os, math
@@ -14,9 +14,9 @@ CAPTIONS = [(0, 15, "내릴게요~!!", 96, WH), (19, 30, "...", 490, WH), (31, 5
 TONG, KEYS, BELL, ALL = [COLD + q for q in (36, 39, 42, 45)], [COLD + q for q in (48, 51, 54, 57)], [COLD + q for q in (60, 66)], [COLD + q for q in (72, 75, 78, 81)]
 NOTES = [(f, 236 + 10 * (i % 2), 330) for i, f in enumerate(TONG)] + [(f, 226 + 12 * i, 330) for i, f in enumerate(KEYS)] + [(f, 180 + 40 * i, 210) for i, f in enumerate(BELL)] + [(f, x + 6 * i, 330) for i, f in enumerate(ALL) for x in (70, 180, 290)]
 PAL = [(255, 84, 120), (40, 190, 164), (255, 206, 60), (120, 96, 250), (70, 170, 255)]
-BRK, FIN = 400, 450                                                     # the head of department gets on (48 frames) / and cannot help himself (72 frames)
-CAPTIONS += [(BRK + 2, BRK + 16, "(부장님 탑승)", 96, WH), (BRK + 16, BRK + 28, "(전원 얼음)", 96, WH), (BRK + 28, BRK + 39, "(까딱)", 96, WH), (BRK + 39, BRK + 48, "(까딱까딱)", 96, WH), (FIN, FIN + 22, "부장님 해방!!!", 96, Y)]
-EDIT = [*range(0, 72), *range(COLD, COLD + 84), *range(72, 168), *range(192, 240), *range(BRK, BRK + 48), *range(FIN, FIN + 24), *range(168, 192), *range(FIN + 24, FIN + 72), *range(240, 264)]      # 468 frames, 31.2 s
+BRK, FIN, THI = 400, 450, 546                                                     # the head of department gets on (48 frames) / and cannot help himself (72 frames)
+CAPTIONS += [(BRK + 2, BRK + 16, "(부장님 탑승)", 96, WH), (BRK + 16, BRK + 28, "(전원 얼음)", 96, WH), (BRK + 28, BRK + 39, "(까딱)", 96, WH), (BRK + 39, BRK + 48, "(까딱까딱)", 96, WH), (FIN, FIN + 22, "부장님 해방!!!", 96, Y), (THI, THI + 22, "(뇌절)", 96, Y), (THI + 24, THI + 46, "(그만해)", 96, WH)]
+EDIT = [*range(0, 72), *range(COLD, COLD + 84), *range(72, 168), *range(192, 240), *range(BRK, BRK + 48), *range(FIN, FIN + 24), *range(168, 192), *range(FIN + 24, FIN + 72), *range(240, 264), *range(THI, THI + 48)]      # 516 frames, 34.4 s. just when you think it is over, it is not
 
 
 def haze_at(f):
@@ -42,7 +42,7 @@ if sys.argv[1] == "finish":
         sh = {DROP: 5, DROP + 1: 3, DROP + 2: 2, 18: 4, 19: 3, 20: 1, SAD: 3, SAD + 1: 2}.get(f, 0)               # lens knocked out of line
         if sh: a = np.stack([np.roll(a[..., 0], sh, 1), a[..., 1], np.roll(a[..., 2], -sh, 1)], 2)
         a = a * (1 - (0.30 if 30 <= f < 51 or DROP - 12 <= f < DROP else 0.10) * np.clip((xx ** 2 * .8 + yy ** 2 * .9 - .55), 0, 1))[..., None]      # vignette
-        fl_ = {FIN: .60, FIN + 1: .25, DROP: .60, DROP + 1: .25, 51: .30, 52: .10}.get(f, .10 if DROP < f < SAD and (f - DROP) % 24 == 0 else 0); a = a + (255 - a) * fl_
+        fl_ = {THI: .60, THI + 1: .25, FIN: .60, FIN + 1: .25, DROP: .60, DROP + 1: .25, 51: .30, 52: .10}.get(f, .10 if DROP < f < SAD and (f - DROP) % 24 == 0 else 0); a = a + (255 - a) * fl_
         # grade: shadows lean violet, lights lean warm; blue and drained when sad, cold for the boss, full colour for the party
         l_ = a.mean(2, keepdims=True) / 255; sad_ = 30 <= f < 51 or SAD <= f < 252; cold_ = BRK + 7 <= f < BRK + 39; sat = .80 if sad_ else .90 if cold_ else 1.16 if DROP <= f < SAD or f >= FIN else 1.08
         tint_ = np.array((-16, -2, 20) if sad_ else (-8, -4, 14) if cold_ else (0, 0, 0), np.float32); a = l_ * 255 + (a - l_ * 255) * sat + tint_ * (1 - abs(2 * l_ - 1)) + np.array((3, -3, 9), np.float32) * np.clip(.5 - l_, 0, .5) * 2 + np.array((5, 2, -5), np.float32) * np.clip(l_ - .5, 0, .5) * 2
@@ -50,11 +50,11 @@ if sys.argv[1] == "finish":
         d = ImageDraw.Draw(im); d.fontmode = "1"; rr = lambda i, k: (sin_(i * 127.1 + k * 311.7) * 43758.5453) % 1
         party = DROP <= f < SAD and not 168 <= f < 192 or f >= FIN; big = f >= FIN
         if party:                             # confetti, square, obviously
-            for i in range(70 if big else 34):
+            for i in range(110 if f >= THI else 70 if big else 34):
                 q = f - DROP + 40 * rr(i, 3); y_ = (rr(i, 1) * h + q * (5 + 5 * rr(i, 2))) % (h + 20) - 10; x_ = (rr(i, 4) * w + 9 * sin_(q * .3 + i)) % w; b_ = 3 + (i % 3); fl2 = (int(q) + i) % 4
                 d.rectangle((int(x_), int(y_), int(x_) + (b_ if fl2 else 1), int(y_) + b_ + (fl2 == 0)), fill=PAL[i % 5])
         fn = ImageFont.truetype(font, 48)
-        for i, (f0_, x0, y0) in enumerate(NOTES + [(q, x, 300) for q in [*range(DROP, SAD, 6), *range(FIN, FIN + 72, 6)] for x in ((40, 300) if q // 6 % 2 else (90, 260))]):
+        for i, (f0_, x0, y0) in enumerate(NOTES + [(q, x, 300) for q in [*range(DROP, SAD, 6), *range(FIN, FIN + 72, 6), *range(THI, THI + 48, 6)] for x in ((40, 300) if q // 6 % 2 else (90, 260))]):
             q = f - f0_
             if 0 <= q < 8 and not 168 <= f < 192 and not BRK <= f < FIN and not (SAD <= f < 270):
                 m = Image.new("L", im.size); ImageDraw.Draw(m).fontmode = "1"; d2 = ImageDraw.Draw(m); d2.fontmode = "1"; d2.text((x0 + 8 * (1 if (q // 2) % 2 else -1), y0 - 14 * q + q * q), "♪", font=fn, fill=255)
@@ -76,7 +76,7 @@ import bpy, retro
 from metro import Metro, EX
 from ep01 import move_point, move_jump, move_twist, parse
 from moves import wiggle
-import stage, outfit
+import stage, outfit, smile
 pi, sin, cos = math.pi, math.sin, math.cos
 out, spec, font = sys.argv[1:4]
 os.makedirs(out, exist_ok=True)
@@ -95,7 +95,7 @@ KICK = [(18, 19.5, 1.1), (30, 40, -.17), (SAD, SAD + 5, .62)]              # doo
 LEGS = [(0, 0), (30, 0), (44, 5.5), (SAD, 7), (SAD + 6, 0), (TOTAL, 0)]
 two = [retro.Toy("tori"), retro.Toy("rella")]
 for q_ in two: outfit.dress(q_, "gingham")                                # she forgot to take the roller out. nobody tells her
-chief = retro.Toy("pump"); outfit.boss(chief); band_ = outfit.head_tie(two[0]); BAND, NECK = [o for o in bpy.data.objects if o.name.startswith(("tori_bandm", "tori_knot", "tori_tail"))], bpy.data.objects["tori_ntie"]
+chief = retro.Toy("pump"); outfit.boss(chief); outfit.head_tie(chief); outfit.roller(chief); LOOT = [o for o in bpy.data.objects if o.name.startswith(("pump_bandm", "pump_knot", "pump_tail", "pump_rm", "pump_rh"))]; LOST = [o for o in bpy.data.objects if o.name.startswith(("rella_rm", "rella_rh", "pump_ntie"))]; band_ = outfit.head_tie(two[0]); BAND, NECK = [o for o in bpy.data.objects if o.name.startswith(("tori_bandm", "tori_knot", "tori_tail"))], bpy.data.objects["tori_ntie"]
 KINDS8 = ["leek", "egg", "onion2", "egg", "leek", "onion2", "leek", "egg"]
 crowd = [retro.Toy(k, f"{k}_{i}") for i, k in enumerate(KINDS8)]
 STARE = dict(hands=((-1.5, -.4, .15), (1.5, -.4, .15)))
@@ -126,6 +126,7 @@ for nm, sz, lo, m_ in (("b", (.24, .024, .40), (0, 0, 0), flat("ph", (255, 150, 
     if nm == "b": o_.modifiers.new("b", "BEVEL").width = .014
 retro.lathe("cup_b", [(.095, 0), (.10, .02), (.125, .30), (.125, .31)], flat("cup", (60, 206, 190), rough=.25, spec=.7), cup, 18); retro.lathe("cup_l", [(.136, .30), (.136, .345), (.11, .365)], flat("cupl", (255, 255, 250), rough=.3), cup, 18)
 retro.lathe("cup_s", [(.014, .34), (.014, .52)], flat("cups", (255, 84, 120)), cup, 8).rotation_euler = (0, .16, 0)
+smile.put("phone", 0, -.018, -.04, .20, phone); smile.put("cup", 0, -.128, .17, .17, cup)
 since = lambda f, H: min([f - q for q in H if q <= f] or [99])
 
 
@@ -185,6 +186,14 @@ def light(f, bar, r, k, dancing, st):
     for i in range(4): rig.beam(i, ((-1.5, -.5, .5, 1.5)[i], .85, 3.5), .55 * sin(f * 2 * pi / 24 + i * 1.3), DISCO[((f - DROP) // 6 + i) % 4], (.16 * pulse if show else 0))
 
 
+def moods(f):
+    """What the furniture thinks. It smiles through everything, except the boss."""
+    if f in (18, 19, 20): return "wince"
+    if SAD <= f < 252 or BRK + 6 <= f < BRK + 39: return "shock"
+    if COLD <= f < COLD + 60 or 252 <= f < COLD: return "side"
+    return "party" if DROP <= f < SAD or f >= FIN or 51 <= f < 72 or COLD + 72 <= f < BRK + 6 else "smile"
+
+
 def riders(f, amt, st=None, where="seat", push=0.0, amts=None, alone=False):
     """Commuters. They shove, they stare at nothing; when they join the dance their faces still never change."""
     for i, c in enumerate(crowd):
@@ -234,7 +243,9 @@ def boarding(g):
 for f in parse(spec):
     f1 = f; fin = f - FIN if f >= FIN else -1; fb = fin // 24
     for q_ in (phone, cup): q_.location = (0, 0, -9)
-    chief.pose(x=40, y=0)
+    chief.pose(x=40, y=0); smile.set_all(moods(f), f // 6); tre = f >= THI                  # third verse: he has her roller now, and a tie round the head
+    for o in LOOT: o.hide_render = not tre
+    for o in LOST: o.hide_render = tre
     if BRK <= f < FIN: boarding(f - BRK); s.render.filepath = f"{out}/{f1:04d}.png"; bpy.ops.render.render(write_still=True); continue
     if fin >= 0: f = 192 + fin % 24
     t = f / 15; d = max(f - DROP, 0); beat = d // 6; bar, r = divmod(d, 24); k = f % 6
@@ -338,12 +349,16 @@ for f in parse(spec):
     kk = [.0, -.05, -.03, .04, .11, .08][k] if dancing else 0; yv = .13 if dancing and bar in (0, 5) and r >= 18 else .10 if dancing and bar == 3 else 0      # skirt: pressed on the way up, blown open on the way down and in turns
     two[1].skirt.scale = (1 + kk + yv, 1 + kk + yv, 1 - 2.6 * kk - 2.2 * yv); two[1].skirt.rotation_euler = (0, .10 * st["s"] * dancing, -.25 * st["s"] * dancing)
     if fin >= 0:
+        fb = fb if not tre else (0, 2)[fb - 4]
         p = (move_jump if fb != 1 else move_point)(r, 1); p["twist"] = p.get("twist", 0) if fb == 2 else 0; p["hop"] = p.get("hop", 0) * .8 + .5 * [0, .08, .17, .19, .11, .01][k]
-        chief.expr(("laugh", "tongue", "laugh")[fb] if beat % 2 else ("laugh", "smug", "proud")[fb]); chief.pose(x=0, y=-1.0, scale=1.42, crown=0, **p)
+        if tre and fb == 2 and r >= 17: p.update(hop=0, squash=1.0 + .03 * (r % 2), lean=0)                                         # feet on the floor for the close-up
+        chief.expr("laugh" if tre and fb == 2 and r >= 17 else ("laugh", "tongue", "laugh")[fb] if beat % 2 else ("laugh", "smug", "proud")[fb]); chief.pose(x=0, y=-1.0, scale=1.42 if not tre else 1.45 + .09 * ((f1 - THI) // 6), yaw=2 * pi * snap(r - 17, 6) if tre and fb == 0 and r >= 18 else 0, crown=0, **p)
         for j, c in enumerate(two):
             p = (move_point, move_twist, move_jump)[fb](r, fl[j]); p["hop"] = p.get("hop", 0) + [0, .08, .17, .19, .11, .01][k] * (fb != 2); p["lean"] = p.get("lean", 0) * 1.35
             c.pose(x=(-.88, .88)[j], y=-2.0, scale=.92, yaw=fl[j] * 2 * pi * snap(r - 17, 6) if r >= 18 and fb != 2 else 0, crown=a * fl[j], crown_lift=.08, **p)
-        if fb == 0: u = snap(r, 5); aim((0, lerp(-3.4, -9.4, u) + pu, lerp(.7, .75, u)), (0, -1.2, lerp(.62, 1.02, u)), lerp(34, 62, u), .06 * st["s"] * u)                 # out of his glasses, low
+        if tre and fb == 0: u = snap(r - 5, 5) if r > 5 else 0; aim((.3 * st["s"] * u, lerp(-3.5, -9.6, u) + pu, lerp(1.0, 1.0, u)), (0, -1.1, lerp(.82, 1.0, u)), lerp(44, 64, u), .10 * st["s"])      # look what he is wearing
+        elif tre: u = snap(r - 17, 6) if r > 17 else 0; w = 2 * pi * min(1, r / 17); aim((2.6 * sin(w) * (1 - u), lerp(-9.8 + pu * 2, -4.3, u), lerp(1.7, .85, u)), (0, -1.0, lerp(1.0, .74, u)), lerp(64, 40, u), 2 * pi * snap(r, 17) * (1 - u))      # one barrel roll too many, then straight into his mouth: loop
+        elif fb == 0: u = snap(r, 5); aim((0, lerp(-3.4, -9.4, u) + pu, lerp(.7, .75, u)), (0, -1.2, lerp(.62, 1.02, u)), lerp(34, 62, u), .06 * st["s"] * u)                 # out of his glasses, low
         elif fb == 1: w = 2 * pi * r / 24; aim((3.6 * sin(w), -8.6 + pu * 1.5, 1.5 + .9 * cos(w)), (0, -.9, .85), 56, .16 * sin(w))                                  # the whole car swings round him
         else: aim((1.0 * st["s"], -10.0 + pu * 2.4 - .05 * r, 1.9 + [0, .1, .3, .35, .2, .05][k]), (.15 * st["s"], -.8, .92), 62, .13 * st["s"])
     elif dancing and bar == 4: chief.expr("laugh"); chief.pose(x=EX, y=1.45, z=.30 + st["hop"] * 1.4, scale=1.2, hands=((-1.35, -.2, 1.05), (1.35, -.2, 1.05)), lean=.10 * st["s"])
