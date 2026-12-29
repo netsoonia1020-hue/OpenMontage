@@ -88,18 +88,19 @@ class Street:
         self.bar = empty("st_bar"); b = tube("st_brod", .10, cloth("lampm", (220, 226, 238)), 2, self.bar); set_tube(b, [(-3.3, 0, 0), (3.3, 0, 0)]); self.dance(0, 0, 0)
 
     def dance(self, f, amt, stand=1.0, lift=False):
-        """amt: the neighbours. stand: how far the gym has got to its feet. lift: with the cars."""
-        k, b = f % 6, f // 6; s = 1 if b % 2 else -1; j = (f + 3) % 6
-        up = (1.0, 1.0) if lift else ((1, .15) if s > 0 else (.15, 1)); q = 1 + (SQ[k] - 1) * .75 * stand
-        self.gym.pose(0, .4, stand, HOP[k] * 2.4 * stand, q, (.05 if lift else .12) * s * stand, 0, up, s if k in (2, 3, 4) else 0, 1.55, self.gym.h + .75 if lift else None)
-        for h_, x, o in ((self.chick, -4.0, 0), (self.cu, 4.0, 3)): jj = (f + o) % 6; h_.pose(x, .7, amt, HOP[jj] * 3.0 * amt, 1 + (SQ[jj] - 1) * amt, -.14 * s * amt, .25 * s * amt, (1, .2) if s < 0 else (.2, 1), -s if jj in (2, 3, 4) else 0)
-        for i, h_ in enumerate(self.flats): jj = (f + 2 * i) % 6; h_.pose((i - 2) * 4.3, 9.5 + (i % 2), 0, 0, 1 + .9 * (SQ[jj] - 1) * amt, .10 * s * (-1) ** i * amt); h_.o.location.z = HOP[jj] * 4 * amt
-        self.moon.rotation_euler = (0, .35 * s * amt, 0); self.moon.location.z = 21 + 5 * HOP[k] * amt; self.pole.location = (EX - 5.9, -2.3, HOP[j] * 1.5 * amt); self.pole.rotation_euler = (0, .16 * s * amt, 0)
+        """Big things move slowly: one landing every two beats, everybody leaning the same way.
+        amt: the neighbours. stand: how far the gym has got to its feet. lift: with the cars."""
+        u = (f % 12) / 2; at = lambda T: lerp_(T[int(u)], T[(int(u) + 1) % 6], u % 1); H, q = at(HOP), 1 + (at(SQ) - 1) * .75 * stand; s = sin(f * 2 * pi / 24); foot = (1 if (f // 12) % 2 else -1) if 1.5 <= u <= 4.5 else 0
+        up = (1.0, 1.0) if lift else (.55 + .45 * s, .55 - .45 * s)
+        self.gym.pose(0, .4, stand, H * 2.4 * stand, q, (.05 if lift else .14) * s * stand, 0, up, foot, 1.55, self.gym.h + .75 if lift else None)
+        for h_, x in ((self.chick, -4.0), (self.cu, 4.0)): h_.pose(x, .7, amt, H * 2.6 * amt, 1 + (at(SQ) - 1) * amt, .13 * s * amt, 0, up, foot)
+        for i, h_ in enumerate(self.flats): h_.pose((i - 2) * 4.3, 9.5 + (i % 2), 0, 0, 1 + .6 * (at(SQ) - 1) * amt, .07 * s * amt); h_.o.location.z = H * 2 * amt
+        self.moon.rotation_euler = (0, .30 * s * amt, 0); self.moon.location.z = 21; self.pole.location = (EX - 5.9, -2.3, 0); self.pole.rotation_euler = (0, .10 * s * amt, 0)
         z = self.gym.o.location.z + self.gym.h * q + .85; tl = .05 * s
         if lift:
             self.bar.location = (EX, -.5, z); self.bar.rotation_euler = (0, tl, 0)
             for i, c in enumerate(self.cars): x = (-2.75, 2.75)[i]; c.at(x * cos(tl), -.5, z - x * sin(tl) - .62, 0, tl)
         else:
             self.bar.location = (EX + 60, 0, 0)
-            for i, c in enumerate(self.cars): c.at((-4.9, 4.9)[i], -4.3, HOP[(f + 3 * i) % 6] * 2.4 * amt, .5 * (-1) ** (i + 1), .15 * s * amt)
+            for i, c in enumerate(self.cars): c.at((-4.9, 4.9)[i], -4.3, H * 1.6 * amt, .5 * (-1) ** (i + 1), .10 * s * amt)
         return z

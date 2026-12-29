@@ -67,7 +67,7 @@ def when(name): return int(name[:4]) + {"a": .25, "b": .5, "c": .75}.get(name[4]
 
 
 def finish(src, out, font, capfont, part, L):
-    """L: haze(f), mood(f) -> sad|cold|party|big|day, shake{f: px}, flash{f: 0-1}, cuts(set), notes[(f, x, y)], captions, subs."""
+    """L: confetti (how many: party, big), haze(f), mood(f) -> sad|cold|party|big|day, shake{f: px}, flash{f: 0-1}, cuts(set), notes[(f, x, y)], captions, subs."""
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
     import retro
@@ -83,7 +83,7 @@ def finish(src, out, font, capfont, part, L):
         a = l * 255 + (a - l * 255) * sat + tint * (1 - abs(2 * l - 1)) + np.array((3, -3, 9), np.float32) * np.clip(.5 - l, 0, .5) * 2 + np.array((5, 2, -5), np.float32) * np.clip(l - .5, 0, .5) * 2
         im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); d.fontmode = "1"
         if mood in ("party", "big"):
-            for i in range(120 if mood == "big" else 80):
+            for i in range((L.get("confetti") or (80, 120))[mood == "big"]):
                 q = f + 40 * rr(i, 3); y = (rr(i, 1) * h + q * (5 + 5 * rr(i, 2))) % (h + 20) - 10; x = (rr(i, 4) * w + 9 * sin(q * .3 + i)) % w; b = 3 + (i % 3); fl2 = (int(q) + i) % 4
                 d.rectangle((int(x), int(y), int(x) + (b if fl2 else 1), int(y) + b + (fl2 == 0)), fill=PAL[i % 5])
         for i, (f0, x0, y0) in enumerate(L["notes"]):
@@ -98,7 +98,7 @@ def finish(src, out, font, capfont, part, L):
             if a_ <= f < b_:
                 p0 = T[g]; p1 = T.get(g + 1, p0) if g + 1 < b_ and abs(T.get(g + 1, p0)[0] - p0[0]) < 60 else p0; x, y = (i + (j - i) * (f % 1) for i, j in zip(p0[:2], p1[:2])); q = f - a_; dn = len(p0) > 2 and p0[2]
                 k = 1 - .6 * math.exp(-1.2 * q) * math.cos(1.6 * q); z = max(8, round(76 * k)); ft = ImageFont.truetype(capfont, z); bw = d.textlength(t, font=ft) / 2 + 34 * k; bh = z * .5 + 24 * k
-                X, Y_ = x * 3, y * 3; cx = min(max(X, bw + 26), im.width - bw - 26); cy = min(max(Y_ + (bh + 46 if dn else -bh - 46), 500), 1560) + 6 * math.sin(f * 2 * math.pi / 6); tx = min(max(X, cx - bw + 50), cx + bw - 50); ink = (26, 14, 16)
+                X, Y_ = x * 3, y * 3; cx = min(max(X, bw + 26), im.width - bw - 26); cy = min(max(Y_ + (bh + 46 if dn else -bh - 46), 500), 1560) + (6 * math.sin(f * 2 * math.pi / 6) if not L.get("confetti") else 0); tx = min(max(X, cx - bw + 50), cx + bw - 50); ink = (26, 14, 16)
                 tail = [(tx - 26, cy + bh - 8), (tx + 26, cy + bh - 8), (min(max(X, tx - 60), tx + 60), cy + bh + 44)]
                 if dn: tail = [(a, 2 * cy - b) for a, b in tail]
                 d.polygon([(a + (8 if i == 1 else -8 if i == 0 else 0), b + (0 if i < 2 else 12)) for i, (a, b) in enumerate(tail)] if not dn else [(tail[0][0] - 8, tail[0][1]), (tail[1][0] + 8, tail[1][1]), (tail[2][0], tail[2][1] - 12)], fill=ink); d.rounded_rectangle((cx - bw, cy - bh, cx + bw, cy + bh), radius=bh * .72, fill=(255, 255, 255), outline=ink, width=8); d.polygon(tail, fill=(255, 255, 255))

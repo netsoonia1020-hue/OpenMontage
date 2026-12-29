@@ -160,20 +160,21 @@ class Gym:
         for i, (x, y, c) in enumerate(((-1.62, -.35, RB[1]), (1.62, -.40, RB[5]))):
             q = empty(f"g_kb{i}"); q.location = (x, y, 0); m = cloth(f"kb{i}", c); ball(f"g_kbb{i}", (.19, .19, .18), m, q, (0, 0, .18), 16, 10); t = tube(f"g_kbh{i}", .032, m, 5, q); set_tube(t, [(-.10, 0, .30), (-.12, 0, .42), (0, 0, .48), (.12, 0, .42), (.10, 0, .30)]); smile.put(f"kb{i}", 0, -.20, .18, .24, q); self.ket.append(q)
 
-    def dance(self, f, amt=1.0, t=0.0):
-        k, beat = f % 6, f // 6; s = 1 if beat % 2 == 0 else -1; sq = [.80, .92, 1.08, 1.12, 1.05, .92][k]; H = [0, .05, .16, .20, .12, .02]
-        for i, q in enumerate(self.ads): q.rotation_euler = (0, amt * .13 * s * (-1) ** i, 0); q.scale = (1 + amt * .12 * (1.1 - sq), 1, 1 + amt * .3 * (sq - .95))
-        for i, q in enumerate(self.dumb): j = (f + 3 * (i % 2)) % 6; q.location.z = (.33, .81)[i // 4] + .13 + amt * H[j] * .9; q.rotation_euler = (0, amt * .30 * s * (-1) ** i, 0)
-        for i, q in enumerate(self.bench): q.scale = (1 + amt * .06 * (1.1 - sq), 1, 1 + amt * .16 * (sq - .95))
-        for i, q in enumerate(self.balls): j = (f + 3 * (i % 2)) % 6; h = [.80, .95, 1.10, 1.08, 1.0, .88][j]; q.location.z = amt * H[j] * 3.2; q.scale = (1 + amt * .5 * (1 - h),) * 2 + (1 + amt * (h - 1),); q.rotation_euler = (0, amt * .25 * s, 0)
-        for i, q in enumerate(self.ket): j = (f + 3 * i) % 6; q.location.z = amt * H[j] * 1.4; q.rotation_euler = (0, amt * .4 * s * (-1) ** i, 0)
-        w = self.water; w.location.z = self.wz + amt * H[k] * 1.5; w.rotation_euler = (0, amt * .20 * s, 0); w.scale = (self.wk * (1 + amt * .30 * (1 - sq)),) * 2 + (self.wk * (1 + amt * .55 * (sq - .95)),); self.jug.rotation_euler = (0, amt * -.28 * s, amt * f * .5); self.jug.location.z = 1.05 + amt * H[(f + 5) % 6] * .8       # nobody goes harder
-        self.bag.rotation_euler = (0, amt * .30 * sin(f * pi / 6), amt * f * .05)
-        for i, q in enumerate(self.ring): q.rotation_euler = (0, amt * .26 * sin(f * pi / 6 + i), 0)
-        for i, q in enumerate(self.box): j = (f + 3 * i) % 6; q.scale = (1 + amt * .08 * (1.1 - sq), 1, 1 + amt * .25 * ([.80, .92, 1.08, 1.12, 1.05, .92][j] - .95))
-        for m in self.mills: m.head.rotation_euler = (0, amt * .10 * s, 0); m.head.location.z = 1.30 + amt * .10 * (sq - .9)
-        self.back.scale = (1, 1, 1 + amt * .12 * (sq - .95)); self.back.rotation_euler = (0, amt * .014 * s, 0); self.inbody.rotation_euler = (0, amt * .12 * s, 0)
-        return dict(s=s, hop=amt * H[k], squash=1 + amt * .55 * (sq - .95))
+    def dance(self, f, amt=1.0, hero=None):
+        """The furniture sways together, one slow swing under four beats, and stays out of the way. hero: the one thing this shot is about."""
+        k = f % 6; s = math.sin(f * 2 * pi / 24); sq = [.80, .92, 1.08, 1.12, 1.05, .92][k]; H = [0, .05, .16, .20, .12, .02][k]; A = amt; amt = amt * .35
+        for q in self.ads: q.rotation_euler = (0, amt * .13 * s, 0); q.scale = (1, 1, 1 + amt * .3 * (sq - .95))
+        for i, q in enumerate(self.dumb): q.location.z = (.33, .81)[i // 4] + .13 + amt * H * .9; q.rotation_euler = (0, amt * .40 * s, 0)
+        for q in self.bench: q.scale = (1 + amt * .06 * (1.1 - sq), 1, 1 + amt * .16 * (sq - .95))
+        for q in self.balls: h = [.80, .95, 1.10, 1.08, 1.0, .88][k]; q.location.z = amt * H * 3.2; q.scale = (1 + amt * .5 * (1 - h),) * 2 + (1 + amt * (h - 1),); q.rotation_euler = (0, amt * .5 * s, 0)
+        for q in self.ket: q.location.z = amt * H * 1.4; q.rotation_euler = (0, amt * .5 * s, 0)
+        v = A if hero == "water" else amt; w = self.water; w.location.z = self.wz + v * H * 1.5; w.rotation_euler = (0, v * .24 * s, 0); w.scale = (self.wk * (1 + v * .30 * (1 - sq)),) * 2 + (self.wk * (1 + v * .55 * (sq - .95)),); self.jug.rotation_euler = (0, v * -.28 * s, v * f * .3); self.jug.location.z = 1.05 + v * [.02, 0, .05, .16, .20, .12][k] * .8       # when it is its turn, nobody goes harder
+        self.bag.rotation_euler = (0, A * .22 * s, 0)
+        for q in self.ring: q.rotation_euler = (0, A * .20 * s, 0)
+        for q in self.box: q.scale = (1 + amt * .08 * (1.1 - sq), 1, 1 + amt * .25 * (sq - .95))
+        for m in self.mills: m.head.rotation_euler = (0, amt * .16 * s, 0); m.head.location.z = 1.30 + amt * .10 * (sq - .9)
+        self.back.scale = (1, 1, 1 + amt * .12 * (sq - .95)); self.back.rotation_euler = (0, amt * .014 * s, 0); self.inbody.rotation_euler = (0, A * .10 * s, 0)
+        return dict(s=s, hop=A * H, squash=1 + A * .55 * (sq - .95))
 
     def lamps(self, col, k=1.0):
         e = next(n for n in self.lampm.node_tree.nodes if n.type == "EMISSION")

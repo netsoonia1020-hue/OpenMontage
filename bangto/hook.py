@@ -168,7 +168,7 @@ put(e, F(324), key(96, .06), .05)
 if GYM: put(e, F(18), clank(55, 1.0), .5); put(e, F(HALT * FPS - 1), whistle(.42), .42); put(e, F(323), clank(79, .4), .20); put(e, F(325), clank(76, .4), .16); put(e, SAD, clank(48, 1.2), .6); put(e, SAD, kick, .9)      # a plate; the whistle; everybody grabs something; the bar comes back down
 foot = np.zeros(N)
 if GYM:                                                                      # five storeys, dancing
-    for b in range(56, 68): put(foot, T(b), boing(26, .38), .34); put(foot, T(b), kick, .45)
+    for b in range(56, 68, 2): put(foot, T(b), boing(26, .6), .42); put(foot, T(b), kick, .55)
     for t, m in ((63, 94), (63.5, 97), (67, 97), (67.25, 99), (67.5, 102), (67.75, 106)): put(song, T(t), key(m, .1), .12)
 for q, g in ((330, .34), (336, .42), (339, .48), (342, .54), (345, .60)): put(foot, F(q), wood(.9), .5 * g); put(foot, F(q), kick, 1.1 * g); put(foot, F(q), tong(262 if q < 339 else 294 if q < 345 else 330), .5 * g)       # his shoe
 e += foot
