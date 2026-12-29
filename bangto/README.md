@@ -5,22 +5,23 @@ Short looping dance reels in Blender (`bpy`), finished as chunky pixels.
 Idea: something mildly annoying happens, the stalk on their head spins, they dance.
 Faces never change, however hard they dance.
 
+Current look: plain cherry tomatoes, early-3D-game textures, hard pixels, a milky haze over everything.
+Both have the same small black eyes with one point of light; 방토렐라 also has lashes.
+
 | File | What it does |
 |---|---|
-| `characters.py` | Shared rig, clay materials, vegetable extras, the pigeon 마토 |
-| `duo.py` | The two leads |
-| `look.py` | Render settings, softbox, camera |
-| `subway.py` | Pastel subway set |
-| `ep01.py` | EP01 shots and dance moves (still uses the earlier three-tomato cast) |
-| `dance_test.py` | 8-beat dance loop with the leads |
-| `sheet.py`, `duosheet.py` | Character sheets |
-| `pixel.py` | Pixel finish: 216 px wide, 18 colour steps, scaled 5x |
+| `retro.py` | The leads, generated textures, pen-drawn faces, rooftop set, haze and sticker finish |
+| `retrodance.py` | 16-beat dance loop with the fake-flashback haze gag |
+| `retrosheet.py` | Hero shot and expression sheet |
+| `emoticons.py`, `pfp.py` | 360 px emoticons and profile pictures |
 | `music.py` | Original 150 BPM chiptune, synthesised, no samples |
+| `characters.py`, `moves.py`, `ep01.py` | Shared `pose()` rig and dance moves (`ep01.py` still has the first cast) |
+| `duo.py`, `duo2.py`, `look.py`, `pixel.py`, `subway.py`, others | Earlier clay designs, kept for reference |
 
 Timing: 15 fps at 150 BPM, so one beat is exactly 6 frames.
 
-Needs Python 3.13 with `bpy`, `numpy`, `pillow`, plus `ffmpeg`. Set `BANGTO_FONT` to a Korean
-TTF for the signs in the subway. Renders go to `projects/bangto-ep01/` (not committed).
+Needs Python 3.13 with `bpy`, `numpy`, `pillow`, plus `ffmpeg`. Lettering uses Galmuri (OFL).
+Renders go to `projects/bangto-ep01/` (not committed).
 
-    python dance_test.py OUTDIR 20 0-47
-    python music.py song.wav 3
+    python retrodance.py OUTDIR 0-95
+    python music.py song.wav 2 dream

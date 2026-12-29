@@ -30,7 +30,7 @@ def noise(d, dec, hp=True):
     return (np.diff(x, prepend=0) if hp else x) * np.exp(-t * dec)
 
 
-def song(beats=8):
+def song(beats=8, bum=4, heli=6, dream=None):
     b = np.zeros(int(round(beats * BEAT * SR)))
     lead = ["E5", "E5", "G5", "E5", "D5", "C5", "A4", None, "C5", "D5", "E5", "A5", "G5", "E5", "D5", "B4"]
     bass = [("A2", "E3"), ("A2", "E3"), ("F2", "C3"), ("G2", "D3")]
@@ -49,13 +49,26 @@ def song(beats=8):
         add(b, t + BEAT / 2, noise(.05, 90), .16)
         if k % 2: add(b, t, noise(.13, 26, False), .20)
     for j, f in enumerate((1200, 1500, 1200, 1800)):                          # 엉덩이 뿅뿅
-        add(b, (4 + j / 2) * BEAT, note(f, .07, .5, slide=.5, dec=18), .07)
+        add(b, (bum + j / 2) * BEAT, note(f, .07, .5, slide=.5, dec=18), .07)
     t = np.arange(int(.75 * SR)) / SR                                         # 헬리콥터
-    add(b, 6 * BEAT, noise(.75, .5, False) * (np.sin(2 * np.pi * 22 * t) > .2) * np.clip(t * 4, 0, 1) * np.clip((.75 - t) * 8, 0, 1), .07)
-    return np.tanh(b * 1.25)
+    add(b, heli * BEAT, noise(.75, .5, False) * (np.sin(2 * np.pi * 22 * t) > .2) * np.clip(t * 4, 0, 1) * np.clip((.75 - t) * 8, 0, 1), .07)
+    b = np.tanh(b * 1.25)
+    if dream:                                                                 # 아련 구간: muffled, echoing, sparkly
+        i0, i1 = (int(x * BEAT * SR) for x in dream)
+        f = np.fft.rfft(b); q = np.fft.rfftfreq(len(b), 1 / SR)
+        d = np.fft.irfft(f / (1 + (q / 420) ** 4), len(b))
+        for k, g in ((0.13, .5), (0.27, .32), (0.41, .2)): d = d + np.roll(d, int(k * SR)) * g
+        for j, n in enumerate(["A5", "C6", "E6", "A6", "G6", "E6", "C6", "E6"] * 2):
+            t = dream[0] * BEAT + j * BEAT / 4
+            if t < dream[1] * BEAT - .1: add(d, t, note(hz(n), .5, tri=True, dec=7), .16)
+        e = np.zeros(len(b)); r = int(.02 * SR); e[i0:i1] = 1
+        e = np.convolve(e, np.ones(r) / r, "same")
+        b = b * (1 - e) + d * .9 * e
+        add(b, dream[1] * BEAT - .04, note(700, .16, .5, slide=1.2, dec=16), .3)   # 메롱 뿅
+    return b
 
 
 if __name__ == "__main__":
-    x = np.tile(song(), int(sys.argv[2])); x = x / abs(x).max() * .85
+    x = np.tile(song(16, 4, 12, (8, 11.5)) if len(sys.argv) > 3 else song(), int(sys.argv[2])); x = x / abs(x).max() * .85
     with wave.open(sys.argv[1], "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype("<i2").tobytes())
