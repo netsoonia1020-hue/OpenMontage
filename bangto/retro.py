@@ -57,6 +57,10 @@ def tex(name):
         sh = np.clip((v - 0.62) / 0.38, 0, 1) * (0.35 + 0.65 * fbm(h, w, (2, 30), 3, 3))
         a = a * (1 - 0.6 * sh[..., None]) + np.array((236, 150, 60)) * 0.6 * sh[..., None]
         a += speck(h, w, 520, 0.9, 4) * np.array((22, 40, 24)) - speck(h, w, 26, 1.5, 5) * np.array((60, 22, 12))
+    elif name in ("leek", "egg", "onion2"):   # the other passengers
+        h, w = 128, 256
+        lo, hi = dict(leek=((206, 212, 176), (250, 250, 232)), egg=((66, 34, 104), (116, 72, 160)), onion2=((196, 128, 58), (240, 186, 104)))[name]
+        a = ramp(0.7 * fbm(h, w, (2, 40), 3, 51) + 0.3 * fbm(h, w, (6, 8), 4, 52), (0, lo), (1, hi)) - speck(h, w, 40, 1.0, 53) * 30
     elif name == "acorn":
         h, w = 128, 512
         a = ramp(fbm(h, w, (6, 24), 4, 6), (0, (112, 70, 34)), (1, (176, 122, 70)))
@@ -230,8 +234,9 @@ EXPR = ("smug", "tongue", "side", "blank", "proud", "sorry", "angry", "laugh", "
 def draw_face(who, expr):
     """Pen drawing in body units (x from the middle, z from the ground up). Small, low and close together."""
     R, Hh, P = KINDS[who]["R"], KINDS[who]["H"], 560
+    slim = min(1.0, R / 0.42)
     im = Image.new("RGBA", (int(2 * R * P), int(Hh * P))); d = ImageDraw.Draw(im)
-    F, z0 = 1.24, 0.345                              # whole-face zoom, about this height
+    F, z0 = 1.24 * slim, 0.345                              # whole-face zoom, about this height
     X, Y = lambda x: (x * F + R) * P, lambda z: (Hh - z0 - (z - z0) * F) * P
 
     def line(pts, w=0.023, col=INK):
@@ -281,7 +286,8 @@ def draw_face(who, expr):
         for s in (-1, 1): line([(s * (g + 0.042), e + 0.034), (s * (g - 0.036), e), (s * (g + 0.042), e - 0.034)])
         lashes(0, "cross")
 
-    for s in (-1, 1): dot(s * (g + (0.112 if her else 0.095)), m + (0.010 if her else 0.018), 0.044, 0.028, PINK if her else (255, 112, 84, 255))
+    if who in ("tori", "rella"):
+      for s in (-1, 1): dot(s * (g + (0.112 if her else 0.095)), m + (0.010 if her else 0.018), 0.044, 0.028, PINK if her else (255, 112, 84, 255))
     if expr == "smug":
         eyes()
         if not her: brow(-1); brow(1, 0.026)
@@ -312,6 +318,7 @@ def draw_face(who, expr):
 
 
 # ---------- the leads ----------
+KINDS.update({"leek": dict(R=0.27, H=0.98, lobes=0, top=-0.10, p=2.6), "egg": dict(R=0.36, H=0.92, lobes=0, top=-0.26, p=2.2), "onion2": dict(R=0.45, H=0.70, lobes=0, top=-0.10, p=2.1)})
 KINDS.update({"tori": dict(R=0.53, H=0.76, lobes=0, top=-0.17, p=2.3), "rella": dict(R=0.46, H=0.86, lobes=0, top=-0.20, p=2.3)})
 
 
@@ -325,7 +332,7 @@ class Toy(Character):
         n = self.name = name or who
         self.root = empty(n); self.body = empty(n + "_body", self.root)
         self.prof = superellipse_profile(self.R, self.H, k["top"], n=18, p=k["p"])
-        skin_tex = "tomato" if who == "tori" else "tomato2"
+        skin_tex = dict(tori="tomato", rella="tomato2").get(who, who)
         plain = T(skin_tex, rough=0.34, spec=0.55)
         self.skin = material(n + "_skin", plain.node_tree.nodes["Image Texture"].image, 0.34, 0.55, face=(self.R, self.H))
         self.mesh = lathe(n + "_mesh", self.prof, self.skin, self.body, 28)
@@ -361,6 +368,13 @@ class Toy(Character):
     def _hat(self):
         """Just the calyx: five fat petals and a stubby stalk, solid enough for a keyring. This is the part that spins."""
         c, leaf = self.crown, T("leaf", rough=0.6)
+        if self.kind == "leek":
+            for i, (dx, h) in enumerate(((-0.17, 0.42), (0.19, 0.38), (0.02, 0.56))):
+                t = tube(f"{self.name}_lf{i}", 0.072, leaf, 3, c); t.data.bevel_resolution = 1
+                set_tube(t, [(dx * 0.4, 0, -0.10), (dx * 0.8, 0, h * 0.55), (dx * 1.6, 0, h)])
+            return
+        if self.kind == "onion2":
+            ball(self.name + "_tip", (0.10, 0.10, 0.15), T("onion2"), c, (0, 0, 0.0)); ball(self.name + "_spr", (0.04, 0.04, 0.11), leaf, c, (0, 0, 0.15)); return
         for i in range(5):
             h = empty(f"{self.name}_ph{i}", c); h.rotation_euler = (0, 0, 2 * math.pi * i / 5 + 0.32)
             ball(f"{self.name}_pt{i}", (0.150, 0.078, 0.036), leaf, h, (0.140, 0, 0.004), 10, 6).rotation_euler = (0, 0.24, 0)

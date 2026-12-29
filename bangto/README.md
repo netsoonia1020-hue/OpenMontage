@@ -12,6 +12,7 @@ Both have the same small black eyes with one point of light; 방토렐라 also h
 |---|---|
 | `retro.py` | The leads, generated textures, pen-drawn faces, rooftop set, haze and sticker finish |
 | `retrodance.py` | 16-beat dance loop with the fake-flashback haze gag |
+| `metro.py`, `metroep.py`, `metrosound.py` | EP01: a subway where the seats, straps, poles, adverts and the train itself dance along |
 | `retrosheet.py` | Hero shot and expression sheet |
 | `emoticons.py`, `pfp.py` | 360 px emoticons and profile pictures |
 | `music.py` | Original 150 BPM chiptune, synthesised, no samples |
