@@ -167,7 +167,10 @@ def gingham(c): n = c.name; w = cloth(n + "_w", (255, 253, 248)); onepiece(c, ch
 def black(c): n = c.name; w = cloth(n + "_w", (255, 253, 248)); onepiece(c, cloth(n + "_bk", (46, 42, 60)), w, cloth(n + "_ac", (150, 96, 250)), cloth(n + "_sh", (30, 26, 34)))
 
 
-LOOKS = dict(polka=polka, gingham=gingham, black=black, tweed=tweed, trench=trench, pyjama=pyjama)
+def hanbok(c): n = c.name; w = cloth(n + "_w", (255, 253, 248)); onepiece(c, dots(n + "_hb", (236, 44, 84), (255, 206, 84)), w, cloth(n + "_ac", (40, 190, 160)), cloth(n + "_sh", (255, 206, 84)), cloth(n + "_hm", (255, 206, 84)))
+
+
+LOOKS = dict(hanbok=hanbok, polka=polka, gingham=gingham, black=black, tweed=tweed, trench=trench, pyjama=pyjama)
 
 
 def boss(c):
@@ -193,4 +196,5 @@ def dress(c, look="polka"):
     for i in [q for q in bpy.data.images if q.name.startswith(f"face_{c.kind}_")]: i.name = "old_" + i.name
     c.expr("smug")
     if c.kind == "rella": roller(c); LOOKS[look](c)
+    elif look == "hanbok": suit(c, (64, 168, 232), (255, 206, 84), ((236, 44, 84), (255, 206, 84)))
     else: suit(c)
