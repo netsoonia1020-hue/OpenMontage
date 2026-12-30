@@ -133,7 +133,7 @@ def street(f, pu):
         v = M @ Vector((d * .95, 0, ST.com.h + .10))
         if f >= G2 or f < S1 or R2 + 6 <= f < S2: C.act(c, f, v.x, v.y - .3, v.z, 1, 1.6, i=i, hands=SIT[(B.n(f) + i) % 8])
         else: c.expr("wince" if m < 1 else "blank"); c.pose(x=v.x, y=v.y - .3, z=v.z, scale=1.6, lean=o.rotation_euler[1], hands=WOO, crown=0)
-    C.light(f, "night", (EX, -3, 4), 2.9, COL, pu=pu); K.aim(f, (EX + lerp(-1.8, 1.8, ease(g / 102)), -26.5 + 1.6 * pu, 6.0), (EX, 0, 6.9), 34, .03 * s * (not no))
+    C.light(f, "night", (EX, -3, 4), 2.9, COL, pu=pu); K.aim(f, (EX + lerp(-1.8, 1.8, ease(g / 102)), -28.6 + 1.6 * pu, 6.2), (EX, 0, 7.1), 34, .03 * s * (not no))
 
 
 if __name__ == "__main__": main(sys.modules["__main__"])
