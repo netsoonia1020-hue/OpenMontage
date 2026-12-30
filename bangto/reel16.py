@@ -49,7 +49,7 @@ BLD = []
 def pose(f):
     t, r = K.two; a = 1.0 if party(f) else 0.0; K.smile.set_all("party" if a else "smile", B.n(f) // 4); K.sweat.place([], f); K.tie(f >= DROP); pu = B.pump(f) * a
     C.gone(*staff); K.hair.set((0,) * 4 if not a else (1,) * 4, B.sway(f, 2) * a); HALO[0].location = (70, 0, -30); BG.at(70, 0, -30, 0, B, 0); [b.wag() for b in BM]; [x.at(70, 0, -30, 0, B) for x in FI]; IR.o.location.z = -30
-    if f < V2: CT.pose(f, B, a); CT.snow(f)
+    if f < V2: CT.pose(f, B, a); CT.snow(f, y=-3.0 if f < SAD or f >= DROP else 1.2)
     if f < DROP: story(f)
     elif f < V2: C.light(f, "party", (0, -1, .4), 1.2, [((1, .7, .3), (.4, .6, 1))] * 3, pu=pu); tails(f, pu)
     elif f < OUT: versus(f, pu)
