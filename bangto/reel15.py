@@ -17,7 +17,7 @@ def hud(d, f, font):
     """How many times they have been asked."""
     from PIL import ImageFont
     v = 0 if f < ASK else 1 + (f - ASK) // 4 if f < SAD else 5 if f < DROP else 5 + (f - DROP) // 4 if f < WIN else 0; ft = ImageFont.truetype(font, 60); k = dict(font=ft, stroke_width=9, stroke_fill=(90, 14, 40)); d.fontmode = "1"
-    d.text((64, 276), "잔소리", fill=(255, 255, 255), **k); d.text((64 + d.textlength("잔소리", font=ft) + 36, 276), f"{v}콤보" if f < WIN else "완납", fill=(255, 216, 80) if v or f >= WIN else (190, 255, 210), **k)
+    d.text((64, 276), "잔소리", fill=(255, 255, 255), **k); d.text((64 + d.textlength("잔소리", font=ft) + 36, 276), f"{int(v)}콤보" if f < WIN else "완납", fill=(255, 216, 80) if v or f >= WIN else (190, 255, 210), **k)
 
 
 LOOK = dict(mood=lambda f: "sad" if SAD <= f < WORD else "big" if f >= OUT else "party" if party(f) else "day", haze=lambda f: .30 if SAD <= f < WORD else .04, hud=hud,
