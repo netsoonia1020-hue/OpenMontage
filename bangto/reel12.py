@@ -124,7 +124,7 @@ def outside(f, pu):
     [q.location.__setitem__(2, -20) for q in ST.tree]; ST.moon.location.z = 21
     if f < WIN:
         x = ride(f); climb = f < TOP; D = (-5.5, 0, 5.5); CO.pose(f, B, [x + d for d in D]); ST.pole.location = (EX, 0, -40); ST.bar.location = (EX, 0, -40); [c.at(0, 0, -40) for c in ST.cars]; [h.pose(60 + i, 30) for i, h in enumerate(ST.flats)]; from mathutils import Matrix, Vector
-        for i, H in enumerate((ST.chick, ST.com, ST.cu)): v = S_.slope(x + D[i]); w = B.sway(f, 2, i); CO.seat(H, i, x + D[i], B, f, (.35 + .25 * w, .35 - .25 * w) if climb else (1.0 + .08 * w, 1.0 - .08 * w), .5 * clamp(-v * 1.2) + B.hop(f, .8))
+        for i, H in enumerate((ST.chick, ST.com, ST.cu)): v = S_.slope(x + D[i]); w = B.sway(f, 2, i); CO.seat(H, i, x + D[i], B, f, (.35 + .25 * w, .35 - .25 * w) if climb else (1.0 + .08 * w, 1.0 - .08 * w), .5 * clamp(-v * 1.2) + B.hop(f, .8), back=0 if i == 1 else .6 * ease((f - 370) / 8))
         ST.hold(); M = Matrix.LocRotScale(ST.com.o.location, ST.com.o.rotation_euler, ST.com.o.scale); a_ = ST.com.o.rotation_euler[1]
         for i, (c, d) in enumerate(((t, -1.0), (r, 1.0))): v = M @ Vector((d, -.5, ST.com.h + .10)); C.act(c, f, v.x, v.y, v.z, 1, 1.5, i=i, lean=a_ * .9, hands=None if climb else WOO, e=("laugh", "tongue") if climb or g > 60 else "wince" if i else "blank")
         z = S_.zt(x); lag = 1.6 * ease((g - 42) / 8); C.light(f, "night", (EX + x, -1, z + 4), 2.6, COL, pu=pu); u = over(g + 1, 10); K.aim(f, (EX + x + lerp(4.5, -1.5, ease(g / 60)) , -24.5 - 2 * (1 - u) + pu, max(2.4, z * .8 + 1.6)), (EX + x + lag, 0, z + 4.4), 33, .03 * s - .05 * clamp((g - 40) / 6) * clamp((62 - g) / 8))

@@ -94,9 +94,9 @@ class Coaster:
         for i, (e, x) in enumerate(zip(self.cart, xs)): e.location = (EX + x, -.5, zt(x) + .08); e.rotation_euler = (0, -slope(x), 0)
         for i, e in enumerate(self.bar): e.scale = (1, 1, b.sq(f + 2 * i, .8)); e.rotation_euler = (0, .05 * b.sway(f, 4, i), 0)
 
-    def seat(self, H, i, x, b, f, arms, hop=0.0, sit=.75):
+    def seat(self, H, i, x, b, f, arms, hop=0.0, sit=.75, back=0.0):
         """Put a building in cart i."""
-        a = -slope(x); H.pose(x, 0, 1, 0, b.sq(f, .8), 0, 0, arms, 0, .30); up = sit + hop; H.o.location = (EX + x + up * sin(a), -.35, zt(x) + .08 + up * cos(a)); H.o.rotation_euler = (0, a + .05 * b.sway(f, 4, i), 0)
+        a = -slope(x); H.pose(x, 0, 1, 0, b.sq(f, .8), 0, 0, arms, 0, .30); up = sit + hop; H.o.location = (EX + x + up * sin(a), -.35 + back, zt(x) + .08 + up * cos(a)); H.o.rotation_euler = (0, a + .05 * b.sway(f, 4, i), 0)
 
 
 def door(font):
