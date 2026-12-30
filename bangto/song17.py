@@ -35,8 +35,8 @@ for i in range(6): put(fx, F(120 + 8 * i), PAT, .42)
 plop = norm(mixdown((slide(52, 76, .16, 5), 1), (nz(.06, 600, 40, 3000), .35)))
 for i, f in enumerate((176, 184, 192)): put(fx, F(f - 6), slide(88 - 3 * i, 70, .36, 1.5), .10); put(fx, F(f), plop, .60); put(fx, F(f + 1), ding(79 + 4 * i, .5), .20)
 put(fx, F(200), plop, .7); put(fx, F(200), ding(91, .7), .24); [put(fx, F(204 + i), tock(80 + 3 * i, .04), .08) for i in range(8)]
-for f in (232, 248, 264): put(fx, F(f - 13), slide(50, 76, .7, 1.4), .16); put(fx, F(f - 13), whoosh(.7), .22); put(fx, F(f), kick(30, 90, .5, 6), .9); put(fx, F(f), nz(.25, 200, 12, 1600), .30)
-put(fx, F(272), slide(96, 60, .5, 1.5), .18); put(fx, F(280), kick(28, 80, .7, 5), .95); put(fx, F(280), ding(89, .8), .30)
+for f in (232, 248, 264): [put(fx, F(f - 11 + 4 * j), tock(76 + j, .05), .14) for j in (0, 1)]; put(fx, F(f), norm(mixdown((nz(.08, 300, 30, 2600), 1), (kick(40, 110, .25, 9), .9))), .55); put(fx, F(f) + .06, slide(90, 58, .62, 1.6), .16); put(fx, F(f + 11), ding(60, .4), .08)      # tap, tap, gone
+[put(fx, F(272 + 2 * j), tock(70 - 2 * j, .05), .16) for j in range(4)]; put(fx, F(280), kick(28, 80, .7, 5), .85); put(fx, F(280), slide(98, 50, 1.45, 1.3), .20); put(fx, F(280), whoosh(1.2), .20); put(fx, F(280), meow(76, 80, 70, .4), .16)      # and that was the Earth
 for f in (168, 216, 304): put(fx, F(f) - .3, whoosh(.32), .22)
 put(fx, F(316), meow(79, 84, 76, .4), .22)
 voices([(V_OFF, 1, 1.55, .95), (V_SAD, 78, F(100) - F(78), .85), (V_DANCE, 100, 1.08, .98)])

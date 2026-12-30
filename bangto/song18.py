@@ -33,9 +33,9 @@ def ppyong(k=1.0): return norm(mixdown((slide(70 * 1, 98, .09, 3), .9), (slide(9
 [put(fx, F(110 + 10 * i), tock((60, 67, 74)[i % 3], .10), .30) for i in range(6)]
 for i in range(5): f = 170 + 10 * i; put(fx, F(f), ppyong(), .50 + .12 * (i == 4)); put(fx, F(f), KK, .5); put(fx, F(f - 2), whoosh(.14), .16)
 put(fx, F(210), kick(30, 90, .5, 6), .9); [put(fx, F(212 + 2 * i), ding(88 + 3 * (i % 2), .3), .08) for i in range(4)]
-[put(fx, F(f), tock(60 + 4 * i, .12), .34) for i, f in enumerate((220, 230, 240))]; put(fx, F(246), whoosh(.3), .30)
-for f, g in ((250, .75), (280, .6), (285, .6), (290, .75)): put(fx, F(f), ppyong(), g); put(fx, F(f), kick(28, 90, .6, 5), .95)
-put(fx, F(252), slide(60, 90, .8, 1.5), .14); [put(fx, F(f), tock(60 + 4 * i, .12), .34) for i, f in enumerate((260, 270))]
+for i in range(8): put(fx, F(220 + 5 * i), slide(58 + 3 * (i % 4), 74 + 3 * (i % 4), .10, 1.5), .16)      # up, down, up
+for f, g in ((230, .7), (240, .7), (250, .7), (275, .6), (280, .6), (285, .6), (290, .6), (295, .8), (300, .4), (310, .4), (320, .4), (330, .4)): put(fx, F(f), ppyong(), g); put(fx, F(f), kick(28, 90, .3, 8), .5)
+put(fx, F(260), tock(48, .12), .5); put(fx, F(260), ding(84, .5), .18); [put(fx, F(262 + 2 * i), tock(62 + 2 * i, .05), .12) for i in range(4)]      # caught it
 for f in (170, 220, 300): put(fx, F(f) - .3, whoosh(.32), .24)
 put(fx, F(310), ding(96, .7), .22)
 voices([(V_OFF, 2, 1.25, .95), (V_SAD, 68, F(90) - F(68), .85), (V_DANCE, 90, 1.08, .98)])

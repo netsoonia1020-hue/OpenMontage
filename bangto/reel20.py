@@ -1,13 +1,13 @@
 """EP20, one seat. The one in front of us is getting off. No. Yes! "자리 났다아~!!" and it lasted 0.3 seconds. 150 BPM (P=6), 24 s. Balkan brass that keeps stopping, on the train from the first episode.
-First verse: chairs that are not there. Second: musical chairs, one stool, five people. Third: the buildings play, and the last one standing has learned something from the first verse."""
+First verse: chairs that are not there. Second: musical chairs, one stool, five people. Third: the chairs go on strike, and then they sit down."""
 import studio
 from studio import *
 P, END = 6, 360
 FREE, GONE, HMM, SAD, WORD, BUILD, DROP, V2, STOP, GO, OUT, S1, R2, S2, G2, WIN = 22, 40, 56, 70, 92, 103, 108, 156, 180, 192, 216, 240, 252, 288, 300, 318
 SHOTS = {0, FREE, GONE, HMM, SAD, WORD, BUILD, DROP, V2, OUT, WIN, END}
 SUBS = []
-CAPTIONS = [(0, 13, "내리나..?", 124, WH), (13, FREE, "(안 내림)", 124, Y), (FREE, GONE, "자리 났다~!!", 132, WH), (GONE, HMM, "(0.3초 컷)", 124, Y), (HMM, SAD, "(아직 30분 남음)", 124, Y), (SAD, WORD, "난 슬플 때...", 472, WH), (WORD, DROP + 3, "춤을 춰!!!", 124, Y), (DROP + 4, V2 - 2, "(투명의자 앉는 중)", 124, Y), (V2 + 1, STOP, "(음악 멈추면 앉기)", 124, Y), (STOP + 6, OUT - 1, "(다 앉았음)", 124, Y), (OUT + 1, S1, "(건물도 한판)", 124, Y), (S2 + 7, WIN - 1, "(투명의자 있음)", 124, Y), (WIN + 1, END, "오늘의 1등", 124, WH), (WIN + 8, END, "바닥", 170, Y)]
-SAYS = [(3, 13, "가방 챙기는 중", "onion2_mesh", 1.4), (GONE + 5, HMM, "선착순 ㅋㅋ", "leek_mesh", 1.5), (DROP + 8, V2 - 3, "의자 어디 감 ㅋㅋ", "leek_mesh", 1.5), (V2 + 5, STOP - 1, "나 하나인데?", "stl", -.95), (GO + 3, OUT - 1, "나 죽음 ㅋㅋ", "tori_mesh", -1.35), (S1 + 3, R2, "어 나는?", "hchk", 4.6), (G2 + 1, WIN, "완전 편함 ㅋㅋ", "hcom", 7.4), (WIN + 12, END, "자리 많음 ㅋㅋ", "flr", 2.75)]
+CAPTIONS = [(0, 13, "내리나..?", 124, WH), (13, FREE, "(안 내림)", 124, Y), (FREE, GONE, "자리 났다~!!", 132, WH), (GONE, HMM, "(0.3초 컷)", 124, Y), (HMM, SAD, "(아직 30분 남음)", 124, Y), (SAD, WORD, "난 슬플 때...", 472, WH), (WORD, DROP + 3, "춤을 춰!!!", 124, Y), (DROP + 4, V2 - 2, "(투명의자 앉는 중)", 124, Y), (V2 + 1, STOP, "(음악 멈추면 앉기)", 124, Y), (STOP + 6, OUT - 1, "(다 앉았음)", 124, Y), (OUT + 1, S1, "(의자들 파업함)", 124, Y), (R2 + 1, S2 - 1, "(이제 의자가 앉음)", 124, Y), (S2 + 7, WIN - 1, "(사장님 의자까지)", 124, Y), (WIN + 1, END, "오늘의 1등", 124, WH), (WIN + 8, END, "의자", 170, Y)]
+SAYS = [(3, 13, "가방 챙기는 중", "onion2_mesh", 1.4), (GONE + 5, HMM, "선착순 ㅋㅋ", "leek_mesh", 1.5), (DROP + 8, V2 - 3, "의자 어디 감 ㅋㅋ", "leek_mesh", 1.5), (V2 + 5, STOP - 1, "나 하나인데?", "stl", -.95), (GO + 3, OUT - 1, "나 죽음 ㅋㅋ", "tori_mesh", -1.35), (OUT + 4, S1 - 1, "우리도 좀 앉자", "chr1", 2.75), (S1 + 3, R2, "어 나??", "tori_mesh", 1.5), (R2 + 8, R2 + 30, "오 편함 ㅋㅋ", "chr2", 1.8), (S2 + 8, WIN - 1, "자리 좋네 ㅋㅋ", "chrb", 4.6), (WIN + 12, END, "출발 ㅋㅋ", "chr2", 2.35)]
 CUT = dict(hook=(300, 318, "지하철", "빈자리 특 ㅋㅋ"), y=404, seg=[(0, END)])
 KIT = dict(looks=("suit", "gingham"), arm=.42)
 party = lambda f: f >= DROP
@@ -22,7 +22,7 @@ def hud(d, f, font):
 
 
 LOOK = dict(mood=lambda f: "sad" if HMM <= f < WORD else "big" if f >= OUT else "party" if party(f) else "day", haze=lambda f: .30 if SAD <= f < WORD else .04, hud=hud,
-            shake={GONE + 2: 8, GONE + 3: 5, DROP: 5, DROP + 1: 3, DROP + 25: 7, DROP + 26: 4, V2: 5, STOP + 4: 6, STOP + 6: 7, STOP + 8: 5, OUT: 5, S1 + 5: 10, S1 + 6: 6, S2 + 5: 10, S2 + 6: 6, S2 + 9: 6, WIN: 4}, flash={FREE + 3: .3, GONE + 2: .35, WORD: .3, DROP: .55, DROP + 1: .2, V2: .5, OUT: .55, WIN: .3})
+            shake={GONE + 2: 8, GONE + 3: 5, DROP: 5, DROP + 1: 3, DROP + 25: 7, DROP + 26: 4, V2: 5, STOP + 4: 6, STOP + 6: 7, STOP + 8: 5, OUT: 5, S1: 5, S2 + 5: 10, S2 + 6: 6, S2 + 9: 6, WIN: 4}, flash={FREE + 3: .3, GONE + 2: .35, WORD: .3, DROP: .55, DROP + 1: .2, V2: .5, OUT: .55, WIN: .3})
 HA, HB = ((-1.3, -.4, 1.5), (.8, -1.2, .3)), ((-.8, -1.2, .3), (1.3, -.4, 1.5)); KA, KB = ((-1.35, -.5, .9), (1.35, -.5, .9)), ((-1.2, -.6, 1.6), (1.2, -.6, 1.6))
 SIT = [HA, HA, HB, HB, KA, KB, KA, KB]
 WOO = ((-.65, -.4, 2.1), (.65, -.4, 2.1)); LAP = ((-.5, -1.3, .3), (.5, -1.3, .3)); RUN = [((-.9, -1.1, .9), (1.1, .4, .5)), ((-1.1, .4, .5), (.9, -1.1, .9))]
@@ -31,21 +31,19 @@ hop = lambda g, n=5: abs(sin(pi * g / n))
 
 
 def build(K):
-    global B, C, TR, BN, GM, AR, FL_, ST, HALO, EX, seat, BLD, FOLK, chief, SEATS
-    import seat, town, cast, feast, office; from street import EX; from metro import SEATS
-    B = K.beat; C = cast.Cast(K, P, SIT, DROP); TR = seat.Car(K.font, morning=True); BN, GM, FL_ = seat.Bench(), seat.Game(K.font), seat.tile(K.font); AR = [seat.Air(f"air{i}") for i in range(3)]; AR[2].o["far"] = 20.0; chief = K.boss(); chief.ARM = .36; FOLK = {k: office.Staff(k, k, c) for k, c in (("leek", (255, 206, 84)), ("onion2", (90, 160, 255)), ("egg", (255, 130, 178)))}
+    global B, C, TR, GM, AR, strike, SQ, CH, BIG, TOPS, seat, FOLK, chief, SEATS
+    import seat, cast, office, strike; from metro import SEATS
+    B = K.beat; C = cast.Cast(K, P, SIT, DROP); TR = seat.Car(K.font, morning=True); GM = seat.Game(K.font); AR = [seat.Air(f"air{i}") for i in range(3)]; chief = K.boss(); chief.ARM = .36; FOLK = {k: office.Staff(k, k, c) for k, c in (("leek", (255, 206, 84)), ("onion2", (90, 160, 255)), ("egg", (255, 130, 178)))}
     for c in FOLK.values(): c.ARM = .36
-    ST = town.Town(K.font); feast.road(); HALO = cast.halo(K, "halo", 1.75, (0, 176, 92), (255, 206, 84)); BLD = [ST.chick, ST.com, ST.cu, ST.flats[0]]
-    for h in BLD:
-        for o in (h.o, *h.o.children_recursive): o["far"] = 14.0
+    SQ = strike.Square(); CH = [strike.Chair(f"chr{i}", c, w, K.font, d) for i, (c, w, d) in enumerate((((255, 206, 70), "허리 아픔", 1), ((90, 160, 255), "우리도 앉자", 1), ((40, 200, 120), "무겁다", 1), ((255, 130, 178), "휴가 내놔", -1), ((150, 110, 240), "나 의자임", -1)))]; BIG = strike.Chair("chrb", (70, 50, 80)); BIG.o["far"] = 30.0
+    TOPS = {c: max(v[2] for v in K.bpy.data.objects[c.name + "_mesh"].bound_box) * K.bpy.data.objects[c.name + "_mesh"].scale[2] for c in (*K.two, *FOLK.values(), chief)}
     for c in (*K.two, *FOLK.values(), chief):
         for o in (c.root, *c.hands, *c.feet): o["far"] = 12.0
-    sky(K.bpy.data.objects["st_sky"], [(0, (0, 110, 130)), (.5, (40, 180, 160)), (.8, (255, 190, 120)), (1, (255, 140, 100))], 16, (220, 250, 230), 57)
 
 
 def pose(f):
     t, r = K.two; a = 1.0 if party(f) else 0.0; K.smile.set_all("party" if a and not still(f) else "smile", B.n(f) // 4); K.sweat.place([], f); K.tie(f >= DROP); pu = B.pump(f) * a * (not still(f))
-    C.gone(*FOLK.values(), chief); K.hair.set((0,) * 4 if not a else (1,) * 4, B.sway(f, 2) * a); HALO[0].location = (70, 0, -30); FL_.at(70, 0, -30, 0, B, 0); [q.at(70, 0, -60) for q in AR]; [e.location.__setitem__(2, -40) for e in BN.r]      # those are for buildings
+    C.gone(*FOLK.values(), chief); K.hair.set((0,) * 4 if not a else (1,) * 4, B.sway(f, 2) * a); [c.at(70, 0, -60, 0, B, 0) for c in (*CH, BIG)]; [q.at(70, 0, -60) for q in AR]
     if f < V2: TR.dance(f - DROP if a else 0, a * .8, f / 15); TR.lamps((1, .97, .92), 1.0)
     if f < DROP: story(f)
     elif f < V2: C.light(f, "party", (0, -1, .4), 1.25, [((.5, 1, .75), (1, .7, .4))] * 3, pu=pu); air(f, pu)
@@ -97,43 +95,23 @@ def stool(f, pu):
     u = ease((f - STOP) / 6) if f >= STOP else 0; K.aim(f, (X + .3 * s * (not still(f)), lerp(-8.6, -9.0, u) + .7 * pu, lerp(1.7, 2.1, u)), (X, 0, lerp(1.45, 2.15, u)), 41, .035 * s * (not still(f)))
 
 
-def spot(i, f):
-    """Where a building is while there is music."""
-    a = 2 * pi * (i / 4 + (f - OUT) / 32) + pi * .75; return -.4 + 5.6 * cos(a), 1.7 - 5.4 * sin(a), a
-
-
-CH1, CH2 = {1: 0, 2: 1, 3: 2, 0: 3}, {2: 0, 0: 1, 3: 2, 1: 3}                # who gets which seat. 3 is not a seat
-def chair(j): return (-2.7 + (j - 1) * 3.9, .6, 1.62) if j < 3 else (4.9, -2.6, 0)
-
-
 def street(f, pu):
-    from mathutils import Matrix, Vector
-    t, r = K.two; s = B.sway(f, 4); g = f - OUT; COL = [((.5, 1, .75), (1, .7, .4)), ((1, .85, .45), (.5, .9, 1)), ((.6, 1, .7), (1, .6, .7))]; ST.moon.location = (EX + 4.4, 26, 23); ST.moon.rotation_euler = (0, .25 * s, 0); [q.location.__setitem__(2, -20) for q in ST.tree]; ST.pole.location = (EX, 0, -40); ST.bar.location = (EX, 0, -40)
-    if f >= WIN:
-        BN.pose(f, B, 60); BN.o.location.z = -40; g = f - WIN; u = over(g + 1, 7); y = -8.4; ST.dance(f, 1); ST.hold(); C.light(f, "night", (EX, y, 0), 1.2, COL, pu=pu); FL_.at(EX, y, lerp(-2.8, 0, u), f, B, .8, 1.08); FL_.arm.at(.6 + .8 * B.sway(f, 2), .6 - .8 * B.sway(f, 2)); [C.act(c, f, EX + x, y - .7, 0, 1, .88, i=i, hands=SIT[(B.n(f) + i) % 8]) for i, (c, x) in enumerate(((t, -1.36), (r, 1.36)))]
-        HALO[0].location = (EX, y + 1.0, 1.5 + B.hop(f, .8)); HALO[1].rotation_euler = (0, f * .06, 0); HALO[0].scale = (B.sq(f, .5) * .98,) * 3; K.aim(f, (EX, y - lerp(5.9, 7.1, u) + pu, 1.55), (EX, y, 1.75), 36, .03 * s); return
-    BN.o.location.z = 0; no = still(f); BN.pose(0 if no else f, B, 21.0, 4.4, 0)
-    for i, h in enumerate(BLD):
-        CHS, st = (CH1, S1) if f < R2 or f < S2 and f < R2 + 6 else (CH2, S2); j = CHS[i]; X1, Y1, Z1 = chair(j)
-        if f < S1 or R2 + 6 <= f < S2: m, back = 0, 0
-        elif f < R2 or f >= S2: m, back = clamp((f - st + 1) / 5), 0
-        else: m, back = 1 - clamp((f - R2 + 1) / 6), 1
-        fr = min(f, st) if not back else f; x0, y0, a = spot(i, fr); tw = clamp(-sin(a), -1, 1) * .55
-        if m == 0: ph = 2 * pi * f / 12 + i; h.pose(x0, y0, 1, .5 * abs(sin(ph)), 1 + .06 * sin(2 * ph), .14 * tw, tw, (.7 + .6 * sin(ph), .7 - .6 * sin(ph)), 0, 1.35, None, (ph, tw * .8, 1, .9, .6)); continue
-        x, y = lerp(x0, X1, m), lerp(y0, Y1, m); q = f - st - 4; land = exp(-max(0, q) * .4) * (q >= 0)
-        if m < 1: h.pose(x, y, 1, 0, 1 + .14 * sin(pi * m), tw * .2, tw * (1 - m), (1.25, 1.25), 0, 1.3); h.o.location.z = Z1 * m + 3.2 * sin(pi * m)
-        elif j < 3: seat.sit(h, x, y, Z1 + (0 if no else .45 * B.hop(f + 3 * j, 1)), B, 0 if no else f, 0 if no else .08 * s, 1 - .22 * land if no else B.sq(f, .9), (.3, .3) if no else (.6 + .5 * B.sway(f, 2, j), .6 - .5 * B.sway(f, 2, j)), j)
-        else:                                                            # four into three
-            v = over(q - 3, 4) if st == S2 and q > 3 else 0
-            if v > 0: AR[2].at(EX + x, y + .2, 0, 3.24 * min(1, v), 0 if no else .05 * s); seat.sit(h, x, y, 1.62 * v + (0 if no else .45 * B.hop(f, 1)), B, 0 if no else f, 0 if no else .10 * s, 1 if no else B.sq(f, 1.0), (1.0, 1.0) if no else (.8 + .6 * B.sway(f, 2), .8 - .6 * B.sway(f, 2)), 3)
-            else: h.pose(x, y, 1, 0, 1 - .16 * land, .07 * sin(q * 1.2), .35 * sin(q * .9) * (q > 2), (.15, .15), 0, 1.3)
-    for i, h in enumerate(ST.flats[1:]): h.pose((i - 1.5) * 5.4, 11.5 + i % 2, 1, B.hop(f + i, 1.6), B.sq(f, .8), .07 * s * (1 - 2 * (i % 2)), 0, (.9, .9), 0, 1.6)
-    ST.hold(); [c.at((-6.4, 6.4)[i], -7.2, B.hop(f + 3 * i, .5), .5 * (-1) ** (i + 1), .1 * s) for i, c in enumerate(ST.cars)]; o = ST.com.o; M = Matrix.LocRotScale(o.location, o.rotation_euler, o.scale)
-    for i, (c, d) in enumerate(((t, -1), (r, 1))):
-        v = M @ Vector((d * .95, 0, ST.com.h + .10))
-        if f >= G2 or f < S1 or R2 + 6 <= f < S2: C.act(c, f, v.x, v.y - .3, v.z, 1, 1.6, i=i, hands=SIT[(B.n(f) + i) % 8])
-        else: c.expr("wince" if m < 1 else "blank"); c.pose(x=v.x, y=v.y - .3, z=v.z, scale=1.6, lean=o.rotation_euler[1], hands=WOO, crown=0)
-    C.light(f, "night", (EX, -3, 4), 2.9, COL, pu=pu); K.aim(f, (EX + lerp(-1.8, 1.8, ease(g / 102)), -28.6 + 1.6 * pu, 6.2), (EX, 0, 7.1), 34, .03 * s * (not no))
-
-
+    """Fifty years of this."""
+    t, r = K.two; X = strike.QX; s = B.sway(f, 2); g = f - OUT; no = still(f); COL = [((1, .85, .5), (.5, 1, .75)), ((1, .65, .6), (.7, 1, .7)), ((1, .9, .6), (1, .6, .7))]; a = 0 if no else 1; SQ.pose(f)
+    if f >= WIN:                                                         # it has never been carried before
+        g = f - WIN; u = over(g + 1, 7); h = .16 * B.hop(f, 1.2); z = 1.32 + h; SQ.pose(f, True, (-1.0, z)); ln = .05 * s; CH[2].at(X, -.95, lerp(5.0, z + .05, u), f, B, .5, 1.62, ln, 1, ph=0, kick=1); CH[2].p.scale = (.001,) * 3
+        for i, (c, d) in enumerate(((t, -1), (r, 1))): c.expr(("laugh", "tongue")[(B.n(f) // 2 + i) % 2]); c.pose(x=X + d * 1.62, y=-1.0, z=h, scale=1.18, squash=B.sq(f, .9), lean=.08 * s, hands=((-.85, -.5, 1.5), (.85, -.5, 1.5)), feet=((0, 0, .16 * max(0, s), 0), (0, 0, .16 * max(0, -s), 0)), crown=f * .5 * d)
+        for i, (c, x) in enumerate(zip((FOLK["leek"], FOLK["onion2"], FOLK["egg"], chief), (-2.5, -1.0, 1.0, 2.5))): C.act(c, f, X + x, 2.2, 0, 1, 1.05, i=i, hands=WOO if (B.n(f) + i) % 2 else ((-1.2, -.4, 1.2), (1.2, -.4, 1.2)))
+        C.light(f, "night", (X, -1, .5), 1.7, COL, pu=pu); K.aim(f, (X, -lerp(9.8, 11.6, u) + .7 * pu, 2.3), (X, -.8, 2.05), 38, .03 * s); return
+    if f < R2:                                                           # left, right, left, right. Then they see us
+        v = clamp(g / 24); y0 = lerp(3.0, .2, v)
+        for i, c in enumerate(CH): row = i > 2; x = (-1.95, 0, 1.95, -1.1, 1.1)[i]; c.at(X + x, y0 + 2.2 * row, 0, f, B, a, 1.30, march=a, ph=i * 0, lean=.07 * sin((f - S1) * 1.5) * exp(-(f - S1) * .3) if no else 0); c.p.scale = (1,) * 3
+        for i, (c, d) in enumerate(((t, -1), (r, 1))): n = f - S1; c.expr("blank" if no and n > 3 else "wince" if no else ("side", "laugh")[(g // 6 + i) % 2]); c.pose(x=X + d * .98, y=-2.7, z=0 if no else .12 * hop(g + 3 * i, 6), scale=1.15, squash=B.sq(f, .6) if a else 1 - .06 * clamp((n - 5) / 4), yaw=0, lean=.10 * s * a, hands=((-1.1, -.6, .3), (1.1, -.6, .3)) if no else SIT[(B.n(f) + i) % 8], crown=0)
+        C.light(f, "night", (X, -1.2, .4), 2.0, COL, pu=pu); K.aim(f, (X, -12.9 + 1.0 * pu + 1.2 * ease((f - S1) / 8), 3.0), (X, 0, 1.85), 40, .03 * s * a); return
+    q = f - S2; big = q >= 0; ld = exp(-max(0, q - 5) * .28) if q >= 5 else 0; L = [(t, -1.25, -1.5, 1.62, 0), (r, 1.25, -1.5, 1.62, 1), (FOLK["onion2"], 0, .9, 1.55, 2), (FOLK["egg"], -2.55, .9, 1.45, 3), (chief, 2.55, .9, 1.30, 4)]
+    for i, (c, x, y, k, j) in enumerate(L):                              # and now it is their turn
+        w = max(0, B.sway(f, 2, pi * (i % 2))); u = clamp((f - R2 - 1.0 * i) / 5); sq = 1 - (.13 + .15 * w * a) * (u >= 1) - (.20 * (q >= 5) + .22 * ld); sq = max(.42, sq); c.expr("blank" if no and q < 5 else "wince" if (B.n(f) + i) % 3 == 0 or no or u < 1 else ("tongue", "laugh")[(B.n(f) // 2 + i) % 2]); c.pose(x=X + x, y=y, z=0, scale=k, squash=sq, lean=.06 * s * a, hands=((-1.45, -.4, .45), (1.45, -.4, .45)), crown=0)
+        top = TOPS[c] * k * sq - .02; hp = .22 * w * a * (u >= 1); CH[j].at(X + lerp(x * 1.2, x, u), lerp(y + 2.4, y + .42, u), lerp(0, top, u) + 2.0 * sin(pi * u) + hp, f, B, 0, 1.12, .10 * s * a, u, ph=pi * (i % 2), kick=a, sq=1 - .10 * w * a - .16 * ld); CH[j].p.scale = (1 - u if u < 1 else .001,) * 3
+    if big: v = clamp((q - 1) / 4); BIG.at(X, .1, lerp(15, 3.02, v * v) - .25 * ld + (.40 * B.hop(f, 1) if a else 0), f, B, 0, 3.3, .05 * s * a, 1, kick=a, sq=(1 - .22 * ld) * (B.sq(f, .8) if a else 1))
+    C.light(f, "night", (X, -1.2, .4), 2.0 + .9 * big, COL, pu=pu); z = ease(q / 6) if big else 0; K.aim(f, (X + lerp(.9, -.9, ease((f - R2) / 36)) * (1 - z), lerp(-12.9, -20.6, z) + 1.0 * pu * a, lerp(3.4, 4.8, z)), (X, 0, lerp(1.75, 4.0, z)), 40, .03 * s * a)
 if __name__ == "__main__": main(sys.modules["__main__"])

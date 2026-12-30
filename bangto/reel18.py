@@ -1,14 +1,14 @@
 """EP18, rock paper scissors. "가위바위보~!!" Lost. Lost. Lost. Then it looks at its own hand: a tomato has no fingers, so it is always rock. 90 to look at, 180 to listen to (P=10), 24 s. Drum and bass.
-First verse: with the whole body, one throw a beat, so you can play along. Second: the squeaky hammer. Third: the buildings play, and the moon holds the hammer."""
+First verse: with the whole body, one throw a beat, so you can play along. Second: the squeaky hammer. Third: whack-a-mole, and we are the moles, until somebody lets go of the hammer."""
 import studio
 from studio import *
 P, END = 10, 340
-L1, L2, L3, WHY, SAD, WORD, BUILD, DROP, V2, OUT, WIN = 21, 31, 41, 51, 68, 90, 101, 110, 170, 220, 300
-SHOTS = {0, L1, L2, L3, WHY, SAD, WORD, BUILD, DROP, V2, OUT, WIN, END}
+L1, L2, L3, WHY, SAD, WORD, BUILD, DROP, V2, OUT, TURN, WIN = 21, 31, 41, 51, 68, 90, 101, 110, 170, 220, 270, 300
+SHOTS = {0, L1, L2, L3, WHY, SAD, WORD, BUILD, DROP, V2, OUT, TURN, WIN, END}
 SUBS = []
 CALL = ("바위!", "가위!", "보!")
-CAPTIONS = [(0, L1, "너도 내!!", 132, WH), (0, L1, "가위바위보~!!", 176, WH), (L1, L2, "(1패)", 124, Y), (L2, L3, "(2패)", 124, Y), (L3, WHY, "(3패)", 124, Y), (WHY, SAD, "(손가락이 없음)", 124, Y), (SAD, WORD, "난 슬플 때...", 472, WH), (WORD, DROP + 1, "춤을 춰!!!", 124, Y), (DROP + 2, V2 - 1, "(온몸으로 내는 중)", 124, Y), *[(DROP + 10 * i + 1, DROP + 10 * i + 10, CALL[i % 3], 172, WH) for i in range(6)], (V2 + 1, V2 + 32, "(지면 망치로 한 대)", 124, Y), (OUT + 1, OUT + 26, "(건물도 한판)", 124, Y), (WIN + 1, END, "오늘의 1등", 124, WH), (WIN + 8, END, "보 낸 사람", 170, Y)]
-SAYS = [(L2 + 3, L3, "또 주먹? ㅋㅋ", "h_paper", 2.2), (WHY + 5, SAD, "난 5개 ㅋㅋ", "h_paper", 1.55), (V2 + 8, V2 + 28, "개꿀잼 ㅋㅋ", "h_paper", 2.9), (V2 + 33, OUT - 1, "납작해짐 ㅋㅋ", "tori_mesh", 1.5), (OUT + 32, OUT + 50, "나 왜 때림", "hcom", 7.4), (OUT + 62, WIN - 1, "나는 이겼는데?", "hchk", 4.6), (WIN + 12, END, "너였냐 ㅋㅋ", "h_paper", 2.1)]
+CAPTIONS = [(0, L1, "너도 내!!", 132, WH), (0, L1, "가위바위보~!!", 176, WH), (L1, L2, "(1패)", 124, Y), (L2, L3, "(2패)", 124, Y), (L3, WHY, "(3패)", 124, Y), (WHY, SAD, "(손가락이 없음)", 124, Y), (SAD, WORD, "난 슬플 때...", 472, WH), (WORD, DROP + 1, "춤을 춰!!!", 124, Y), (DROP + 2, V2 - 1, "(온몸으로 내는 중)", 124, Y), *[(DROP + 10 * i + 1, DROP + 10 * i + 10, CALL[i % 3], 172, WH) for i in range(6)], (V2 + 1, V2 + 32, "(지면 망치로 한 대)", 124, Y), (OUT + 1, OUT + 26, "(다음 벌칙: 두더지)", 124, Y), (TURN + 1, WIN - 1, "(망치 내놔)", 124, Y), (WIN + 1, END, "오늘의 1등", 124, WH), (WIN + 8, END, "망치", 170, Y)]
+SAYS = [(L2 + 3, L3, "또 주먹? ㅋㅋ", "h_paper", 2.2), (WHY + 5, SAD, "난 5개 ㅋㅋ", "h_paper", 1.55), (V2 + 8, V2 + 28, "개꿀잼 ㅋㅋ", "h_paper", 2.9), (V2 + 33, OUT - 1, "납작해짐 ㅋㅋ", "tori_mesh", 1.5), (OUT + 3, OUT + 20, "개꿀잼 ㅋㅋ", "h_paper", 6.0), (OUT + 41, TURN, "잡았다 ㅋㅋ", "tori_mesh", -1.2), (TURN + 6, WIN - 1, "아 미안 ㅋㅋ", "h_paper", 2.7), (WIN + 12, END, "님 이제 그만..", "h_paper", 2.75)]
 CUT = dict(hook=(240, 258, "가위바위보", "지면 벌칙 ㅋㅋ"), y=404, seg=[(0, END)])
 KIT = dict(looks=("suit", "gingham"), arm=.42)
 party = lambda f: f >= DROP
@@ -18,12 +18,12 @@ HITS = [(V2 + 10 * i, (0,) if i % 2 == 0 else (1,)) for i in range(4)] + [(V2 + 
 def hud(d, f, font):
     """The record. It only goes one way."""
     from PIL import ImageFont
-    n = 0 if f < L1 + 3 else 1 if f < L2 + 3 else 2 if f < L3 + 3 else 3 if f < DROP else 4 + int((f - DROP) // P) * 5 if f < OUT else 100 + int((f - OUT) // P) * 110 if f < WIN else 999; ft = ImageFont.truetype(font, 60); k = dict(font=ft, stroke_width=9, stroke_fill=(50, 20, 130)); d.fontmode = "1"
-    d.text((64, 276), "전적", fill=(255, 255, 255), **k); d.text((64 + d.textlength("전적", font=ft) + 32, 276), f"0승 {n}패", fill=(255, 226, 70) if n else (190, 255, 190), **k)
+    n = 0 if f < L1 + 3 else 1 if f < L2 + 3 else 2 if f < L3 + 3 else 3 if f < DROP else 4 + int((f - DROP) // P) * 5 if f < OUT else 34 + int((f - OUT) // P) * 9 if f < TURN else 70; m = 0 if f < TURN else int((f - TURN) // 5) * 100 if f < WIN else 999; ft = ImageFont.truetype(font, 60); k = dict(font=ft, stroke_width=9, stroke_fill=(50, 20, 130)); d.fontmode = "1"
+    d.text((64, 276), "전적", fill=(255, 255, 255), **k); d.text((64 + d.textlength("전적", font=ft) + 32, 276), f"{m}승 {n}패", fill=(255, 226, 70) if n else (190, 255, 190), **k)
 
 
 LOOK = dict(mood=lambda f: "sad" if WHY <= f < WORD else "big" if f >= OUT else "party" if party(f) else "day", haze=lambda f: .30 if SAD <= f < WORD else .04, hud=hud,
-            shake={14: 4, L1 + 3: 5, L2 + 3: 6, L3 + 3: 8, DROP: 5, DROP + 1: 3, **{q: 7 for q, _ in HITS}, **{q + 1: 4 for q, _ in HITS}, V2 + 40: 10, OUT: 5, OUT + 30: 11, OUT + 31: 6, OUT + 60: 9, OUT + 65: 9, OUT + 70: 11, WIN: 4}, flash={WORD: .3, DROP: .55, DROP + 1: .2, V2: .5, OUT: .55, OUT + 30: .35, WIN: .3})
+            shake={14: 4, L1 + 3: 5, L2 + 3: 6, L3 + 3: 8, DROP: 5, DROP + 1: 3, **{q: 7 for q, _ in HITS}, **{q + 1: 4 for q, _ in HITS}, V2 + 40: 10, OUT: 5, OUT + 10: 8, OUT + 20: 8, OUT + 30: 9, OUT + 40: 5, TURN + 5: 7, TURN + 10: 7, TURN + 15: 7, TURN + 20: 7, TURN + 25: 10, WIN: 4}, flash={WORD: .3, DROP: .55, DROP + 1: .2, V2: .5, OUT: .55, TURN: .4, WIN: .3})
 RA, RB = ((-.5, -1.3, 1.5), (1.2, -.7, .4)), ((-1.2, -.7, .4), (.5, -1.3, 1.5)); CA, CB = ((-1.3, -.5, 1.7), (1.3, -.5, 1.7)), ((-1.4, -.6, 1.0), (1.4, -.6, 1.0))
 JAN = [RA, RB, CA, CB]
 WOO = ((-.65, -.4, 2.1), (.65, -.4, 2.1))
@@ -34,22 +34,18 @@ hop = lambda g, n=5: abs(sin(pi * g / n))
 
 
 def build(K):
-    global B, C, RG, CO, HD, BH, HM, MH, ST, HALO, EX, QX
-    import janken, town, cast, feast; from street import EX
+    global B, C, RG, CO, HD, BH, HM, MA, MX, QX
+    import janken, cast, arcade
     QX = janken.QX; B = K.beat; C = cast.Cast(K, P, JAN, DROP); RG, CO = janken.Ring(K.font), janken.Court(K.font); HD = {k: janken.Hand("h_" + k, k, c) for k, c in (("rock", (255, 150, 70)), ("scissors", (90, 200, 255)), ("paper", (255, 214, 90)))}
-    BH = [janken.Hand(f"bh{i}", k, c) for i, (k, c) in enumerate((("paper", (255, 214, 90)), ("rock", (255, 150, 70)), ("paper", (255, 170, 210))))]; HM = [janken.Hammer("hm0", 1), janken.Hammer("hm1", -1)]; MH = janken.Hammer("hm2", -1)
-    ST = town.Town(K.font); feast.road(); HALO = cast.halo(K, "halo", 1.65, (112, 70, 236), (196, 244, 70))
-    for h in (ST.com, ST.chick, ST.cu):
-        for o in (h.o, *h.o.children_recursive): o["far"] = 9.0
-    for o in (ST.moon, *[o for h in BH for o in (h.o, *h.o.children_recursive)]): o["far"] = 14.0
+    HM = [janken.Hammer("hm0", 1), janken.Hammer("hm1", -1)]; MA = arcade.Machine(K.font); MX = arcade.MX
+    for o in [o for h in (*HD.values(), *HM) for o in (h.o, *h.o.children_recursive)]: o["far"] = 9.0
     for c in K.two:
         for o in (c.root, *c.hands, *c.feet): o["far"] = 9.0
-    sky(K.bpy.data.objects["st_sky"], [(0, (40, 20, 120)), (.5, (92, 50, 200)), (.8, (190, 90, 230)), (1, (255, 160, 200))], 14, (170, 120, 250), 31)
 
 
 def pose(f):
     t, r = K.two; a = 1.0 if party(f) else 0.0; K.smile.set_all("party" if a else "smile", B.n(f) // 4); K.sweat.place([], f); K.tie(f >= DROP); pu = B.pump(f) * a
-    HALO[0].location = (70, 0, -30); [h.at(70, 0, -60, 0, B, 0) for h in (*HD.values(), *BH)]; [h.at(70, 0, -60, 0) for h in (*HM, MH)]; CO.burst(70, 0, -60, 2)
+    [h.at(70, 0, -60, 0, B, 0) for h in HD.values()]; [h.at(70, 0, -60, 0) for h in HM]; CO.burst(70, 0, -60, 2)
     RG.pose(f, B, a if f < V2 else 0)
     if f < DROP: story(f)
     elif f < V2: C.light(f, "party", (0, -1, .4), 1.25, [((.8, .6, 1), (.85, 1, .4))] * 3, pu=pu); throw(f, pu)
@@ -100,31 +96,42 @@ def ppyong(f, pu):
     HD["paper"].at(X, 1.2, 0, f, B, 1, 1.65); HD["scissors"].at(X - 1.8, 2.4, 0, f, B, 1, 1.1, ph=1); HD["rock"].at(X + 1.8, 2.4, 0, f, B, 1, 1.1, ph=2); K.aim(f, (X + .2 * s, lerp(-8.4, -7.4, ease(g / 50)) + .7 * pu, 1.9), (X, 0, 1.62), 41, .035 * s)
 
 
+def mole(f, runs):
+    """(from, to, hole, 1 if it ends badly). Returns where, how far out, and how long since the hammer."""
+    from arcade import HOLES, DOWN
+    for a, b, h, bad in runs:
+        if a <= f < b + (7 if bad else 3):
+            q = f - b if bad and f >= b else -1; out = DOWN + ((-.25 - DOWN) * over(f - a + 1, 4)) if f < b else (-.25 - .45 * min(1, q / 2) - 2.2 * ease((q - 3) / 3) if bad else lerp(-.25, DOWN, clamp((f - b + 1) / 3))); return (*HOLES[h], out, q)
+    return 0, 0, -9, -1
 def street(f, pu):
-    from mathutils import Matrix, Vector
-    t, r = K.two; s = B.sway(f, 2); g = f - OUT; COL = [((.8, .6, 1), (.85, 1, .4)), ((1, .5, .8), (.5, .8, 1)), ((.7, .6, 1), (1, .9, .4))]; [q.location.__setitem__(2, -20) for q in ST.tree]; ST.pole.location = (EX, 0, -40); ST.bar.location = (EX, 0, -40)
-    if f >= WIN:
-        g = f - WIN; u = over(g + 1, 7); y = -8.4; ST.dance(f, 1); ST.hold(); ST.moon.location = (EX + 4.2, 26, 23.5); ST.moon.rotation_euler = (0, .25 * s, 0); ST.moon.scale = (1,) * 3; C.light(f, "night", (EX, y, 0), 1.2, COL, pu=pu); HD["paper"].at(EX, y, lerp(-2.6, .1, u), f, B, 1, 1.42); [C.act(c, f, EX + x, y - .6, 0, 1, .9, i=i, hands=((-.30, -1.5, .62), (.30, -1.5, .62)) if (g // 10) % 2 == 0 else WOO) for i, (c, x) in enumerate(((t, -1.22), (r, 1.22)))]
-        HALO[0].location = (EX, y + 1.0, 1.45 + B.hop(f, .8)); HALO[1].rotation_euler = (0, f * .06, 0); HALO[0].scale = (B.sq(f, .5) * .98,) * 3; K.aim(f, (EX, y - lerp(5.8, 6.9, u) + pu, 1.55), (EX, y, 1.72), 36, .03 * s); return
-    Hs = (ST.chick, ST.com, ST.cu); home = (-5.3, 0, 5.3); BAM = ((60,), (30, 65), (70,)); r2 = g >= 40; c0 = g - 40 if r2 else g; show = 20; bob = sin(pi * (c0 % 10) / 10) if c0 < show else 0; op = over(c0 - show + 1, 5) if c0 >= show else 0; kM = 2.7; lh = 1.5; hitnow = None
-    for i, h in enumerate(Hs):
-        past = [q for q in BAM[i] if q <= g]; a = g - past[-1] if past else 99; stay = r2 and past and past[-1] >= 60; fl = (exp(-a * .035) if stay else exp(-a * .22)) if a < 99 else 0; spring = .16 * sin((a - 4) * .9) * exp(-(a - 4) * .25) if 4 < a < 30 and not stay else 0; sq = (1 - .60 * fl + spring) * (B.sq(f, .7) if a > 12 else 1)
-        ar = .25 + .55 * bob + .55 * op; w = min(1.0, a / 12) if a < 99 else 1; h.pose(home[i], (.6, 0, .6)[i], 1, B.hop(f, 1.0) * w * (1 - fl), sq, .08 * s * w, 0, (.1 if i else ar, ar if i else .1) if fl < .4 else (.45, .45), 0, lh * (1 - .55 * fl)); M = Matrix.LocRotScale(h.o.location, h.o.rotation_euler, h.o.scale); p = M @ Vector(h.hands[1 if i else 0].location); k = (2.0, 2.5, 2.0)[i] * (.62 + .38 * op if c0 < show + 8 else 1); BH[i].at(p.x, p.y - .5, p.z - .25 * k, f, B, .6, k, lean=(.15, -.15, -.15)[i])
-        if a < 10: hitnow = (a, h.o.location.x, h.o.location.y, M @ Vector((0, 0, h.h)))
-    # the moon has been waiting for this
-    ev = [(30, 1), (60, 0), (65, 1), (70, 2)]; nx = [(q, i) for q, i in ev if q >= g] ; pv = [(q, i) for q, i in ev if q <= g]; tgt = lambda i, sq: (EX + home[i] + 2.0 * kM, (.6, 0, .6)[i] - .6, (lh * (.45 if sq < 1 else 1) + Hs[i].h * sq + .56 * kM)); rest = (EX + 5.6, 4.0, 15.2 + .4 * s)
-    a = g - pv[-1][0] if pv else 99; b = nx[0][0] - g if nx else 99
-    if b < 9 and not (a < 3): u = ease((9 - b) / 7) if a > 12 else ease((5 - b) / 4); pr = tgt(pv[-1][1], .5) if a <= 12 else rest; m = mix(pr, tgt(nx[0][1], .42 if b == 0 else 1), u); up = 1.15 * clamp(b / 3.0) ** .7
-    elif a < 5: m = tgt(pv[-1][1], .42 + .05 * a); up = .10 * a
-    else: u = ease((a - 5) / 8) if a < 99 else 1; m = mix(tgt(pv[-1][1], .6) if pv else rest, rest, u); up = lerp(.4, 1.15, u) + .10 * s
-    if r2 and g >= 70: up = lerp(0, 1.0, ease((g - 73) / 5))
-    ST.moon.location = (m[0] + .4, m[1] + .5, m[2]); ST.moon.rotation_euler = (0, .15 * s - .3 * (1 - up / 1.15), 0); ST.moon.scale = (.95,) * 3; MH.at(*m, up, kM, exp(-a * .5) if a < 99 else 0)
-    if hitnow: CO.burst(hitnow[1], hitnow[2] - 2.2, hitnow[3].z - .3, hitnow[0] / 10, 3.0)
-    for i, h in enumerate(ST.flats): h.pose((i - 2) * 4.6, 10.5 + i % 2, .8, B.hop(f + i, 1.4), B.sq(f, .8), .06 * s * (1 - 2 * (i % 2)), 0, (.9, .9), 0, 1.4)
-    ST.hold(); [c.at((-5.6, 5.6)[i], -5.0, B.hop(f + 3 * i, .5) + 1.2 * sum(sin(pi * (g - q) / 6) for q in (30, 60, 65, 70) if 0 <= g - q < 6), .5 * (-1) ** (i + 1), .1 * s) for i, c in enumerate(ST.cars)]; o = ST.com.o; M = Matrix.LocRotScale(o.location, o.rotation_euler, o.scale)
-    for i, (c, d) in enumerate(((t, -1), (r, 1))):                       # the two on the roof leave it for a moment
-        p = M @ Vector((d * 1.15, -.3, ST.com.h + .10)); a = min([g - q for q in (30, 65) if g >= q], default=99); v = clamp(a / 14); up = 5.5 * 4 * v * (1 - v) if a < 14 else 0; C.act(c, f, p.x + d * (1.1 * sin(pi * v) if a < 14 else 0), p.y - .8, p.z + up, 0 if a < 14 else 1, 1.6, i=i, hands=WOO if a < 14 else ((-.30, -1.5, .62), (.30, -1.5, .62)) if c0 >= show else None, e="wince" if a < 14 else ("laugh", "tongue"), lean=d * 2 * pi * ease(v) if a < 14 else 0)
-    C.light(f, "night", (EX, -3, 5), 3.0, COL, pu=pu); K.aim(f, (EX + lerp(-2.2, 2.2, ease(g / 80)), -25.0 + 1.8 * pu, 6.0), (EX, 0, 7.7), 34, .03 * s)
-
-
+    """Everybody has hit one. Nobody has asked."""
+    t, r = K.two; X = MX; s = B.sway(f, 2); g = f - OUT; COL = [((.6, .9, 1), (.95, 1, .4)), ((1, .6, .8), (.5, .9, 1)), ((.7, 1, .7), (1, .8, .4))]; MA.pose(f, B); ST_ = ((-.5, -1.3, 1.0), (.5, -1.3, 1.0)); big = HD["paper"]; near = lambda a: exp(-a * .55) if a >= 0 else 0
+    if f >= WIN:                                                         # it still has not got tired of it
+        g = f - WIN; q = g % P; a = q; up = 1.0 * ease((q - 2) / 4) if q < 7 else 1.0 * clamp((P - q) / 3) ** .7; fl = 1 - .60 * exp(-a * .35); big.at(X, -1.5, .02, f, B, 0, 1.35); big.o.scale = (1.35 * (1.18 - .18 * fl), 1.35, 1.35 * fl); HM[1].at(X + 2.0 * 1.45, -1.75, 1.35 * 1.5 * fl + .62, up, 1.45, near(a)); CO.burst(X, -2.2, 1.35 * 1.4 * fl, a / 9, 1.35)
+        C.act(t, f, X - 1.70, -1.7, 0, 1, 1.15, i=0, hands=WOO); r.expr("laugh" if q < 6 else "proud"); r.pose(x=X + 2.35, y=-1.35, z=.10 * B.hop(f, 1), scale=1.15, squash=B.sq(f, 1), yaw=.25, lean=-.14 * (1 - up), hands=((-.5, -1.35, .7 + 1.0 * up), (.2, -1.45, .6 + 1.0 * up)), crown=f * .5)
+        for k, h, o in (("rock", "bl", 1), ("scissors", "br", 2)): from arcade import HOLES; HD[k].at(X + HOLES[h][0] * .8, HOLES[h][1], -.35 + .5 * hop(f + 4 * o, P), f, B, .6, 1.35, ph=o)
+        C.light(f, "night", (X, -1.5, .6), 1.6, COL, pu=pu); K.aim(f, (X, -lerp(10.6, 12.4, over(g + 1, 7)) + .7 * pu, 3.4), (X, -1.2, 1.55), 38, .03 * s); return
+    if f < TURN:
+        TR_ = [(-6, 10, "fl", 1), (15, 23, "bc", 0), (25, 30, "fl", 1), (34, 60, "fc", 0)]; RR = [(-4, 8, "br", 0), (12, 20, "fr", 1), (24, 41, "bl", 0), (45, 60, "br", 0)]; k = 1.75; caught = g >= 40
+        for i, (c, L) in enumerate(((t, TR_), (r, RR))):
+            x, y, z, q = mole(g, L); c.expr("wince" if q >= 0 else "smug" if caught and i == 0 else ("laugh", "tongue")[(g // 5 + i) % 2]); c.pose(x=X + x, y=y, z=z + .12 * B.hop(f, 1) * (q < 0), scale=k, squash=(.62 if q >= 0 else 1) * (B.sq(f, .8) if q < 0 else 1), lean=(.22 * B.sway(f, 1, i) if q < 0 and not (caught and i == 0) else 0), hands=((-1.5, -.3, .5), (1.5, -.3, .5)) if q >= 0 else ((-.55, -.75, 2.05), (.55, -.75, 2.05)) if caught and i == 0 else WOO, crown=f * .5 * FL[i])
+        kh = 1.75; EVS = {0: [(10, "fl"), (30, "fl")], 1: [(20, "fr"), (40, "fc")]}; from arcade import HOLES
+        for i, d in enumerate((-1, 1)):
+            past = [e for e in EVS[i] if e[0] <= g]; nx = [e for e in EVS[i] if e[0] > g]; a = g - past[-1][0] if past else 99; b = nx[0][0] - g if nx else 99; hold = i == 1 and a < 40 and past and past[-1][0] == 40; e = past[-1] if past and (a < 6 or not nx) else nx[0]; hx, hy = HOLES[e[1]]; tz = -.25 + .98 * k + .62 * kh * .8
+            if hold: up, z = .10 + .10 * abs(sin(g * 1.7)) * exp(-a * .25), tz + .55
+            elif a < 6: up, z = .16 * a, tz - .75 + .2 * a
+            else: up, z = 1.15 * clamp(b / 3.0) ** .7, tz - (.75 if b <= 1 else 0) + .25 * hop(b, 5) * (3 < b < 14)
+            away = 0 if a < 7 or b < 12 or hold else 3.0 * clamp((b - 12) / 5) if nx else 3.0 * ease((a - 7) / 5); HM[i].at(X + hx + d * (2.0 * kh + away), hy - .25 + (.03 * sin(g * 5) if hold else 0), z, up, kh, near(a) if not hold else .25 * near(a))
+            if a < 9 and not hold: CO.burst(X + hx, hy - .9, 1.0, a / 9, 1.9)
+        big.at(X, 5.2, -.2, f, B, 1, 3.3); w = ease(g / 50); K.aim(f, (X + lerp(-1.0, 1.0, w), -15.6 + 1.0 * pu + 1.8 * ease((g - 39) / 6), 6.4), (X, 0, 1.55 + .1 * s), 40, .03 * s)
+    else:                                                                # and now you
+        g = f - TURN; EV = [(5, 0), (10, 1), (15, 0), (20, 1), (25, 0), (25, 1)]; k = 1.55; kh = 1.225; from arcade import HOLES; best = None
+        for i, (c, d, o, h) in enumerate(((t, -1, "paper", "bc"), (r, 1, "scissors", "fc"))):
+            past = [q for q, w in EV if w == i and q <= g]; nx = [q for q, w in EV if w == i and q > g]; a = g - past[-1] if past else 99; b = nx[0] - g if nx else 99; hx, hy = HOLES[h]; fl = 1 - .62 * exp(-a * .40) if past else 1; pop = 1 if not past else ease((a - 1) / 3); zo = -.35 * pop - .75 * (1 - pop); K_ = 1.75; HD[o].at(X + hx, hy, zo, f, B, .5 if a > 4 else 0, K_); HD[o].o.scale = (K_ * (1.25 - .25 * fl), K_, K_ * fl)
+            up = 1.15 * clamp(b / 3.0) ** .7 if b < 4 else 1.15 * ease((a - 1) / 3) if past else 1.15; HM[i].at(X + hx + d * 2.0 * kh, hy - .35, zo + 1.5 * K_ * fl + .50, up, kh, near(a) if past else 0); c.expr("laugh" if a < 3 else ("proud", "tongue")[i]); c.pose(x=X + hx + d * 2.35, y=hy + .10, z=.10 + .35 * hop(a, 5) * (a < 5), scale=k, squash=1 + .14 * up - .12, yaw=d * .28, lean=d * -.20 * (1 - up / 1.15), hands=((-.45, -1.3, .55 + 1.0 * up), (.45, -1.3, .55 + 1.0 * up)), crown=f * .7 * FL[i], crown_lift=.05)
+            if a < 5 and (best is None or a <= best[0]): best = (a, X + hx, hy - 1.0, zo + 1.4 * K_ * fl)
+        if best: CO.burst(best[1], best[2], best[3], best[0] / 5, 1.6)
+        for h, o in (("fl", 0), ("br", 4)): x, y = HOLES[h]; (HD["rock"].at(X + x, y, -2.4 + 2.0 * hop(g + o, 9), f, B, 0, 1.45) if (g + o) // 9 % 2 == (o > 0) else None)
+        K.aim(f, (X + .5 * s, -13.9 + 1.0 * pu, 5.9), (X, 0, 1.25), 40, -.035 * s)
+    C.light(f, "night", (X, -1, .5), 2.5, COL, pu=pu)
 if __name__ == "__main__": main(sys.modules["__main__"])

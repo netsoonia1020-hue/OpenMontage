@@ -1,14 +1,14 @@
 """EP17, the cat. "츄르 사 왔다아~!!" 30,000 won. It smells it, it looks away, and it gets into the box it came in. 112 BPM (P=8), 24 s. Electro swing.
-The reason gets four shots this time: we hope, it says no, it moves into the box, nobody says anything. First verse: everybody kneads. Second: cats are liquid, and it turns out tomatoes are too. Third: the buildings see a box."""
+The reason gets four shots this time: we hope, it says no, it moves into the box, nobody says anything. First verse: everybody kneads. Second: cats are liquid, and it turns out tomatoes are too. Third: the cat has a shelf with planets on it, and has to know."""
 import studio
 from studio import *
 P, END = 8, 344
-NO, BOX, HMM, SAD, WORD, BUILD, DROP, V2, CUP, OUT, FULL, MN, WIN = 24, 44, 64, 78, 100, 111, 120, 168, 194, 216, 264, 272, 304
-SHOTS = {0, NO, BOX, HMM, SAD, WORD, BUILD, DROP, V2, CUP, OUT, WIN, END}
+NO, BOX, HMM, SAD, WORD, BUILD, DROP, V2, CUP, OUT, MN, FL_, WIN = 24, 44, 64, 78, 100, 111, 120, 168, 194, 216, 272, 280, 304
+SHOTS = {0, NO, BOX, HMM, SAD, WORD, BUILD, DROP, V2, CUP, OUT, FL_, WIN, END}
 SUBS = []
-CAPTIONS = [(0, NO, "고양이", 132, WH), (0, NO, "츄르 사 왔다~!!", 176, WH), (NO, BOX, "(냄새만 맡음)", 124, Y), (BOX, HMM, "(상자가 더 좋음)", 124, Y), (HMM, SAD, "(츄르 3만 원어치임)", 124, Y), (SAD, WORD, "난 슬플 때...", 472, WH), (WORD, DROP + 2, "춤을 춰!!!", 124, Y), (DROP + 3, V2 - 8, "(고양이 안마 중)", 124, Y), (V2 + 1, CUP - 1, "(고양이는 액체임)", 124, Y), (CUP + 2, OUT - 1, "(우린 그냥 주스)", 124, Y), (OUT + 1, OUT + 30, "(건물도 상자 못 참음)", 124, Y), (WIN + 1, END, "오늘의 1등", 124, WH), (WIN + 8, END, "상자", 170, Y)]
-SAYS = [(4, NO - 1, "나 3만 원임 ㅋㅋ", "chu", 2.3), (NO + 11, BOX, "안 먹음", "cat0_h", 1.0), (BOX + 6, HMM, "상자 개꿀 ㅋㅋ", "ctn", 2.5), (DROP + 10, V2 - 14, "거기거기 ㅋㅋ", "doh", .95), (V2 + 10, CUP - 1, "편함", "jar1", 2.1), (OUT + 22, OUT + 44, "자리 있음?", "hcu", 4.6), (MN + 9, WIN - 2, "나도 ㅋㅋ", "st_moon", 3.2), (WIN + 12, END, "집사야 수고했다", "ctn", 2.2)]
-CUT = dict(hook=(274, 292, "고양이", "키우는 집 특 ㅋㅋ"), y=404, seg=[(0, END)])
+CAPTIONS = [(0, NO, "고양이", 132, WH), (0, NO, "츄르 사 왔다~!!", 176, WH), (NO, BOX, "(냄새만 맡음)", 124, Y), (BOX, HMM, "(상자가 더 좋음)", 124, Y), (HMM, SAD, "(츄르 3만 원어치임)", 124, Y), (SAD, WORD, "난 슬플 때...", 472, WH), (WORD, DROP + 2, "춤을 춰!!!", 124, Y), (DROP + 3, V2 - 8, "(고양이 안마 중)", 124, Y), (V2 + 1, CUP - 1, "(고양이는 액체임)", 124, Y), (CUP + 2, OUT - 1, "(우린 그냥 주스)", 124, Y), (OUT + 1, OUT + 32, "(우주에서도 밀어버림)", 124, Y), (FL_ + 1, WIN - 1, "(지구 떨어짐)", 124, Y), (WIN + 1, END, "오늘의 1등", 124, WH), (WIN + 8, END, "상자", 170, Y)]
+SAYS = [(4, NO - 1, "나 3만 원임 ㅋㅋ", "chu", 2.3), (NO + 11, BOX, "안 먹음", "cat0_h", 1.0), (BOX + 6, HMM, "상자 개꿀 ㅋㅋ", "ctn", 2.5), (DROP + 10, V2 - 14, "거기거기 ㅋㅋ", "doh", .95), (V2 + 10, CUP - 1, "편함", "jar1", 2.1), (OUT + 3, OUT + 15, "또 시작이네 ㅋㅋ", "shf", -2.1), (OUT + 24, OUT + 32, "아 잠만", "sat", 1.2), (OUT + 50, FL_, "이건 지구인데??", "erth", -2.1), (FL_ + 5, WIN - 1, "나 먼저 감 ㅋㅋ", "mars", 1.2), (WIN + 12, END, "집사야 치워라", "cat0_h", 1.05)]
+CUT = dict(hook=(258, 276, "고양이", "키우는 집 특 ㅋㅋ"), y=404, seg=[(0, END)])
 KIT = dict(looks=("suit", "gingham"), arm=.42)
 party = lambda f: f >= DROP
 
@@ -16,41 +16,36 @@ party = lambda f: f >= DROP
 def hud(d, f, font):
     """Where you stand in your own house."""
     from PIL import ImageFont
-    t = "1위" if f < NO + 11 else "2위" if f < BOX + 4 else "3위" if f < DROP else f"{4 + int((f - DROP) // P) * 3}위" if f < OUT else "상자 밑"; ft = ImageFont.truetype(font, 60); k = dict(font=ft, stroke_width=9, stroke_fill=(20, 90, 90)); d.fontmode = "1"
+    t = "1위" if f < NO + 11 else "2위" if f < BOX + 4 else "3위" if f < DROP else f"{4 + int((f - DROP) // P) * 3}위" if f < OUT else "우주 꼴찌"; ft = ImageFont.truetype(font, 60); k = dict(font=ft, stroke_width=9, stroke_fill=(20, 90, 90)); d.fontmode = "1"
     d.text((64, 276), "집사 서열", fill=(255, 255, 255), **k); d.text((64 + d.textlength("집사 서열", font=ft) + 32, 276), t, fill=(255, 226, 70) if f >= NO + 11 else (190, 255, 190), **k)
 
 
 LOOK = dict(mood=lambda f: "sad" if HMM <= f < WORD else "big" if f >= OUT else "party" if party(f) else "day", haze=lambda f: .30 if SAD <= f < WORD else .04, hud=hud,
-            shake={NO + 11: 4, BOX + 6: 6, BOX + 7: 3, DROP: 5, DROP + 1: 3, V2 + 8: 6, V2 + 16: 6, V2 + 24: 6, CUP + 6: 7, OUT: 5, OUT + 16: 8, OUT + 32: 8, OUT + 48: 9, MN + 8: 9, WIN: 4}, flash={WORD: .3, DROP: .55, DROP + 1: .2, V2: .5, CUP: .3, OUT: .55, MN + 8: .4, WIN: .3})
+            shake={NO + 11: 4, BOX + 6: 6, BOX + 7: 3, DROP: 5, DROP + 1: 3, V2 + 8: 6, V2 + 16: 6, V2 + 24: 6, CUP + 6: 7, OUT: 5, OUT + 16: 8, OUT + 32: 8, OUT + 48: 9, FL_: 9, WIN: 4}, flash={WORD: .3, DROP: .55, DROP + 1: .2, V2: .5, CUP: .3, OUT: .55, FL_: .4, WIN: .3})
 KA, KB = ((-.42, -1.5, .15), (.42, -1.3, .75)), ((-.42, -1.3, .75), (.42, -1.5, .15))
 PAWS = [KA, KB]
+from space import reach
 WOO = ((-.65, -.4, 2.1), (.65, -.4, 2.1)); RIM = ((-1.0, -.9, .55), (1.0, -.9, .55))
 hop = lambda g, n=5: abs(sin(pi * g / n))
 
 
 def build(K):
-    global B, C, RM, CT, CC, CH, LB, ST, KT, HALO, EX, PX, BLD, NY, DO, BG
-    import cats, town, cast, feast, smile; from street import EX; from outfit import cloth; from office import soft; from retro import box, empty
-    PX = cats.PX; B = K.beat; C = cast.Cast(K, P, PAWS, DROP); RM, CC, CH, LB = cats.Room(K.font), cats.Carton(), cats.churu(K.font), cats.Lab(K.font); CT = [cats.Cat("cat0"), cats.Cat("cat1", (250, 246, 240), None, (250, 246, 240)), cats.Cat("cat2", (70, 64, 92), None)]
+    global B, C, RM, CT, CC, CH, LB, SP, SH, SX, PX, NY, DO
+    import cats, town, cast, smile, space; from outfit import cloth; from office import soft; from retro import box, empty
+    PX, SX = cats.PX, space.SX; B = K.beat; C = cast.Cast(K, P, PAWS, DROP); RM, CC, CH, LB = cats.Room(K.font), cats.Carton(), cats.churu(K.font), cats.Lab(K.font); CT = [cats.Cat("cat0"), cats.Cat("cat1", (250, 246, 240), None, (250, 246, 240)), cats.Cat("cat2", (70, 64, 92), None)]
     for c in CT:
         for e in c.ck: [town.drop(o) for o in list(e.children)]
     NY = [cats.Nya(c, x) for c, x in zip(K.two, ("tomato", "tomato2"))]; DO = [empty("doh"), empty("doh_i")]; DO[1].parent = DO[0]; soft(box("doh_b", (4.3, .95, .62), (0, 0, .31), cloth("dohm", (255, 246, 226), (255, 206, 214), 16, 6), 1, DO[1]), .28); smile.put("doh", 0, -.50, .33, .95, DO[1])
-    BG = cats.Carton("big", 9.0, 4.8, 4.4); BG.o["far"] = 8.0
-    ST = town.Town(K.font); feast.road(); HALO = cast.halo(K, "halo", 1.7, (110, 220, 200), (255, 160, 64)); BLD = [ST.com, ST.chick, ST.cu, *ST.flats]; pk = cloth("catp", (255, 140, 170)); cols = ((40, 160, 170), (240, 140, 60), (120, 210, 190), (190, 130, 210), (120, 140, 230), (236, 130, 150), (140, 170, 230), (210, 160, 230))
-    KT = [cats.Kitty(h, cloth(h.n + "_km", c), pk) for h, c in zip(BLD, cols)]
-    for h in BLD:
-        for o in (h.o, *h.o.children_recursive): o["far"] = 9.0
-    ST.moon["far"] = 9.0
+    SP = space.Space(); SH = K.bpy.data.objects["shf"]
     for c in (*K.two,):
-        for o in (c.root, *c.hands, *c.feet): o["far"] = 8.0
+        for o in (c.root, *c.hands, *c.feet): o["far"] = 9.0
     for c in CT:
-        for o in (c.o, *c.o.children_recursive): o["far"] = 7.0
-    sky(K.bpy.data.objects["st_sky"], [(0, (14, 90, 130)), (.5, (40, 160, 170)), (.8, (150, 220, 190)), (1, (255, 214, 140))], 16, (130, 226, 210), 23)
+        for o in (c.o, *c.o.children_recursive): o["far"] = 9.0
 
 
 def pose(f):
     t, r = K.two; a = 1.0 if party(f) else 0.0; K.smile.set_all("party" if a else "smile", B.n(f) // 4); K.sweat.place([], f); K.tie(f >= DROP); pu = B.pump(f) * a
-    HALO[0].location = (70, 0, -30); CH.at(70, 0, -30, 0, B, 0); CC.at(70, 0, -30, 0, B, amt=0); [c.at(70, 0, -30, 0, B) for c in CT]; DO[0].location = (70, 0, -30); BG.at(70, 0, -60, 0, B, 1, 0); [j.at(70, 0, -60, 0, B) for j in (*LB.j, *LB.c)]; [n.on(f >= DROP) for n in NY]; [n.wag(sin(2 * pi * f / (2 * P) + i)) for i, n in enumerate(NY)]
+    CH.at(70, 0, -30, 0, B, 0); CC.at(70, 0, -30, 0, B, amt=0); [c.at(70, 0, -30, 0, B) for c in CT]; DO[0].location = (70, 0, -30); SP.streaks(0, 0); [p.at(70, 0, -60) for p in (*SP.p, SP.e)]; [j.at(70, 0, -60, 0, B) for j in (*LB.j, *LB.c)]; [n.on(f >= DROP) for n in NY]; [n.wag(sin(2 * pi * f / (2 * P) + i)) for i, n in enumerate(NY)]
     RM.pose(f, B, a if f < V2 else 0)
     if f < DROP: story(f)
     elif f < V2: C.light(f, "party", (0, -1, .4), 1.2, [((1, .7, .3), (.4, 1, .85))] * 3, pu=pu); knead(f, pu)
@@ -112,30 +107,32 @@ def liquid(f, pu):
 
 
 def street(f, pu):
-    from mathutils import Matrix, Vector
-    t, r = K.two; s = B.sway(f); g = f - OUT; COL = [((1, .6, .3), (.4, 1, .85)), ((1, .85, .30), (.5, .8, 1)), ((1, .5, .6), (.4, 1, .85))]; w = B.sway(f, 2); [q.location.__setitem__(2, -20) for q in ST.tree]; ST.pole.location = (EX, 0, -40); ST.bar.location = (EX, 0, -40); wg = sin(2 * pi * f / P)
-    if f >= WIN:
-        g = f - WIN; u = over(g + 1, 7); y = -8.4; BG.at(70, 0, -40, 0, B, 1, 0); ST.dance(f, 1); ST.hold(); ST.moon.location = (EX + 3.2, 26, 21); ST.moon.rotation_euler = (0, .2 * s, 0); [k.wag(wg) for k in KT]; C.light(f, "night", (EX, y, 0), 1.2, COL, pu=pu); CC.at(EX, y, lerp(-2.6, 0, u), f, B, 1.35, 1.0); CT[0].at(EX, y - .05, .35 + lerp(-2.6, 0, u) + .06 * B.hop(f, 1), f, B, 1.05, 0, 0, 0, .7, .85)
-        [C.act(c, f, EX + x, y - .7, 0, 1, .84, i=i, T=[((-.5, -1.4, 1.1), (.7, -.9, .5)), ((-.7, -.9, .5), (.5, -1.4, 1.1))]) for i, (c, x) in enumerate(((t, -1.32), (r, 1.32)))]; HALO[0].location = (EX, y + 1.3, 1.65 + B.hop(f, .8)); HALO[1].rotation_euler = (0, f * .06, 0); HALO[0].scale = (B.sq(f, .5) * .98,) * 3; K.aim(f, (EX, y - lerp(6.0, 7.1, u) + pu, 1.6), (EX, y, 1.72), 36, .03 * s); return
-    LAND = {1: 16, 2: 32, 0: 48}; SPOT = {1: -2.45, 0: .05, 2: 2.5}; HOME = {1: -8.6, 2: 8.6, 0: -8.8}; BY = 1.0; n = B.n(g); hits = [exp(-(g - q) * .35) for q in (*LAND.values(), MN + 8 - OUT) if g >= q]; hit = max(hits, default=0)
-    BG.at(EX, BY, 0, f, B, 1, .5 + .5 * hit); BG.b.scale = (1 + .10 * hit, 1 + .06 * hit, 1 - .14 * hit); BG.fl[0].rotation_euler[1] += .5 * hit; BG.fl[1].rotation_euler[1] -= .5 * hit
-    for i, (H, K_) in enumerate(zip(BLD, KT)):
-        sgn = 1 - 2 * (i % 2)
-        if i > 2: H.pose((i - 5) * 4.7, 10.5 + i % 2, .8, B.hop(f + i, 1.4), B.sq(f, .8), .06 * w * sgn, 0, (.9, .9), 0, 1.4); K_.wag(wg * sgn); continue
-        L = LAND[i]; v = clamp((g - L + 13) / 13); q = (1.45, 1.12, 1.18)[i]
-        if v <= 0:                                                       # looking at it
-            H.pose(HOME[i] + 2.2 * ease((g - L + 30) / 14) * (1 if HOME[i] < 0 else -1), -1.0 if i else .4, 1, B.hop(f, 1.4), B.sq(f, .9), .08 * w, 0, (.8, .8), 0, 1.4)
-        elif v < 1:                                                      # not looking at anything else
-            h = 4 * v * (1 - v); x0 = HOME[i] + 2.2 * (1 if HOME[i] < 0 else -1); H.pose(lerp(x0, SPOT[i], v), lerp(-1.0 if i else .4, BY, v), 1, 0, lerp(1.1, q * 1.12, v), .25 * sin(2 * pi * v) * sgn, 0, (1.25, 1.25), 0, 1.2); H.o.location.z = 1.2 + 7.0 * h + .4 * v
-        else:                                                            # full. Not that it matters
-            m = g - L; up = (.5 + .5 * sin(2 * pi * f / (2 * P) + (0, pi, pi)[i])) if g >= 56 else 0; k = exp(-m * .4); H.pose(SPOT[i], BY, 1, 0, q * (1 - .14 * k) * B.sq(f, .7), .06 * w * sgn, 0, (.9 + .3 * wg * sgn, .9 - .3 * wg * sgn), 0, 1.2); H.o.location.z = (1.7 if i else .5) + (2.3 if i else 1.6) * up + .7 * hit * (m > 8)
-        K_.wag(wg * sgn, 1.1)
-    ST.hold(); o = ST.com.o; M = Matrix.LocRotScale(o.location, o.rotation_euler, o.scale); m = ST.moon; v = clamp((f - MN) / 8); lit = f >= MN + 8; top = M @ Vector((0, .2, ST.com.h + 1.75))
-    m.location = (EX + 3.4, 12.5, 18.5 + .3 * w) if f < MN else (lerp(EX + 3.4, top.x, v), lerp(12.5, top.y, min(1, 2 * v)), lerp(18.5, top.z, v * v) + 2.2 * sin(pi * v)) if not lit else (top.x, top.y, top.z + .5 * hit); m.rotation_euler = (0, .2 * s if f < MN else 2 * pi * ease(v) + .15 * w, 0); m.scale = (1.0,) * 3
-    for i, (c, x) in enumerate(((CT[1], -5.0), (CT[2], 5.0), (CT[0], 2.6))): c.at(EX + x, -4.0 if i < 2 else -7.6, 0, f, B, 1.9 if i < 2 else 1.5, (.5, -.5, pi)[i], amt=1, ph=i, punch=(max(0, wg), max(0, -wg)) if i < 2 else None)
-    [c.at((-7.6, 7.6)[i], -7.2, B.hop(f + 3 * i, .5), .5 * (-1) ** (i + 1), .1 * s) for i, c in enumerate(ST.cars)]
-    for i, (c, d) in enumerate(((t, -1), (r, 1))): p = M @ Vector((d * (1.25 if f >= MN else .95), -.5, ST.com.h + .08)); C.act(c, f, p.x, p.y, p.z, 0 if clamp((g - 35) / 13) < 1 and g > 35 else 1, 1.7, i=i, hands=WOO if g < 56 else None)
-    C.light(f, "night", (EX, -3, 3), 2.7, COL, pu=pu); up = ease(g / 88); K.aim(f, (EX + lerp(-2.4, 2.4, up), -25.0 + 1.5 * pu, lerp(5.6, 7.4, up)), (EX + .3 * w, 1, lerp(5.4, 7.0, up)), 36, .03 * s)
-
-
+    """The cat has the sky to itself. There is a shelf in it."""
+    t, r = K.two; X = SX; s = B.sway(f); w = B.sway(f, 2); g = f - OUT; COL = [((1, .55, .75), (.4, 1, .9)), ((1, .75, .3), (.6, .5, 1)), ((.5, 1, .8), (1, .5, .8))]; c0 = CT[0]; SH.location = (X, 0, 0); E = SP.e; SP.streaks(f, FL_ <= f < WIN)
+    if f >= WIN:                                                         # the box flies. Everything it dropped goes round it
+        g = f - WIN; u = over(g + 1, 7); SH.location = (X, 0, -60); zb = lerp(-4.5, 0, u) + .16 * sin(f * .39); CC.at(X, 0, zb, f, B, 1.45, .8); CC.o.rotation_euler = (0, .08 * s, 0); c0.at(X, -.05, zb + .62 + .06 * B.hop(f, 1), f, B, 1.12, 0, 0, 0, .7, .85); C.light(f, "night", (X, 0, 0), 1.5, COL, pu=pu)
+        for i, p in enumerate((*SP.p, E)): a = f * .105 + i * pi / 2; k = (.62, .62, .62, .46)[i]; p.at(X + 1.95 * cos(a), .4 + 1.9 * sin(a), 2.0 + .55 * sin(a + .6), k, .2 * w, 0, f * .1)
+        for i, (c, d) in enumerate(((t, -1), (r, 1))): C.act(c, f, X + d * 1.02, -1.75, -.30 + .22 * sin(f * .3 + 2 * i), .6, .80, i=i, lean=d * .16, T=[((-.5, -1.4, 1.1), (.7, -.9, .5)), ((-.7, -.9, .5), (.5, -1.4, 1.1))])
+        K.aim(f, (X, -lerp(7.0, 8.3, u) + .6 * pu, 1.9), (X, 0, 1.75), 36, .04 * s); return
+    if f >= FL_:                                                         # so that is what happens
+        g = f - FL_; c0.at(X, 9, 5.0, f, B, 2.5, 0, 0, 0, .3); c0.h.rotation_euler = (.35, .1 * s, 0); [reach(c0, i, (X + d * 1.9, 7.2, 5.5), 2.5) for i, d in enumerate((-1, 1))]; SH.location = (X, 8.0, 4.9); rl = .26 * sin(f * .28); z = -1.3 + .25 * sin(f * .5); E.at(X, 0, z, 1.35, rl, 0, .5 * sin(f * .2)); R = 1.35 * 1.35
+        for i, p in enumerate(SP.p): a = f * (.22 + .05 * i); p.at(X + (-2.9, 2.9, -2.3)[i] + .25 * sin(f * .3 + i), (1.6, 2.4, 3.6)[i], (2.6, -2.9, -3.4)[i] + .6 * sin(f * .25 + 2 * i), .95, a, 0, a)
+        for i, (c, d) in enumerate(((t, -1), (r, 1))): a = rl + d * .52; h = .5 + .5 * sin(f * .8 + i * pi); c.expr("wince" if (g // 4 + i) % 3 == 0 else "laugh"); c.pose(x=X + (R - .06) * sin(a), y=-.45, z=z + (R - .06) * cos(a) + .22 * h, scale=1.42, squash=1 + .16 * h, lean=a * .7, hands=((-1.0, -.5, 1.9 + .3 * sin(f * 1.3)), (1.0, -.5, 1.9 - .3 * sin(f * 1.3))), crown=f * .9 * (1 if i else -1), crown_lift=.08)
+        C.light(f, "night", (X, 0, .5), 1.9, COL, pu=pu); K.aim(f, (X + .5 * sin(f * .2), -13.2 + 1.0 * pu, 2.4 - .02 * g), (X, 0, 1.45), 40, .10 * sin(f * .22)); return
+    LAND, PX_ = (16, 32, 48), (-3.05, 3.05, -3.05); HX = (-1.2, 1.2, -1.2); k = 4.3; ph = min(2, max(0, (g + 6) // 16 - 0)) if g < 48 else 3; n = 0 if g < 20 else 1 if g < 36 else 2 if g < 52 else 3
+    cx = {0: -1.15, 1: 1.15, 2: -1.15, 3: 0}; m = {0: g + 20, 1: g - 20, 2: g - 36, 3: g - 52}[n]; prev = cx[max(0, n - 1)]; x0 = lerp(prev, cx[n], ease(m / 6)); c0.at(X + x0, 3.4, 2.0 + .10 * w, f, B, k, 0, 0, 0, .35); c0.h.rotation_euler = (.16, .10 * s + .05 * (cx[n]), -.12 * cx[n])
+    for i, p in enumerate(SP.p):                                         # it is only checking
+        q = g - LAND[i]; dl = 32 if i == 2 else 0; x, z = PX_[i], p.r
+        if i == 2 and g < 24: x, z = PX_[i], 9 - 9 * over(clamp((g - 17) / 7) * 6, 6) + p.r if g > 17 else -40
+        if q < 0: j = .08 * hop(q + 40, 4) * (q > -10); p.at(X + x, -.25 - .10 * j, z + .16 * B.hop(f + 3 * i, 1), 1, .10 * w, 0, 0)
+        elif q < 13: p.at(X + x + (.05 if x < 0 else -.05) * q, -.6 - .34 * q, z + .16 * q - .085 * q * q, 1, .22 * q * (1 if x > 0 else -1), .20 * q, .3 * q)
+        else: p.at(X, 0, -60)
+    tip = ease((f - MN) / 8); E.at(X, -.3 - .95 * tip ** 2, 1.35 + .10 * B.hop(f, 1) * (1 - tip) - .1 * tip, 1, .05 * w, .50 * tip ** 2, .3 * s); R = 1.35
+    for i, (c, d) in enumerate(((t, -1), (r, 1))): a = d * .62 + .05 * w; al = f >= MN + 2; C.act(c, f, X + R * sin(a), -.42 - 1.0 * tip ** 2, E.o.location.z + R * cos(a) - .05, 1 - .8 * tip, 1.22, i=i, lean=a * .5, e="wince" if al else ("laugh", "tongue"), hands=WOO if al else None, sway=.5, pitch=.4 * tip ** 2)
+    act = n if n < 3 else 3; L = (*LAND, FL_ - OUT)[act]; q = g - L; push = clamp((q + 4) / 4) if q < 0 else 1 - ease(q / 5); tap = .22 * hop(q + 40, 4) * (-12 < q < -4)
+    for i, d in enumerate((-1, 1)):
+        on = (act in (0, 2) and i == 0) or (act == 1 and i == 1) or act == 3; bx = PX_[act] if act < 3 else d * .62; bz = SP.p[act].r if act < 3 else 1.5; y1 = -.25 + (SP.p[act].r if act < 3 else 1.15)
+        reach(c0, i, (X + bx, y1 + .25 - .95 * push - tap * .6, bz + .25 + .3 * tap + .5 * (1 - push) * (q >= 0)) if on else (X + d * 4.05, .75, .25 + .10 * B.hop(f, 1)), k)
+    hit = max([exp(-(g - q) * .45) for q in LAND if g >= q], default=0); SH.rotation_euler = (0, .012 * w + .02 * hit * sin(g * 2), 0)
+    C.light(f, "night", (X, -2, 1.5), 2.6, COL, pu=pu); up = ease(g / 64); K.aim(f, (X + lerp(-1.2, 1.2, up), -19.4 + 1.0 * pu + 2.5 * ease((f - MN) / 8), 5.0), (X + .1 * w, 0, 3.65), 40, .025 * s)
 if __name__ == "__main__": main(sys.modules["__main__"])

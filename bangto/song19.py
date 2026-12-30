@@ -33,8 +33,8 @@ for a, *_ in PLAN: put(drum, T(a), cr, .26)
 for i in range(10): put(fx, F(117 + 4.5 * i), tock((52, 57)[i % 2], .10), .26); (put(fx, F(118 + 4.5 * i), squeak(66 + 2 * (i % 4), 73 + 2 * (i % 4), .14), .13) if i % 2 else None)
 for i in range(4): put(fx, F(162 + 9 * i), squeak(60 + 4 * i, 70 + 5 * i, .34), .20)
 put(fx, F(189), rise(.6), .20); put(fx, F(198), norm(mixdown((nz(.16, 900, 24, 9000), 1), (kick(40, 120, .2, 9), .9))), .62); [put(fx, F(198 + 1.4 * i), slide(76 - 3 * i, 60, .12, 3), .20 * .75 ** i) for i in range(6)]
-for f in (252, 252 + 9, 261, 270): put(fx, F(f - 8), whoosh(.5), .24); put(fx, F(f), ding(82, .3), .10)
-put(fx, F(279), kick(28, 90, .7, 5), .9); [put(fx, F(282 + 3 * i), squeak(72 - 2 * i, 64 - 2 * i, .16), .12) for i in range(4)]
+for i, f in enumerate((216, 222, 228)): put(fx, F(f - 2), whoosh(.3), .22); put(fx, F(f + 5), ding(79 + 4 * i, .3), .12)      # one, two, three in
+put(fx, F(235), kick(40, 110, .3, 8), .8); [put(fx, F(243 + 9 * i), nz(.42, 300, 5, 1500), .14) for i in range(3)]; [put(fx, F(270 + 4.5 * i), nz(.20, 500, 9, 2600), .12) for i in range(6)]; put(fx, F(270), slide(45, 69, 1.6, 1.0), .12)      # and round
 for f in (162, 207, 297): put(fx, F(f) - .3, whoosh(.32), .22)
 put(fx, F(308), squeak(60, 79, .4), .18); put(fx, F(314), squeak(79, 60, .4), .16)
 voices([(V_OFF, 2, 1.3, .95), (V_SAD, 76, F(98) - F(76), .85), (V_DANCE, 98, 1.08, .98)])

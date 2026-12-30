@@ -30,7 +30,8 @@ pop = norm(mixdown((slide(60, 84, .07, 4), 1), (nz(.03, 900, 80, 5000), .5))); w
 put(fx, F(110), pop, .3); put(fx, F(132), pop, .4); put(fx, F(133), slide(76, 50, .18, 2), .2); put(fx, F(134), shove, .75); put(fx, F(138), pop, .34)
 for f in (180, 240, 288): put(fx, F(f), whistle, .22); put(drum, F(f), kick(36, 110, .4, 8), .7)
 for i in range(5): put(fx, F(184 + 1.2 * i), shove, .42 + .05 * i); put(fx, F(184 + 1.2 * i), slide(52 + 4 * i, 60 + 4 * i, .10, 3), .14)
-for f in (240, 288): put(fx, F(f + 1), whoosh(.3), .22); put(fx, F(f + 5), kick(28, 90, .6, 5), .95); put(fx, F(f + 5), shove, .6)
+[put(fx, F(216 + 3 * i), nz(.05, 200, 40, 1200), .16) for i in range(8)]; [put(fx, F(258 + i), pop, .26) for i in range(5)]      # they march, they sit
+for f in (288,): put(fx, F(f + 1), whoosh(.3), .22); put(fx, F(f + 5), kick(28, 90, .6, 5), .95); put(fx, F(f + 5), shove, .6)
 put(fx, F(248), slide(66, 60, .22, 2), .16); put(fx, F(292), pop, .5); put(fx, F(294), ding(91, .6), .20)
 for f in (156, 216, 318): put(fx, F(f) - .3, whoosh(.32), .20)
 chime(F(330))
