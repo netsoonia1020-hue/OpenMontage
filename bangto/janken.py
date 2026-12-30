@@ -1,4 +1,4 @@
-"""EP18's sets: three hands with opinions, a stage for losing on, and a pen you are sitting on. Violet and lime."""
+"""EP18's sets: three hands with opinions, a stage for losing on, and a squeaky hammer for afterwards. Violet and lime."""
 import math
 import numpy as np
 import bpy
@@ -12,39 +12,6 @@ from feast import glow, ghost
 sin, cos, pi = math.sin, math.cos, math.pi
 VIO, LIME, HOT, SKY, WHITE = (112, 70, 236), (196, 244, 70), (255, 84, 150), (90, 210, 255), (255, 255, 255)
 QX = -48.0
-SK = {}                                                                  # strokes on a unit square, x right, z up
-_l = lambda *p: list(p)
-SK["토"] = [_l((.14, 1), (.86, 1)), _l((.14, .75), (.80, .75)), _l((.14, 1), (.14, .50), (.86, .50)), _l((.50, .46), (.50, .14)), _l((0, .10), (1, .10))]
-SK["바"] = [_l((.02, .92), (.02, .12)), _l((.52, .92), (.52, .12)), _l((.02, .56), (.52, .56)), _l((.02, .12), (.52, .12)), _l((.78, 1), (.78, 0)), _l((.78, .54), (1.02, .54))]
-SK["보"] = [_l((.18, 1), (.18, .42)), _l((.82, 1), (.82, .42)), _l((.18, .72), (.82, .72)), _l((.18, .42), (.82, .42)), _l((.50, .40), (.50, .10)), _l((0, .08), (1, .08))]
-SK["ㅋ"] = [_l((.02, .96), (.92, .96), (.84, .50), (.60, .02)), _l((.02, .54), (.84, .54))]
-
-
-class Pen:
-    """It writes where the bum goes. Two poses to hop from one stroke to the next."""
-    N = 9
-    def __init__(self, n, ch, col, r=.07):
-        self.S = SK[ch]; self.o = [ghost(tube(f"{n}_{i}", r, glow(n, col), self.N, None)) for i in range(len(self.S))]; self.len = [sum(math.dist(a, b) for a, b in zip(s, s[1:])) for s in self.S]
-        for o in self.o: o["far"] = 9.0
-    def along(self, i, u):
-        s, d = self.S[i], self.len[i] * max(0, min(1, u))
-        for a, b in zip(s, s[1:]):
-            l = math.dist(a, b)
-            if d <= l + 1e-6: k = d / l; return a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k
-            d -= l
-        return s[-1]
-    def at(self, u, x, y, z, w, h, wob=lambda px, pz: (0, 0)):
-        """u: 0..1 of the letter written. (x, z) is the bottom left corner. -> where the nib is"""
-        n = len(self.S); L = [l + .22 for l in self.len]; T = sum(L); d = u * T; tip = None
-        for i, o in enumerate(self.o):
-            a = d / self.len[i] if d < self.len[i] else 1.0; o.hide_render = d <= .02
-            if d > .02: q = [self.along(i, a * j / (self.N - 1)) for j in range(self.N)]; set_tube(o, [(x + w * p[0] + wob(*p)[0], y, z + h * p[1] + wob(*p)[1]) for p in q])
-            if tip is None and d < L[i]:
-                if d <= self.len[i]: tip = self.along(i, a)
-                else: k = (d - self.len[i]) / .22; k = k * k * (3 - 2 * k); e = self.S[i][-1]; s = self.S[i + 1][0] if i + 1 < n else e; tip = (e[0] + (s[0] - e[0]) * k, e[1] + (s[1] - e[1]) * k)
-            d -= L[i]
-        tip = tip or self.S[-1][-1]; return x + w * tip[0], z + h * tip[1]
-    def off(self): [setattr(o, "hide_render", True) for o in self.o]
 
 
 class Hand:
@@ -74,8 +41,27 @@ class Ring:
         for i, o in enumerate(self.b): o.location = ((-1, 1)[i % 2] * 2.7, 3.6, .4 + .8 * (i // 2)); o.scale = (.13 * (1.5 if amt and (i // 2 + b.n(f)) % 3 == 0 else 1),) * 3
 
 
-class Exam:
-    """Three judges. Two of them are scissors and rock, so nobody agrees."""
+class Hammer:
+    """It says ppyong. side -1: the head is to the left of the hand that holds it."""
+    L = 2.0
+    def __init__(self, n, side=-1, col=HOT):
+        q = self.o = empty(n); q["far"] = 9.0; self.sd = side; st = lathe(n + "_s", [(.001, 0), (.10, 0), (.10, self.L), (.001, self.L)], cloth("hms", (255, 226, 80), WHITE, 16, 5), q, 14); st.rotation_euler = (0, side * pi / 2, 0); h = self.h = empty(n + "_h", q); h.location = (side * self.L, 0, 0); m, y = cloth(n + "_m", col), cloth("hmy", (255, 226, 80)); w = self.w = empty(n + "_w", h)
+        prof = [(.001, -.42)]
+        for i in range(7): z = -.42 + .84 * i / 6; prof += [(.50 if i % 2 else .42, z)]
+        lathe(n + "_b", prof + [(.001, .42)], m, w, 30); self.c = [lathe(f"{n}_c{i}", [(.001, -.13), (.54, -.13), (.58, -.06), (.58, .06), (.54, .13), (.001, .13)], y, h, 30) for i in (0, 1)]; smile.put(n, 0, -.53, 0, .62, h)
+        self.hit(0)
+    def hit(self, v): self.w.scale = (1 + .22 * v, 1 + .22 * v, 1 - .55 * v); [setattr(c, "location", (0, 0, d * .52 * (1 - .50 * v))) for c, d in zip(self.c, (-1, 1))]
+    def at(self, x, y, z, up, k=1.0, v=0.0): self.o.location = (x, y, z); self.o.scale = (k,) * 3; self.o.rotation_euler = (0, -self.sd * up, 0); self.hit(v)
+
+
+class Court:
+    """Where it is carried out."""
     def __init__(self, font):
-        q = self.o = empty("exm"); q.location = (QX, 0, 0); a = np.zeros((64, 64, 3)); a[:] = (52, 30, 130); a[::16] = a[:, ::16] = (92, 60, 190); ghost(box("exm_w", (22, .2, 20), (0, 6, 6), mk("exmw", a, emit=True, haze=0), 3, q)); box("exm_f", (22, 18, .2), (0, -3, -.1), cloth("exmf", (74, 44, 170)), 1, q); d = self.d = empty("exm_d", q); d.location = (0, 2.4, 0); soft(box("exm_t", (5.2, .9, .95), (0, 0, .5), cloth("exmt", LIME), 1, d), .10); smile.put("exm", 0, -.47, .52, 1.0, d); self.s = sign("exm_s", "벌칙 시험장", .60, (0, 5.0, 6.0), HOT, WHITE, font, q)
-    def pose(self, f, b): q = b.sq(f, .8); self.d.scale = (2 - q, 1, q); self.s.rotation_euler = (0, .06 * b.sway(f, 4), 0)
+        q = self.o = empty("crt"); q.location = (QX, 0, 0); n = 96; yy, xx = np.mgrid[0:n, 0:n] - n / 2; a = np.zeros((n, n, 3)); a[:] = HOT; a[(np.floor(np.arctan2(yy - 14, xx) / (pi / 9)) % 2) == 0] = (255, 116, 172); ghost(box("crt_w", (22, .2, 22), (0, 6, 6), mk("crtw", a, rough=.8), 22, q)); box("crt_f", (22, 18, .2), (0, -3, -.1), cloth("crtf", (255, 226, 90)), 1, q); lathe("crt_d", [(.001, 0), (2.5, 0), (2.5, .22), (.001, .22)], cloth("crtd", LIME), q, 48).location = (0, -.7, 0); self.s = sign("crt_s", "뿅망치 벌칙", .72, (0, 5.0, 5.6), LIME, (90, 40, 210), font, q)
+        self.st = []
+        for i in range(10):
+            v = [((.17 if j % 2 == 0 else .075) * sin(pi * j / 5), (0, .05)[k], (.17 if j % 2 == 0 else .075) * cos(pi * j / 5)) for k in (0, 1) for j in range(10)]; me = bpy.data.meshes.new(f"star{i}"); me.from_pydata(v, [], [tuple(range(10))[::-1], tuple(range(10, 20))] + [(j, (j + 1) % 10, 10 + (j + 1) % 10, 10 + j) for j in range(10)]); o = bpy.data.objects.new(f"star{i}", me); bpy.context.collection.objects.link(o); me.materials.append(glow(f"starm{i % 2}", ((255, 240, 90), WHITE)[i % 2])); self.st.append(ghost(o) or o)
+    def burst(self, x, y, z, q, k=1.0):
+        """q: 0..1 since the hammer landed."""
+        for i, o in enumerate(self.st): a = pi * (i + .5) / 10; r = k * (.5 + 1.5 * q); o.location = (x + cos(a) * r, y, z + sin(a) * r * .9 - .5 * k * q * q); o.rotation_euler = (0, 3 * q + i, 0); o.scale = (max(.001, k * (1.1 - q)) if 0 <= q < 1 else .001,) * 3
+    def pose(self, f, b): self.s.scale = (1 + .5 * (b.sq(f, 1.2) - 1),) * 3; self.s.rotation_euler = (0, .05 * b.sway(f, 4), 0)

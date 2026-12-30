@@ -1,4 +1,4 @@
-"""EP19's sets: a hallway full of parcels, a fitting room that is on nobody's side, and denim in every size but yours. Indigo and bubblegum."""
+"""EP19's sets: a hallway full of parcels, a fitting room that is on nobody's side, denim in every size but yours, and a washing line for whole buildings. Indigo and bubblegum."""
 import math
 import numpy as np
 import bpy
@@ -68,3 +68,16 @@ class Big:
         for i in range(5): x = (i - 2) * h.w * .23; [box(f"{n}_jo{i}{s}", (.15, .10, .50), (x, s * (h.d / 2 + .20), z), y, 1, h.o) for s in (-1, 1)]
         ball(n + "_jn", (.22, .10, .22), cloth("goldb", (255, 214, 80)), h.o, (0, -h.d / 2 - .24, z), 16, 8)
         for l in h.legs: l.data.materials[0] = d
+
+
+class Line:
+    """If it is too small, hang it out. If it is a building, use more pegs."""
+    def __init__(self, W=8.0, Z=12.6):
+        self.W, self.Z = W, Z; self.rope = tube("wl_r", .10, cloth("wlr", (255, 250, 240)), 17, None); self.rope["far"] = 9.0; self.post = []
+        for i, s in enumerate((-1, 1)): q = empty(f"wl_p{i}"); q.location = (EX + s * W, 0, 0); lathe(f"wl_s{i}", [(.34, 0), (.34, Z + .7), (.001, Z + .7)], cloth("wls", PINK, WHITE, 16, 6), q, 20); ball(f"wl_b{i}", (.72, .72, .72), cloth("wlb", (255, 206, 90)), q, (0, 0, Z + 1.0), 24, 16); smile.put(f"wl{i}", 0, -.75, Z + 1.0, .95, q); self.post.append(q)
+        self.peg = []
+        for i in range(8): e = empty(f"peg{i}"); e["far"] = 9.0; soft(box(f"peg_b{i}", (.34, .50, 1.0), (0, 0, 0), cloth(f"pegm{i % 4}", ((255, 110, 150), (255, 206, 90), (110, 220, 200), (120, 180, 255))[i % 4]), 1, e), .08); smile.put(f"peg{i}", 0, -.28, .12, .36, e); self.peg.append(e)
+    def y(self, x, sag): return self.Z - sag * (1 - (x / self.W) ** 2)
+    def at(self, sag, amt=0.0, f=0.0): set_tube(self.rope, [(EX + x, 0, self.y(x, sag) + amt * sin(x * 1.3 + f) * (1 - (x / self.W) ** 2)) for x in np.linspace(-self.W, self.W, 17)])
+    def off(self): self.rope.hide_render = True; [setattr(p, "location", (70, 0, -60)) for p in (*self.post, *self.peg)]
+    def on(self): self.rope.hide_render = False; [setattr(p, "location", (EX + s * self.W, 0, 0)) for p, s in zip(self.post, (-1, 1))]

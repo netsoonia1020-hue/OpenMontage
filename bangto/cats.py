@@ -1,4 +1,4 @@
-"""EP17's sets: a room that belongs to the cat, a stage for patting its bottom, and what the street would look like with ears. Tangerine and mint."""
+"""EP17's sets: a room that belongs to the cat, a laboratory that proves cats are liquid, and what the street would look like with ears. Tangerine and mint."""
 import math
 import numpy as np
 import bpy
@@ -72,12 +72,45 @@ def churu(font):
     m = Mob("chu", "츄르", .72, 1.9, (-.34, 1.12, .62), (255, 90, 120), WHITE, font, lz=.55); soft(box("chu_b", (.72, .26, 1.7), (0, 0, .92), cloth("chub", (255, 214, 70), (255, 120, 90), 16, 5), 1, m.b), .10); soft(box("chu_t", (.42, .20, .30), (0, 0, 1.88), cloth("chut", (255, 90, 120)), 1, m.b), .06); m.arm = Limbs("chu", .40, .9, .52, cloth("chut", (255, 90, 120)), m.b); return m
 
 
-class Spa:
-    """궁디팡팡. A place of work."""
+class Jar:
+    """Glass, cut open at the front so that you can see what is going on in there."""
+    def __init__(self, n, prof, col, base=0.0, front=False):
+        q = self.o = empty(n); q["far"] = 5.0; b = self.b = empty(n + "_b", q); gl = cloth("jarg", (190, 236, 255)); self.h = prof[-1][1]; self.r = max(r for r, _ in prof); N = 26; v, fc = [], []; self.base = base
+        for r, z in prof: v += [(r * cos(pi * i / N), r * sin(pi * i / N), z + base) for i in range(N + 1)]
+        for j in range(len(prof) - 1): fc += [(j * (N + 1) + i, j * (N + 1) + i + 1, (j + 1) * (N + 1) + i + 1, (j + 1) * (N + 1) + i) for i in range(N)]
+        me = bpy.data.meshes.new(n + "_g"); me.from_pydata(v, [], fc); o = bpy.data.objects.new(n + "_g", me); bpy.context.collection.objects.link(o); o.parent = b; me.materials.append(gl); [setattr(p, "use_smooth", True) for p in me.polygons]
+        r1 = prof[-1][0]; t = tube(n + "_rim", .045, cloth("jarr", WHITE), 33, b); set_tube(t, [(r1 * cos(2 * pi * i / 32), r1 * sin(2 * pi * i / 32), self.h + base) for i in range(33)]); lathe(n + "_bs", [(.001, 0), (max(.42, prof[0][0]), 0), (max(.42, prof[0][0]), .10), (.10, .14), (.10, base + .02), (.001, base + .02)] if base else [(.001, 0), (prof[0][0] + .05, 0), (prof[0][0] + .05, .09), (.001, .09)], cloth("jarr", WHITE), b, 28)
+        self.l = None
+        if col is None: return
+        e = self.l = empty(n + "_l", b); e.location = (0, 0, base + .06); m = cloth(n + "_lm", col); p = [(.001, 0)] + [(r * .95, z) for r, z in prof if z > .01] + [(r1 * .55, self.h + .16), (.001, self.h + .20)]; lathe(n + "_lq", p, m, e, 32); smile.put(n, 0, -self.r * .95 - .03, self.h * .55, self.r * 1.15, e)
+        self.ear = [ear(f"{n}_e{i}", .75, m, cloth("catp", PINK), e, (s * r1 * .48, 0, self.h + .05), s * .25) for i, s in enumerate((-1, 1))]; self.t = tube(n + "_t", .085, m, 6, e); self.tip = ball(n + "_tp", (.12,) * 3, cloth("catw", CREAM), e, (0, 0, 0), 12, 8)
+
+    def at(self, x, y, z, f, b, fill=1.0, amt=1.0, hit=0.0, k=1.0, ph=0.0):
+        q = b.sq(f, amt) * (1 - .18 * hit); s = b.sway(f, 2, ph); self.o.location = (x, y, z + b.hop(f, amt * .5)); self.o.scale = (k,) * 3; self.b.scale = (2 - q, 2 - q, q); self.b.rotation_euler = (0, .09 * s * amt, 0)
+        if self.l is None: return
+        u = max(.001, fill); self.l.scale = (min(1, u * 6),) * 2 + (u,); P = []
+        for j in range(6): v = j / 5; P.append((self.r * .2 + .5 * v * sin(1.8 * v * (s + .4)), .15, self.h + .05 + .95 * v))
+        set_tube(self.t, P); self.tip.location = P[-1]
+
+
+class Lab:
+    """Cats are liquid. It has been published."""
     def __init__(self, font):
-        q = self.o = empty("spa"); q.location = (PX, 0, 0); n = 96; yy, xx = np.mgrid[0:n, 0:n] - n / 2; a = np.zeros((n, n, 3)); a[:] = PINK; a[(np.floor(np.arctan2(yy - 12, xx) / (pi / 8)) % 2) == 0] = (255, 176, 196); ghost(box("spa_w", (22, .2, 22), (0, 7, 5.5), mk("spaw", a, rough=.8), 22, q)); box("spa_f", (24, 18, .2), (0, -2, -.1), cloth("spaf", (255, 214, 120)), 1, q); lathe("spa_d", [(.001, 0), (2.3, 0), (2.3, .30), (.001, .30)], cloth("spad", MINT), q, 48).location = (0, .8, 0); smile.put("spa", 0, -1.54, .15, .9, q); self.pf = [ball(f"spa_p{i}", (.11, .05, .11), glow("pf", WHITE), q, (0, 0, 0), 10, 6) for i in range(8)]
-        self.s = sign("spa_s", "궁디팡팡", .86, (0, 6.2, 6.3), MINT, (255, 60, 110), font, q)
+        q = self.o = empty("lab"); q.location = (PX, 0, 0); n = 96; yy, xx = np.mgrid[0:n, 0:n] - n / 2; a = np.zeros((n, n, 3)); a[:] = PINK; a[(np.floor(np.hypot(yy - 8, xx) / 9) % 2) == 0] = (255, 176, 196); ghost(box("lab_w", (22, .2, 22), (0, 7, 5.5), mk("labw", a, rough=.8), 22, q)); box("lab_f", (24, 18, .2), (0, -2, -.1), cloth("labf", (255, 214, 120)), 1, q); soft(box("lab_t", (5.6, 1.7, .55), (0, .9, .27), cloth("labt", MINT), 1, q), .12); smile.put("labt", 0, .03, .27, .9, q)
+        self.s = sign("lab_s", "고양이 액체설", .72, (0, 6.2, 6.6), MINT, (255, 60, 110), font, q); tall = [(.40, .05), (.52, .4), (.46, 1.3), (.40, 1.75), (.46, 2.0)]; bowl = [(.50, .05), (.78, .3), (.86, .65), (.76, 1.0), (.58, 1.2)]; cup = [(.10, .0), (.52, .25), (.62, .6), (.56, .95)]
+        self.j = [Jar("jar0", tall, TAN), Jar("jar1", bowl, (250, 246, 240)), Jar("jar2", cup, (70, 64, 92), .75)]; g = [(.50, .05), (.56, .5), (.62, 1.0)]; self.c = [Jar("cup0", g, None), Jar("cup1", g, None)]; self.st = []
+        for i, c in enumerate(((255, 90, 120), (90, 170, 255))): t = tube(f"straw{i}", .05, cloth(f"strw{i}", c, WHITE, 16, 5), 3, self.c[i].b); set_tube(t, [(.36, .2, .2), (.46, .2, 1.45), (.80, .15, 1.62)])
+        self.sp = [ball(f"lab_p{i}", (.12, .06, .12), glow("pf", WHITE), q, (0, 0, 0), 10, 6) for i in range(8)]
     def pose(self, f, b): self.s.scale = (b.sq(f, 1.3),) * 3
+
+
+class Nya:
+    """Ears and a tail, for the staff. Same red as the rest of them."""
+    def __init__(self, c, tex):
+        from retro import T
+        m = T(tex, rough=.34, spec=.55); n = c.name; self.n = n; self.ear = [ear(f"{n}_ny{i}", .62, m, cloth("catp", PINK), c.body, (s * c.R * .60, .02, c.H * .84), s * .42) for i, s in enumerate((-1, 1))]; self.t = tube(n + "_nt", .062, m, 6, c.body); self.R = c.R; self.wag(0)
+    def on(self, v): [setattr(o, "hide_render", not v) for e in self.ear for o in e.children]; self.t.hide_render = not v
+    def wag(self, a): set_tube(self.t, [(.10 + .62 * math.sqrt(u) + .16 * a * u, self.R * (.75 - .05 * u), .12 + .95 * u * u + .06 * a * u) for u in (0, .2, .4, .6, .8, 1)])
 
 
 class Kitty:

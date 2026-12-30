@@ -69,7 +69,7 @@ class Sweat:
         live = [b for b in bursts if 0 <= f - b[0] < 13][-len(self.o):]
         for i, o in enumerate(self.o):
             o.hide_render = i >= len(live)
-            if i >= len(live): continue
+            if i >= len(live): o.location = (0, 0, -30); continue
             f0, p, v = live[i]; t = (f - f0) / fps; x, y, z = p; vx, vy, vz = v
             hit = (vz + math.sqrt(vz * vz + 2 * g * z)) / g
             if t > hit:
