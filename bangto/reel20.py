@@ -8,7 +8,7 @@ SHOTS = {0, FREE, GONE, HMM, SAD, WORD, BUILD, DROP, V2, OUT, WIN, END}
 SUBS = []
 CAPTIONS = [(0, 13, "내리나..?", 124, WH), (13, FREE, "(안 내림)", 124, Y), (FREE, GONE, "자리 났다~!!", 132, WH), (GONE, HMM, "(0.3초 컷)", 124, Y), (HMM, SAD, "(아직 30분 남음)", 124, Y), (SAD, WORD, "난 슬플 때...", 472, WH), (WORD, DROP + 3, "춤을 춰!!!", 124, Y), (DROP + 4, V2 - 2, "(투명의자 앉는 중)", 124, Y), (V2 + 1, STOP, "(음악 멈추면 앉기)", 124, Y), (STOP + 6, OUT - 1, "(다 앉았음)", 124, Y), (OUT + 1, S1, "(의자들 파업함)", 124, Y), (R2 + 1, S2 - 1, "(이제 의자가 앉음)", 124, Y), (S2 + 7, WIN - 1, "(사장님 의자까지)", 124, Y), (WIN + 1, END, "오늘의 1등", 124, WH), (WIN + 8, END, "의자", 170, Y)]
 SAYS = [(3, 13, "가방 챙기는 중", "onion2_mesh", 1.4), (GONE + 5, HMM, "선착순 ㅋㅋ", "leek_mesh", 1.5), (DROP + 8, V2 - 3, "의자 어디 감 ㅋㅋ", "leek_mesh", 1.5), (V2 + 5, STOP - 1, "나 하나인데?", "stl", -.95), (GO + 3, OUT - 1, "나 죽음 ㅋㅋ", "tori_mesh", -1.35), (OUT + 4, S1 - 1, "우리도 좀 앉자", "chr1", 2.75), (S1 + 3, R2, "어 나??", "tori_mesh", 1.5), (R2 + 8, R2 + 30, "오 편함 ㅋㅋ", "chr2", 1.8), (S2 + 8, WIN - 1, "자리 좋네 ㅋㅋ", "chrb", 4.6), (WIN + 12, END, "출발 ㅋㅋ", "chr2", 2.35)]
-CUT = dict(hook=(300, 318, "지하철", "빈자리 특 ㅋㅋ"), y=404, seg=[(0, END)])
+CUT = dict(hook=(300, 318, "지하철", "빈자리 특 ㅋㅋ"), y=150, seg=[(0, END)])
 KIT = dict(looks=("suit", "gingham"), arm=.42)
 party = lambda f: f >= DROP
 still = lambda f: STOP <= f < GO or S1 <= f < R2 or S2 <= f < G2             # no music
