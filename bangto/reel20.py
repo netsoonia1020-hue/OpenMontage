@@ -45,7 +45,7 @@ def build(K):
 
 def pose(f):
     t, r = K.two; a = 1.0 if party(f) else 0.0; K.smile.set_all("party" if a and not still(f) else "smile", B.n(f) // 4); K.sweat.place([], f); K.tie(f >= DROP); pu = B.pump(f) * a * (not still(f))
-    C.gone(*FOLK.values(), chief); K.hair.set((0,) * 4 if not a else (1,) * 4, B.sway(f, 2) * a); HALO[0].location = (70, 0, -30); FL_.at(70, 0, -30, 0, B, 0); [q.at(70, 0, -60) for q in AR]
+    C.gone(*FOLK.values(), chief); K.hair.set((0,) * 4 if not a else (1,) * 4, B.sway(f, 2) * a); HALO[0].location = (70, 0, -30); FL_.at(70, 0, -30, 0, B, 0); [q.at(70, 0, -60) for q in AR]; [e.location.__setitem__(2, -40) for e in BN.r]      # those are for buildings
     if f < V2: TR.dance(f - DROP if a else 0, a * .8, f / 15); TR.lamps((1, .97, .92), 1.0)
     if f < DROP: story(f)
     elif f < V2: C.light(f, "party", (0, -1, .4), 1.25, [((.5, 1, .75), (1, .7, .4))] * 3, pu=pu); air(f, pu)
