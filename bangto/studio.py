@@ -154,13 +154,22 @@ def tears(c, g, n=4):
     c.expr("blank" if g < n or g == n + 1 else "wince" if g == n else "side" if g < n + 5 else "sorry")
 
 
+def keep(m):
+    """The short cut. m.CUT = dict(hook=(a, b, line, line), seg=[(a, b), ...]) in poses. Half of the people are gone after 6 s, so: 1.2 s of the third verse, why, "난 슬플 때", and the drop."""
+    a, b, *t = m.CUT["hook"]; return (a, b), t, m.CUT["seg"]
+
+
 def finish(m):
+    if os.environ.get("HOOK"):                                           # the opening second says what this is about, and nothing else
+        (a, b), t, _ = keep(m); m.SAYS, m.SUBS = [], []; m.CAPTIONS = [(a - 9, b + 1, x, m.CUT.get("y", 132) + 46 * i, (WH, Y)[i]) for i, x in enumerate(t)]; m.LOOK = {**m.LOOK, "flash": {}, "hud": None}
     src, out, font, capfont = sys.argv[2:6]; T_ = json.load(open(sys.argv[7])); L = dict(w=W, safe=(530, 1420, 70), vig=.20, confetti=(18, 30), haze=lambda f: .06, mood=lambda f: "day", shake={}, flash={}, notes=[]); L.update(m.LOOK)
     show.finish(src, out, font, capfont, sys.argv[6], dict(L, cuts=m.SHOTS, captions=m.CAPTIONS, subs=m.SUBS, bubbles=[(a, b, t, {int(k): v for k, v in T_[str(i)].items()}) for i, (a, b, t, *_) in enumerate(m.SAYS)]))
 
 
 def main(m):
     splice(m)
+    if sys.argv[1] == "cut":
+        h, _, G = keep(m); L = [h, *G]; print(json.dumps(dict(hook=h, seg=G, poses=sorted({f for a, b in L for f in range(a, b)}), n=sum(b - a for a, b in L)))); return
     if sys.argv[1] == "fresh": print(",".join(map(str, m.FRESH)), m.END); return
     if sys.argv[1] == "merge":                                          # old pictures + new ones, under their new numbers
         a, b, o = sys.argv[2:5]; os.makedirs(o, exist_ok=True)
